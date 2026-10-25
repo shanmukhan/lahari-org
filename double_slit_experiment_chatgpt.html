@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Double-Slit Experiment — A Kid-Friendly Visual</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: #07111f;
+    color: #eef6ff;
+    overflow-x: hidden;
+  }
+  .wrap { max-width: 1250px; margin: auto; padding: 24px; }
+  .hero {
+    text-align: center;
+    padding: 8px 10px 18px;
+  }
+  h1 { margin: 0 0 8px; font-size: clamp(30px, 5vw, 52px); }
+  .subtitle { color: #b9cbe0; font-size: 18px; margin: 0 auto; max-width: 800px; line-height: 1.5; }
+  .stage {
+    position: relative;
+    border: 1px solid #213957;
+    border-radius: 22px;
+    overflow: hidden;
+    background: #020914;
+    box-shadow: 0 18px 60px rgba(0,0,0,.35);
+  }
+  canvas { display: block; width: 100%; height: auto; }
+  .caption {
+    position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%);
+    width: min(850px, 90%);
+    text-align: center;
+    background: rgba(4,13,25,.84);
+    border: 1px solid rgba(160,200,235,.25);
+    backdrop-filter: blur(10px);
+    border-radius: 15px; padding: 12px 18px;
+    font-size: 17px; line-height: 1.4;
+  }
+  .controls {
+    display: flex; gap: 10px; flex-wrap: wrap; align-items: center;
+    padding: 16px 4px;
+  }
+  button, select {
+    border: 1px solid #345273; background: #10243a; color: #f4f8fc;
+    border-radius: 12px; padding: 10px 15px; font-size: 15px; cursor: pointer;
+  }
+  button:hover { background: #17324e; }
+  button.primary { background: #1c6ee8; border-color: #4d94f2; }
+  .speed { margin-left: auto; display: flex; align-items: center; gap: 8px; color:#b9cbe0; }
+  input[type=range] { accent-color: #4ca3ff; width: 150px; }
+  .cards {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 10px;
+  }
+  .card {
+    background: #0b1b2d; border: 1px solid #203954; border-radius: 17px;
+    padding: 18px;
+  }
+  .card .num {
+    width: 34px; height:34px; display:grid; place-items:center;
+    border-radius: 50%; background:#1c6ee8; font-weight: 800; margin-bottom: 10px;
+  }
+  .card h3 { margin: 0 0 7px; }
+  .card p { margin:0; color:#b9cbe0; line-height:1.5; }
+  .big-idea {
+    margin-top: 16px; padding: 20px; border-radius: 18px;
+    background: linear-gradient(135deg, #102a48, #0b192b);
+    border: 1px solid #315477; text-align:center;
+  }
+  .big-idea strong { color:#73c6ff; }
+  .legend { display:flex; justify-content:center; gap:22px; flex-wrap:wrap; color:#b9cbe0; font-size:14px; margin-top:12px; }
+  .screen-note { text-align:center; color:#c9d9e8; margin:8px 0 0; font-size:15px; }
+  .dot { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:6px; }
+  @media (max-width: 800px) {
+    .cards { grid-template-columns: 1fr; }
+    .speed { margin-left: 0; width:100%; }
+  }
+
+  .story { margin-top: 24px; }
+  .story-title { font-size: 28px; font-weight: 800; text-align:center; }
+  .story-subtitle { text-align:center; color:#b9cbe0; margin:7px auto 18px; }
+  .experiment-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .experiment { background:#0b1b2d; border:1px solid #29445f; border-radius:18px; padding:18px; }
+  .experiment.actual { margin-top:16px; }
+  .exp-head { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .exp-head h2 { margin:0; font-size:21px; }
+  .badge { font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:.7px;
+    padding:5px 8px; border-radius:999px; background:#173a5d; color:#8fd2ff; }
+  .actual-badge { background:#31502b; color:#b9ee9c; }
+  .experiment > p { color:#b9cbe0; line-height:1.5; min-height:48px; }
+  .mini-stage { background:#020914; border:1px solid #1c3248; border-radius:13px; overflow:hidden; }
+  .mini-stage canvas { width:100%; height:auto; }
+  .result { margin:12px 0; padding:12px; background:#081626; border-radius:11px; color:#b9cbe0; line-height:1.45; }
+  .result strong { color:#fff; }
+  .highlight { border:1px solid #3b6b45; }
+  .experiment button { background:#173452; border:1px solid #3a6387; }
+  .why { margin-top:16px; padding:20px; border-radius:18px; background:#0c1e31; border:1px solid #315477; }
+  .why h2 { margin-top:0; }
+  .why p { color:#c2d2e2; line-height:1.6; }
+  .two-examples { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:15px; }
+  .two-examples > div { padding:13px; border-radius:12px; background:#102a43; line-height:1.45; color:#d9e8f6; }
+  @media(max-width:800px) { .experiment-grid,.two-examples{grid-template-columns:1fr;} }
+
+
+  .experiment button:hover { transform: translateY(-1px); }
+  .experiment button:active { transform: translateY(0); }
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="hero">
+    <h1>🌊 The Double-Slit Experiment</h1>
+    <p class="subtitle">
+      Imagine throwing tiny balls through two doors. Now imagine something strange:
+      <b>tiny particles can make a wave-like pattern!</b>
+    </p>
+  </section>
+
+  <div class="stage">
+    <canvas id="scene" width="1200" height="610"></canvas>
+    <div class="caption" id="caption">
+      Press <b>Start</b>. Watch the tiny particles leave the source, pass through two slits,
+      and slowly build a pattern on the screen. <b>Look for the white BRIGHT bands separated by dark gaps.</b>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="primary" id="start">▶ Start</button>
+    <button id="pause">⏸ Pause</button>
+    <button id="reset">↻ Reset</button>
+    <button id="mode">🎯 Send One Particle at a Time</button>
+    <label class="speed">Speed <input id="speed" type="range" min="1" max="5" value="2"></label>
+  </div>
+
+  <div class="legend">
+    <span><i class="dot" style="background:#ffd45a"></i>particle</span>
+    <span><i class="dot" style="background:#5cc8ff"></i>wave</span>
+    <span><i class="dot" style="background:#ffffff"></i>bright spot</span>
+  </div>
+
+
+  <section class="story">
+    <div class="story-title">🔍 Let’s do the experiments one by one</div>
+    <p class="story-subtitle">The key question is simple: <b>Is light behaving like tiny particles, or like waves?</b></p>
+
+    <div class="experiment-grid">
+      <div class="experiment" id="particleExp">
+        <div class="exp-head">
+          <span class="badge">Experiment 1</span>
+          <h2>If light were only tiny particles 🟡</h2>
+        </div>
+        <p>Imagine throwing tiny balls through two doors. A ball goes through <b>one door or the other</b>.</p>
+        <div class="mini-stage"><canvas id="particleCanvas" width="760" height="300"></canvas></div>
+        <div class="result">
+          <b>Prediction:</b> We would get <strong>two main bright bands</strong> behind the two slits.
+          <br>No extra bright/dark stripes between them.
+        </div>
+        <button id="runParticle">▶ Run particle experiment</button>
+      </div>
+
+      <div class="experiment" id="waveExp">
+        <div class="exp-head">
+          <span class="badge">Experiment 2</span>
+          <h2>If light behaved like waves 🌊</h2>
+        </div>
+        <p>Like water waves passing through two gaps, the waves spread out and overlap.</p>
+        <div class="mini-stage"><canvas id="waveCanvas" width="760" height="300"></canvas></div>
+        <div class="result">
+          <b>Prediction:</b> Waves can add together or cancel each other.
+          <br>So we get <strong>many bright and dark stripes</strong>.
+        </div>
+        <button id="runWave">▶ Run wave experiment</button>
+      </div>
+    </div>
+
+    <div class="experiment actual">
+      <div class="exp-head">
+        <span class="badge actual-badge">The real experiment</span>
+        <h2>Now send just ONE photon at a time 💡</h2>
+      </div>
+      <p>This is the amazing part. Each photon arrives as <b>one tiny dot</b> on the screen. But after thousands of dots...</p>
+      <div class="mini-stage"><canvas id="realCanvas" width="1100" height="360"></canvas></div>
+      <div class="result highlight">
+        <b>Surprise!</b> The individual dots slowly build the <strong>same bright-and-dark interference pattern</strong>
+        predicted by waves.
+      </div>
+      <button id="runReal">▶ Send photons one at a time</button>
+      <button id="clearReal">↻ Clear screen</button>
+    </div>
+
+    <div class="why">
+      <h2>🤔 So why do we say light is a wave?</h2>
+      <p>
+        Because light shows behaviors such as <b>interference</b> and <b>diffraction</b> that are naturally explained
+        by waves. In the double-slit experiment, the pattern is not what simple “tiny balls going through two doors”
+        would produce.
+      </p>
+      <p>
+        But there is an important modern answer: light is not simply a normal water wave or simply a tiny classical ball.
+        Light comes in <b>photons</b>, and quantum physics predicts a wave-like probability pattern for where those photons
+        will arrive.
+      </p>
+      <div class="two-examples">
+        <div>🏀 <b>Classical ball idea:</b><br>two slits → mostly two bands.</div>
+        <div>🌊 <b>Wave idea:</b><br>two slits → bright + dark interference stripes.</div>
+        <div>💡 <b>Quantum reality:</b><br>one photon → one dot, many photons → interference pattern.</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="cards">
+    <div class="card">
+      <div class="num">1</div>
+      <h3>Particle source</h3>
+      <p>A source sends tiny particles toward a wall. Think of them like extremely tiny balls.</p>
+    </div>
+    <div class="card">
+      <div class="num">2</div>
+      <h3>Two tiny openings</h3>
+      <p>The wall has two narrow slits. A particle can go through the top slit or the bottom slit.</p>
+    </div>
+    <div class="card">
+      <div class="num">3</div>
+      <h3>Screen</h3>
+      <p>Particles hit the screen. After many particles, bright and dark stripes appear.</p>
+    </div>
+  </div>
+
+  <div class="big-idea">
+    <div style="font-size:21px; margin-bottom:7px;">💡 The surprising part</div>
+    <div style="font-size:18px; line-height:1.5;">
+      Even when we send <strong>one particle at a time</strong>, the hits eventually form
+      an <strong>interference pattern</strong> — as if each particle behaved like a wave.
+    </div>
+  </div>
+</div>
+
+<script>
+const c = document.getElementById('scene');
+const ctx = c.getContext('2d');
+const caption = document.getElementById('caption');
+const W = c.width, H = c.height;
+
+const sourceX = 105;
+const wallX = 570;
+const screenX = 1060;
+const slit1Y = 245;
+const slit2Y = 365;
+const slitGap = 30;
+let particles = [];
+let hits = [];
+let running = false;
+let oneAtATime = true;
+let spawnTimer = 0;
+let elapsed = 0;
+let speed = 2;
+
+function rand(a,b){ return a + Math.random()*(b-a); }
+
+function spawn() {
+  const targetY = rand(135, 475);
+  particles.push({
+    x: sourceX + 18, y: H/2 + rand(-12,12),
+    phase: 'toWall', targetY,
+    vx: 2.4 + speed*.7,
+    vy: (targetY - H/2) / 150,
+    age: 0,
+    color: Math.random() < .5 ? '#ffd45a' : '#ffe9a6'
+  });
+}
+
+function screenHit(y) {
+  // Double-slit probability pattern: central bright bands with decreasing intensity.
+  const center = H/2;
+  const d = y-center;
+  const fringe = Math.cos(d/19);
+  const envelope = Math.exp(-(d*d)/(2*170*170));
+  const p = 0.06 + 0.62 * envelope * fringe * fringe;
+  return Math.random() < p;
+}
+
+function addHit(y) {
+  if (!screenHit(y)) return;
+  hits.push({y, life: 1});
+}
+
+function update(dt) {
+  elapsed += dt;
+  const sp = speed;
+  if (running) {
+    spawnTimer -= dt;
+    if (spawnTimer <= 0) {
+      spawn();
+      spawnTimer = oneAtATime ? Math.max(190, 430 - sp*55) : 60;
+    }
+  }
+
+  for (let i=particles.length-1;i>=0;i--) {
+    const p = particles[i];
+    p.age += dt;
+    if (p.phase === 'toWall') {
+      p.x += p.vx * sp;
+      p.y += p.vy * sp;
+      if (p.x >= wallX-14) {
+        // Choose a slit probabilistically.
+        p.phase = 'through';
+        p.slitY = Math.random() < .5 ? slit1Y : slit2Y;
+        p.x = wallX + 15;
+        p.y = p.slitY;
+        const ty = rand(100,510);
+        p.vy = (ty - p.y) / 170;
+        p.vx = 3.0 + sp*.8;
+      }
+    } else {
+      p.x += p.vx * sp;
+      p.y += p.vy * sp;
+      if (p.x >= screenX) {
+        addHit(Math.max(82, Math.min(528,p.y)));
+        particles.splice(i,1);
+      }
+    }
+  }
+  // Photon hits should remain visible: real detectors record the accumulated hits.
+  hits.forEach(h => h.life = Math.min(1, h.life + dt/5000));
+  // Keep all hits; they are the growing record on the detector screen.
+}
+
+function roundRect(x,y,w,h,r){
+  ctx.beginPath();
+  ctx.roundRect(x,y,w,h,r);
+  ctx.fill();
+}
+
+function drawArrow(x1,y1,x2,y2){
+  ctx.strokeStyle='rgba(180,220,255,.35)';
+  ctx.lineWidth=2;
+  ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+  const a=Math.atan2(y2-y1,x2-x1);
+  ctx.beginPath();
+  ctx.moveTo(x2,y2);
+  ctx.lineTo(x2-10*Math.cos(a-.45), y2-10*Math.sin(a-.45));
+  ctx.lineTo(x2-10*Math.cos(a+.45), y2-10*Math.sin(a+.45));
+  ctx.closePath(); ctx.fillStyle='rgba(180,220,255,.35)'; ctx.fill();
+}
+
+function drawWave(sourceY, targetX, slitY, alpha=0.24){
+  ctx.strokeStyle=`rgba(92,200,255,${alpha})`;
+  ctx.lineWidth=2;
+  for(let r=35;r<410;r+=28){
+    ctx.beginPath();
+    ctx.arc(wallX, slitY, r, -Math.PI/2, Math.PI/2);
+    ctx.stroke();
+  }
+}
+
+function draw() {
+  ctx.clearRect(0,0,W,H);
+  // background
+  const g=ctx.createLinearGradient(0,0,W,0);
+  g.addColorStop(0,'#06101d'); g.addColorStop(.55,'#020914'); g.addColorStop(1,'#06111e');
+  ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+
+  // subtle grid
+  ctx.strokeStyle='rgba(110,160,205,.055)'; ctx.lineWidth=1;
+  for(let x=0;x<W;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  for(let y=0;y<H;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+
+  // Labels
+  ctx.font='700 18px system-ui'; ctx.fillStyle='#eaf5ff';
+  ctx.textAlign='center';
+  ctx.fillText('PARTICLE SOURCE', sourceX, 52);
+  ctx.fillText('TWO-SLIT WALL', wallX, 52);
+  ctx.fillText('SCREEN', screenX, 52);
+
+  // Source glow
+  const sg=ctx.createRadialGradient(sourceX,H/2,2,sourceX,H/2,65);
+  sg.addColorStop(0,'rgba(255,212,90,.9)'); sg.addColorStop(1,'rgba(255,212,90,0)');
+  ctx.fillStyle=sg; ctx.beginPath(); ctx.arc(sourceX,H/2,70,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='#ffd45a'; ctx.beginPath(); ctx.arc(sourceX,H/2,15,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='#fff4c5'; ctx.beginPath(); ctx.arc(sourceX-4,H/2-4,5,0,Math.PI*2); ctx.fill();
+
+  // Direction arrows
+  drawArrow(sourceX+45,H/2-70,wallX-80,H/2-70);
+  drawArrow(wallX+70,H/2-70,screenX-80,H/2-70);
+
+  // Wall
+  ctx.fillStyle='#26394d'; roundRect(wallX-14,75,28,H-150,6);
+  ctx.fillStyle='#020914';
+  ctx.fillRect(wallX-16,slit1Y-slitGap,32,slitGap*2);
+  ctx.fillRect(wallX-16,slit2Y-slitGap,32,slitGap*2);
+
+  // slit highlights
+  ctx.fillStyle='#8ddcff';
+  ctx.fillRect(wallX-15,slit1Y-slitGap,30,slitGap*2);
+  ctx.fillRect(wallX-15,slit2Y-slitGap,30,slitGap*2);
+  ctx.fillStyle='#020914';
+  ctx.fillRect(wallX-18,slit1Y-slitGap+3,36,slitGap*2-6);
+  ctx.fillRect(wallX-18,slit2Y-slitGap+3,36,slitGap*2-6);
+
+  ctx.font='600 15px system-ui'; ctx.fillStyle='#9fc1de';
+  ctx.textAlign='left';
+  ctx.fillText('SLIT 1',wallX+24,slit1Y+5);
+  ctx.fillText('SLIT 2',wallX+24,slit2Y+5);
+
+  // Animated wave rings after slits
+  const pulse = (elapsed/22)%28;
+  [slit1Y,slit2Y].forEach((sy,idx)=>{
+    for(let r=20+pulse;r<470;r+=52){
+      const a=Math.max(0, .22*(1-r/500));
+      ctx.strokeStyle=`rgba(92,200,255,${a})`;
+      ctx.lineWidth=2;
+      ctx.beginPath();
+      ctx.arc(wallX,sy,r,-Math.PI/2,Math.PI/2);
+      ctx.stroke();
+    }
+  });
+
+  // Screen
+  ctx.fillStyle='#dce9f5'; roundRect(screenX-7,75,14,H-150,7);
+
+  // CLEAR interference pattern on the screen:
+  // dark gaps + bright white bands, with labels for a young learner.
+  for(let y=82;y<528;y+=1){
+    const d=y-H/2;
+    const env=Math.exp(-(d*d)/(2*175*175));
+    const fringe=Math.cos(d/19);
+    const inten=0.015+0.98*env*fringe*fringe;
+    ctx.fillStyle=`rgba(255,255,255,${inten*.82})`;
+    ctx.fillRect(screenX+10,y,22,1);
+  }
+
+  // Bright-band markers so the pattern is unmistakable.
+  ctx.font='700 12px system-ui';
+  ctx.textAlign='left';
+  for(let k=-5;k<=5;k++){
+    const by=H/2 + k*59.7;
+    const d=by-H/2;
+    const env=Math.exp(-(d*d)/(2*175*175));
+    const inten=env;
+    if(inten>.18){
+      ctx.fillStyle='rgba(255,255,255,.88)';
+      ctx.fillText('BRIGHT', screenX+38, by+4);
+      ctx.strokeStyle='rgba(255,255,255,.32)';
+      ctx.setLineDash([3,4]);
+      ctx.beginPath(); ctx.moveTo(screenX-18,by); ctx.lineTo(screenX+92,by); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+  }
+
+  // Hits
+  hits.forEach(h=>{
+    ctx.fillStyle='rgba(255,255,255,.95)';
+    ctx.shadowBlur=13; ctx.shadowColor='#fff';
+    ctx.beginPath(); ctx.arc(screenX+2,h.y,3.8,0,Math.PI*2); ctx.fill();
+    ctx.shadowBlur=0;
+  });
+
+  // Particles
+  particles.forEach(p=>{
+    ctx.shadowBlur=14; ctx.shadowColor=p.color;
+    ctx.fillStyle=p.color;
+    ctx.beginPath(); ctx.arc(p.x,p.y,5.5,0,Math.PI*2); ctx.fill();
+    ctx.shadowBlur=0;
+  });
+
+  // Explanatory callouts
+  ctx.font='500 15px system-ui'; ctx.textAlign='center';
+  ctx.fillStyle='#91abc4';
+  ctx.fillText('tiny particles',sourceX, H-42);
+  ctx.fillText('two paths',wallX, H-42);
+  ctx.fillText('many hits → stripe pattern',screenX, H-42);
+}
+
+let last=performance.now();
+function loop(now){
+  const dt=Math.min(40, now-last); last=now;
+  update(dt); draw(); requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+document.getElementById('start').onclick=()=>{
+  running=true;
+  caption.innerHTML='<b>Watch carefully:</b> particles travel to the wall, pass through one of the two slits, and land on the screen.';
+};
+document.getElementById('pause').onclick=()=>{
+  running=false;
+  caption.innerHTML='<b>Paused.</b> Notice that the screen is slowly building a pattern from individual particle hits.';
+};
+document.getElementById('reset').onclick=()=>{
+  running=false; particles=[]; hits=[]; elapsed=0;
+  caption.innerHTML='Press <b>Start</b>. Watch the tiny particles leave the source, pass through two slits, and slowly build a pattern on the screen.';
+};
+document.getElementById('mode').onclick=(e)=>{
+  oneAtATime=!oneAtATime;
+  e.target.textContent=oneAtATime ? '🎯 Send One Particle at a Time' : '⚡ Send Many Particles';
+  caption.innerHTML=oneAtATime
+    ? '<b>One at a time:</b> each dot arrives separately, but together they gradually make the same wave-like stripe pattern.'
+    : '<b>Many at once:</b> the stripe pattern becomes visible much faster.';
+};
+document.getElementById('speed').oninput=(e)=> speed=+e.target.value;
+
+// ---------- Simple comparison experiments ----------
+function setupMini(id, type) {
+  const cv = document.getElementById(id), x = cv.getContext('2d');
+  let running = false, t = 0, dots = [];
+  const wall = 300, screen = 680, s1 = 115, s2 = 185;
+
+  function reset() {
+    running = false;
+    t = 0;
+    dots = [];
+  }
+
+  function spawn() {
+    // Start every particle from the visible source.
+    const target = type === 'particle'
+      ? (Math.random() < 0.5 ? s1 + rand(-28, 28) : s2 + rand(-28, 28))
+      : 150 + (Math.random() - 0.5) * 210;
+
+    dots.push({
+      x: 55,
+      y: 150,
+      target,
+      phase: 0,
+      vy: (target - 150) / 42
+    });
+  }
+
+  function frame() {
+    t++;
+
+    x.clearRect(0, 0, cv.width, cv.height);
+    x.fillStyle = '#020914';
+    x.fillRect(0, 0, cv.width, cv.height);
+
+    x.font = '700 13px system-ui';
+    x.fillStyle = '#dcecff';
+    x.textAlign = 'center';
+    x.fillText('SOURCE', 55, 25);
+    x.fillText('TWO SLITS', wall, 25);
+    x.fillText('SCREEN', screen, 25);
+
+    // Visible source: glow + emitter body + moving particles.
+    const glow = x.createRadialGradient(55, 150, 2, 55, 150, 34);
+    glow.addColorStop(0, 'rgba(255,212,90,.85)');
+    glow.addColorStop(1, 'rgba(255,212,90,0)');
+    x.fillStyle = glow;
+    x.beginPath();
+    x.arc(55, 150, 36, 0, Math.PI * 2);
+    x.fill();
+
+    x.fillStyle = '#ffd45a';
+    x.beginPath();
+    x.arc(55, 150, 10, 0, Math.PI * 2);
+    x.fill();
+
+    x.fillStyle = '#fff4c5';
+    x.beginPath();
+    x.arc(52, 147, 3.5, 0, Math.PI * 2);
+    x.fill();
+
+    // Wall and slits.
+    x.fillStyle = '#26394d';
+    x.fillRect(wall - 7, 40, 14, 220);
+    x.fillStyle = '#020914';
+    x.fillRect(wall - 9, s1 - 20, 18, 40);
+    x.fillRect(wall - 9, s2 - 20, 18, 40);
+
+    // Screen.
+    x.fillStyle = '#dce9f5';
+    x.fillRect(screen - 5, 40, 10, 220);
+
+    // Predicted pattern.
+    for (let y = 40; y < 260; y++) {
+      let intensity;
+      if (type === 'particle') {
+        const a = Math.exp(-((y - s1) ** 2) / (2 * 32 * 32));
+        const b = Math.exp(-((y - s2) ** 2) / (2 * 32 * 32));
+        intensity = Math.min(1, (a + b) * .85);
+      } else {
+        const d = y - 150;
+        intensity = .04 + .9 * Math.exp(-(d * d) / (2 * 105 * 105)) * Math.cos(d / 10) ** 2;
+      }
+      x.fillStyle = `rgba(255,255,255,${intensity * .72})`;
+      x.fillRect(screen + 8, y, 18, 1);
+    }
+
+    // Wavefronts only for the wave experiment.
+    if (type === 'wave') {
+      for (const sy of [s1, s2]) {
+        for (let r = (t % 42) + 18; r < 430; r += 42) {
+          x.strokeStyle = `rgba(92,200,255,${Math.max(0, .25 - r / 600)})`;
+          x.lineWidth = 2;
+          x.beginPath();
+          x.arc(wall, sy, r, -Math.PI / 2, Math.PI / 2);
+          x.stroke();
+        }
+      }
+    }
+
+    // Spawn after the button is pressed.
+    if (running && t % 10 === 0) {
+      spawn();
+    }
+
+    // Move particles and show them.
+    for (let i = dots.length - 1; i >= 0; i--) {
+      const d = dots[i];
+
+      if (d.phase === 0) {
+        d.x += 5;
+        d.y += d.vy;
+
+        if (d.x >= wall) {
+          d.phase = 1;
+          d.x = wall + 12;
+          d.y = d.target;
+          d.vy = (150 - d.y) / 55;
+        }
+      } else {
+        d.x += 5;
+        d.y += d.vy;
+      }
+
+      if (d.x > screen) {
+        dots.splice(i, 1);
+        continue;
+      }
+
+      x.shadowBlur = 12;
+      x.shadowColor = '#ffd45a';
+      x.fillStyle = '#ffd45a';
+      x.beginPath();
+      x.arc(d.x, d.y, 4.5, 0, Math.PI * 2);
+      x.fill();
+      x.shadowBlur = 0;
+    }
+
+    x.font = '500 12px system-ui';
+    x.fillStyle = '#91abc4';
+    x.textAlign = 'center';
+    x.fillText(type === 'particle' ? 'two-band prediction' : 'interference prediction', screen, 286);
+
+    requestAnimationFrame(frame);
+  }
+
+  frame();
+
+  return {
+    start() { running = true; },
+    clear() { reset(); }
+  };
+}
+
+const pe = setupMini('particleCanvas', 'particle');
+const we = setupMini('waveCanvas', 'wave');
+
+document.getElementById('runParticle').addEventListener('click', () => {
+  pe.start();
+});
+
+document.getElementById('runWave').addEventListener('click', () => {
+  we.start();
+});
+
+// Real experiment: individual photons, accumulating permanently on the detector.
+(function() {
+  const cv = document.getElementById('realCanvas'), x = cv.getContext('2d');
+  const W = cv.width, H = cv.height, wall = 510, s1 = 145, s2 = 215, screen = 955;
+  let running = false, t = 0, hits = [];
+
+  function addPhoton() {
+    const d = rand(-145, 145);
+    const envelope = Math.exp(-(d * d) / (2 * 110 * 110));
+    const probability = 0.03 + 0.88 * envelope * Math.cos(d / 10) ** 2;
+
+    if (Math.random() < probability) {
+      hits.push({ y: H / 2 + d });
+    }
+  }
+
+  function draw() {
+    t++;
+    x.clearRect(0, 0, W, H);
+    x.fillStyle = '#020914';
+    x.fillRect(0, 0, W, H);
+
+    x.font = '700 14px system-ui';
+    x.fillStyle = '#dcecff';
+    x.textAlign = 'center';
+    x.fillText('ONE PHOTON SOURCE', 80, 26);
+    x.fillText('TWO SLITS', wall, 26);
+    x.fillText('SCREEN — EACH DOT IS ONE PHOTON', screen, 26);
+
+    // Visible photon source.
+    const glow = x.createRadialGradient(80, H / 2, 2, 80, H / 2, 55);
+    glow.addColorStop(0, 'rgba(255,212,90,.9)');
+    glow.addColorStop(1, 'rgba(255,212,90,0)');
+    x.fillStyle = glow;
+    x.beginPath();
+    x.arc(80, H / 2, 56, 0, Math.PI * 2);
+    x.fill();
+
+    x.fillStyle = '#ffd45a';
+    x.beginPath();
+    x.arc(80, H / 2, 13, 0, Math.PI * 2);
+    x.fill();
+
+    x.fillStyle = '#fff4c5';
+    x.beginPath();
+    x.arc(76, H / 2 - 4, 4, 0, Math.PI * 2);
+    x.fill();
+
+    // Wall.
+    x.fillStyle = '#26394d';
+    x.fillRect(wall - 8, 45, 16, H - 90);
+    x.fillStyle = '#020914';
+    x.fillRect(wall - 10, s1 - 22, 20, 44);
+    x.fillRect(wall - 10, s2 - 22, 20, 44);
+
+    // Detector.
+    x.fillStyle = '#dce9f5';
+    x.fillRect(screen - 5, H / 2 - 125, 10, 250);
+
+    // Faint predicted interference pattern.
+    for (let y = H / 2 - 125; y < H / 2 + 125; y += 2) {
+      const d = y - H / 2;
+      const env = Math.exp(-(d * d) / (2 * 110 * 110));
+      const intensity = .03 + .76 * env * Math.cos(d / 10) ** 2;
+      x.fillStyle = `rgba(255,255,255,${intensity * .28})`;
+      x.fillRect(screen + 9, y, 20, 2);
+    }
+
+    // Add one photon periodically after clicking the button.
+    if (running && t % 8 === 0) {
+      addPhoton();
+    }
+
+    // Permanent hits.
+    for (const h of hits) {
+      x.fillStyle = '#ffffff';
+      x.shadowBlur = 12;
+      x.shadowColor = '#ffffff';
+      x.beginPath();
+      x.arc(screen, h.y, 3.5, 0, Math.PI * 2);
+      x.fill();
+      x.shadowBlur = 0;
+    }
+
+    x.font = '600 14px system-ui';
+    x.fillStyle = '#bcd0e3';
+    x.textAlign = 'center';
+    x.fillText(`${hits.length} photon hits recorded`, screen, H - 18);
+
+    requestAnimationFrame(draw);
+  }
+
+  draw();
+
+  document.getElementById('runReal').addEventListener('click', () => {
+    running = true;
+  });
+
+  document.getElementById('clearReal').addEventListener('click', () => {
+    running = false;
+    hits = [];
+  });
+})();
+</script>
+</body>
+</html>

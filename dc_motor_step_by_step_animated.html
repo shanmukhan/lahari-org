@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>How a DC Motor Works — Step by Step</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:#06111f;
+  color:#eef6ff;
+  font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+.wrap{max-width:1260px;margin:auto;padding:22px}
+.hero{text-align:center;padding:10px 12px 18px}
+h1{font-size:clamp(31px,5vw,54px);margin:0 0 8px}
+.hero p{max-width:900px;margin:auto;color:#b9cbe0;font-size:18px;line-height:1.55}
+.main-stage{
+  background:#020914;border:1px solid #213957;border-radius:22px;
+  overflow:hidden;box-shadow:0 18px 60px rgba(0,0,0,.35)
+}
+canvas{display:block;width:100%;height:auto}
+.caption{
+  padding:15px 20px;background:rgba(4,13,25,.94);
+  text-align:center;font-size:18px;line-height:1.55;color:#dfeafa
+}
+.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:15px 3px}
+button{
+  cursor:pointer;padding:10px 15px;border-radius:12px;
+  background:#10243a;color:#f4f8fc;border:1px solid #345273;font-size:15px
+}
+button:hover{background:#17324e}
+button.primary{background:#1c6ee8;border-color:#4d94f2}
+.speed{margin-left:auto;color:#b9cbe0;display:flex;align-items:center;gap:8px}
+input[type=range]{accent-color:#4ca3ff;width:145px}
+.steps{margin-top:8px;display:grid;gap:18px}
+.step{
+  background:#0b1b2d;border:1px solid #29445f;border-radius:20px;padding:18px
+}
+.step-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.badge{
+  background:#173a5d;color:#8fd2ff;border-radius:999px;
+  padding:5px 9px;font-size:12px;font-weight:900;letter-spacing:.6px;text-transform:uppercase
+}
+.step h2{margin:0;font-size:25px}
+.step-intro{color:#c3d2df;line-height:1.55;margin:8px 0 14px}
+.info{
+  padding:13px 16px;border-radius:13px;background:#102a43;
+  border:1px solid #2e5675;line-height:1.5;margin-top:12px
+}
+.question{
+  padding:14px 16px;border-radius:13px;background:#291f0d;
+  border:1px solid #735b27;line-height:1.5;margin-top:12px;font-size:17px
+}
+.answer{
+  padding:14px 16px;border-radius:13px;background:#0d281a;
+  border:1px solid #316641;line-height:1.55;margin-top:12px
+}
+.example-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.example{padding:13px;border-radius:12px;background:#10243a;color:#d9e8f5;line-height:1.5}
+.key{
+  margin-top:18px;padding:20px;border-radius:18px;
+  background:linear-gradient(135deg,#102a48,#0b192b);border:1px solid #315477;
+  text-align:center;font-size:19px;line-height:1.6
+}
+.key strong{color:#73c6ff}
+@media(max-width:800px){
+  .example-grid{grid-template-columns:1fr}
+  .speed{margin-left:0}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="hero">
+    <h1>⚡ How Does a DC Motor Work?</h1>
+    <p>
+      We won't jump straight to the spinning motor. First we'll understand
+      <b>magnets</b>, <b>poles</b>, and how <b>electricity can create magnetism</b>.
+      Then we'll put those ideas together, one small step at a time.
+    </p>
+  </section>
+
+  <div class="main-stage">
+    <canvas id="master" width="1200" height="610"></canvas>
+    <div id="caption" class="caption">
+      Press <b>Start Lesson</b>. Each step will appear slowly so you can see
+      <b>why</b> the next part is needed.
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="primary" id="start">▶ Start Lesson</button>
+    <button id="pause">⏸ Pause</button>
+    <button id="reset">↻ Reset</button>
+    <button id="next">→ Next Step</button>
+    <label class="speed">Speed <input id="speed" type="range" min="1" max="4" value="1"></label>
+  </div>
+
+  <section class="steps">
+
+    <article class="step">
+      <div class="step-head">
+        <span class="badge">Step 1</span><h2>What is a magnet?</h2>
+      </div>
+      <p class="step-intro">
+        A magnet has a magnetic field around it. We usually describe its two ends as
+        <b>North (N)</b> and <b>South (S)</b> poles.
+      </p>
+      <div class="info">
+        🧲 <b>Remember:</b> Like poles repel (N–N or S–S), while opposite poles attract (N–S).
+      </div>
+      <div class="example-grid">
+        <div class="example">🧲 <b>Example 1:</b> Bring two north poles together → they push apart.</div>
+        <div class="example">🧲 <b>Example 2:</b> Bring north and south together → they pull together.</div>
+      </div>
+    </article>
+
+    <article class="step">
+      <div class="step-head">
+        <span class="badge">Step 2</span><h2>Magnets have an invisible field</h2>
+      </div>
+      <p class="step-intro">
+        We cannot see the magnetic field directly, but we can show its direction using
+        <b>field lines</b>. The field tells us where magnetic effects can act.
+      </p>
+      <div class="info">
+        Think of magnetic field lines as an invisible “map” showing the direction and strength
+        of the magnetic effect around the magnet.
+      </div>
+    </article>
+
+    <article class="step">
+      <div class="step-head">
+        <span class="badge">Step 3</span><h2>Electricity can create magnetism</h2>
+      </div>
+      <p class="step-intro">
+        When electric current flows through a wire, it creates a magnetic field around the wire.
+        Wind the wire into a coil and the magnetic effect becomes organized like a little magnet.
+      </p>
+      <div class="info">
+        ⚡ <b>Current → magnetic field.</b> This is the key bridge from electricity to the motor.
+      </div>
+      <div class="question">
+        ❓ <b>Why put the wire into a coil?</b>
+        A single straight wire has a small magnetic effect. Many turns of wire make the
+        magnetic fields work together and give a much stronger field.
+      </div>
+      <div class="answer">
+        ✅ That's why a motor uses a <b>coil of wire</b> as its rotating part, often called the
+        <b>armature</b> or rotor.
+      </div>
+    </article>
+
+    <article class="step">
+      <div class="step-head">
+        <span class="badge">Step 4</span><h2>Put the coil between two magnets</h2>
+      </div>
+      <p class="step-intro">
+        Now put the current-carrying coil inside the magnetic field of permanent magnets.
+        The magnetic field of the coil and the magnetic field of the permanent magnets interact.
+      </p>
+      <div class="question">
+        ❓ <b>Will the coil stay still, or can the magnetic forces make it turn?</b>
+      </div>
+      <div class="answer">
+        ✅ The forces on the two sides of the coil act in opposite directions.
+        Because they act on different sides, together they create a <b>turning effect called torque</b>.
+      </div>
+    </article>
+
+    <article class="step">
+      <div class="step-head">
+        <span class="badge">Step 5</span><h2>Why doesn't the coil stop after half a turn?</h2>
+      </div>
+      <p class="step-intro">
+        This is the clever part. If the current stayed in exactly the same direction,
+        the turning effect would eventually reverse and the coil would stop.
+      </p>
+      <div class="question">
+        ❓ <b>How can we keep the coil turning in the same direction?</b>
+      </div>
+      <div class="answer">
+        ✅ A <b>split-ring commutator</b> reverses the current through the coil every half turn.
+        Two <b>brushes</b> keep supplying electrical current while the commutator rotates.
+      </div>
+    </article>
+
+    <article class="step">
+      <div class="step-head">
+        <span class="badge">Final Step</span><h2>Now all the pieces work together</h2>
+      </div>
+      <p class="step-intro">
+        Battery → brushes → commutator → coil. The coil carries current, the permanent magnets
+        provide the magnetic field, magnetic forces create torque, and the commutator keeps
+        flipping the current so the rotor keeps turning.
+      </p>
+      <div class="info">
+        🔋 <b>Battery</b> provides electrical energy.<br>
+        🧲 <b>Permanent magnets</b> provide the magnetic field.<br>
+        🌀 <b>Coil / rotor</b> becomes an electromagnet and experiences torque.<br>
+        🔄 <b>Commutator</b> reverses the coil current every half turn.<br>
+        🪥 <b>Brushes</b> transfer current to the rotating part.
+      </div>
+    </article>
+
+  </section>
+
+  <div class="key">
+    🎯 <b>The whole motor in one sentence:</b><br>
+    Electricity makes the coil magnetic → the coil sits in a magnetic field →
+    magnetic forces make it turn → the commutator reverses the current →
+    <strong>the turning continues.</strong>
+  </div>
+</div>
+
+<script>
+const c=document.getElementById('master');
+const ctx=c.getContext('2d');
+const W=c.width,H=c.height;
+let running=false, step=0, t=0, speed=1;
+
+function rr(x,y,w,h,r,fill){
+  ctx.fillStyle=fill; ctx.beginPath(); ctx.roundRect(x,y,w,h,r); ctx.fill();
+}
+function arrow(x1,y1,x2,y2,label='',color='#73c6ff'){
+  const a=Math.atan2(y2-y1,x2-x1);
+  ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=4;
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(x2,y2);
+  ctx.lineTo(x2-12*Math.cos(a-.5),y2-12*Math.sin(a-.5));
+  ctx.lineTo(x2-12*Math.cos(a+.5),y2-12*Math.sin(a+.5));
+  ctx.closePath();ctx.fill();
+  if(label){ctx.font='700 14px system-ui';ctx.textAlign='center';ctx.fillText(label,(x1+x2)/2,(y1+y2)/2-9);}
+}
+function fieldLines(cx,cy,halfH,color='#5cc8ff',alpha=.25){
+  ctx.strokeStyle=color;ctx.lineWidth=2;
+  for(let i=0;i<7;i++){
+    const spread=45+i*27;
+    ctx.globalAlpha=alpha-i*.022;
+    ctx.beginPath();
+    ctx.ellipse(cx,cy,spread,halfH+ i*18,0,0,Math.PI*2);ctx.stroke();
+  }
+  ctx.globalAlpha=1;
+}
+function drawMagnet(x,y,w,h,vertical=false){
+  ctx.fillStyle='#253a50';
+  ctx.beginPath();ctx.roundRect(x,y,w,h,12);ctx.fill();
+  if(!vertical){
+    ctx.fillStyle='#d34f55';ctx.fillRect(x,y,w/2,h);
+    ctx.fillStyle='#4b7ec4';ctx.fillRect(x+w/2,y,w/2,h);
+    ctx.fillStyle='#fff';ctx.font='900 23px system-ui';ctx.textAlign='center';
+    ctx.fillText('N',x+w*.25,y+h/2+8);ctx.fillText('S',x+w*.75,y+h/2+8);
+  }
+}
+function drawWireCoil(cx,cy,r,angle,colorTurns='#8bd2ff'){
+  ctx.save();ctx.translate(cx,cy);ctx.rotate(angle);
+  ctx.strokeStyle=colorTurns;ctx.lineWidth=6;
+  ctx.beginPath();
+  for(let i=0;i<16;i++){
+    const a=(Math.PI*2/16)*i;
+    const x=Math.cos(a)*r;
+    const y=Math.sin(a)*r*.62;
+    if(i===0)ctx.moveTo(x,y); else ctx.lineTo(x,y);
+  }
+  ctx.closePath();ctx.stroke();
+  ctx.restore();
+}
+
+function motorDrawing(progress){
+  // permanent magnet poles
+  drawMagnet(120,205,140,155);
+  drawMagnet(940,205,140,155);
+  fieldLines(600,282,120,'#66cfff',.20);
+
+  ctx.fillStyle='#d34f55';ctx.font='900 22px system-ui';ctx.textAlign='center';
+  ctx.fillText('N',190,190);
+  ctx.fillStyle='#4b7ec4';ctx.fillText('S',1010,190);
+
+  // axle
+  ctx.strokeStyle='#b8c9d8';ctx.lineWidth=10;
+  ctx.beginPath();ctx.moveTo(265,282);ctx.lineTo(935,282);ctx.stroke();
+
+  // rotating coil
+  const ang=progress;
+  drawWireCoil(600,282,145,ang);
+  ctx.fillStyle='#eef6ff';ctx.font='800 15px system-ui';
+  ctx.fillText('COIL / ROTOR',600,430);
+
+  // shaft center
+  ctx.fillStyle='#aabac8';ctx.beginPath();ctx.arc(600,282,13,0,Math.PI*2);ctx.fill();
+
+  // commutator
+  ctx.save();
+  ctx.translate(600,282);
+  ctx.rotate(ang);
+  ctx.fillStyle='#d98e48';ctx.fillRect(-26,122,24,27);
+  ctx.fillStyle='#a95f32';ctx.fillRect(2,122,24,27);
+  ctx.restore();
+
+  // brushes
+  ctx.fillStyle='#9aa8b4';
+  ctx.fillRect(566,408,28,18);
+  ctx.fillRect(606,408,28,18);
+  ctx.fillStyle='#d6e5f2';ctx.font='700 14px system-ui';
+  ctx.fillText('BRUSHES',600,458);
+
+  // current arrows through wire / commutator in final state
+  if(step>=3){
+    arrow(410,282,500,282,'current','#ffcf5a');
+    arrow(700,282,790,282,'current','#ffcf5a');
+  }
+
+  // force arrows on sides of coil
+  if(step>=4){
+    arrow(460,205,460,335,'FORCE ↓','#ff8b5d');
+    arrow(740,335,740,205,'FORCE ↑','#73c6ff');
+  }
+
+  // labels
+  ctx.font='700 15px system-ui';ctx.fillStyle='#c6d7e6';
+  ctx.fillText('PERMANENT MAGNET',190,380);
+  ctx.fillText('PERMANENT MAGNET',1010,380);
+}
+function clearStage(){
+  ctx.clearRect(0,0,W,H);ctx.fillStyle='#020914';ctx.fillRect(0,0,W,H);
+}
+
+function draw(){
+  if(running){
+    t += speed;
+    // Step timings are intentionally slow.
+    if(t>520 && step<5){
+      step++;
+      t=0;
+      updateCaption();
+    }
+  }
+
+  clearStage();
+
+  // Header
+  ctx.font='800 22px system-ui';ctx.textAlign='center';ctx.fillStyle='#eaf5ff';
+  const titles=[
+    '1. MAGNETS HAVE NORTH AND SOUTH POLES',
+    '2. MAGNETIC FIELD',
+    '3. ELECTRIC CURRENT → MAGNETIC FIELD',
+    '4. CURRENT + MAGNETIC FIELD → TURNING FORCE',
+    '5. COMMUTATOR KEEPS THE TURNING GOING',
+    '6. A DC MOTOR — ALL PARTS TOGETHER'
+  ];
+  ctx.fillText(titles[step],600,38);
+
+  if(step===0){
+    drawMagnet(360,205,480,150);
+    fieldLines(600,280,120,'#66cfff',.20);
+    ctx.font='900 24px system-ui';ctx.fillStyle='#fff';
+    ctx.fillText('N',480,285);ctx.fillText('S',720,285);
+    arrow(455,165,385,165,'repel','#ff8b5d');
+    arrow(745,165,815,165,'repel','#ff8b5d');
+    ctx.font='600 16px system-ui';ctx.fillStyle='#a9c4da';
+    ctx.fillText('Opposite poles attract • like poles repel',600,405);
+  }
+  else if(step===1){
+    drawMagnet(390,210,420,140);
+    fieldLines(600,280,115,'#66cfff',.33);
+    ctx.font='700 17px system-ui';ctx.fillStyle='#c6d7e6';
+    ctx.fillText('The invisible magnetic field surrounds the magnet.',600,405);
+    arrow(600,110,600,165,'field','#66cfff');
+  }
+  else if(step===2){
+    drawMagnet(80,110,180,110);
+    ctx.fillStyle='#ffd45a';
+    ctx.beginPath();ctx.arc(500,165,8,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#ffd45a';ctx.font='700 16px system-ui';ctx.fillText('ELECTRIC CURRENT',500,125);
+    // straight wire and circular field
+    ctx.strokeStyle='#ffd45a';ctx.lineWidth=6;
+    ctx.beginPath();ctx.moveTo(400,165);ctx.lineTo(600,165);ctx.stroke();
+    for(let r=38;r<110;r+=24){
+      ctx.strokeStyle=`rgba(92,200,255,${.35-r/400})`;
+      ctx.beginPath();ctx.ellipse(500,165,r,r*.55,0,0,Math.PI*2);ctx.stroke();
+    }
+    // coil
+    drawWireCoil(850,190,110,0);
+    ctx.font='700 18px system-ui';ctx.fillStyle='#8bd2ff';ctx.fillText('COIL = STRONGER',850,355);
+    ctx.fillStyle='#c6d7e6';ctx.font='600 15px system-ui';ctx.fillText('Current creates magnetism around the wire.',500,275);
+  }
+  else if(step===3){
+    motorDrawing(0);
+    ctx.font='800 18px system-ui';ctx.fillStyle='#9ee6b2';
+    ctx.fillText('Magnetic forces act on opposite sides → torque → the coil turns.',600,515);
+  }
+  else if(step===4){
+    motorDrawing(Math.min(Math.PI*2,(t/520)*Math.PI*2*1.7));
+    ctx.font='800 18px system-ui';ctx.fillStyle='#9ee6b2';
+    ctx.fillText('Every half turn, the commutator reverses the current.',600,515);
+    ctx.font='600 15px system-ui';ctx.fillStyle='#a9c4da';
+    ctx.fillText('That keeps the torque pointing in the same rotational direction.',600,540);
+  }
+  else {
+    motorDrawing((t/260)*Math.PI*2);
+    ctx.font='800 19px system-ui';ctx.fillStyle='#9ee6b2';
+    ctx.fillText('BATTERY → BRUSHES → COMMUTATOR → COIL → TORQUE → CONTINUOUS ROTATION',600,515);
+    ctx.font='600 15px system-ui';ctx.fillStyle='#c4d6e5';
+    ctx.fillText('The motor converts electrical energy into mechanical motion.',600,540);
+  }
+
+  requestAnimationFrame(draw);
+}
+
+function updateCaption(){
+  const messages=[
+    '<b>Step 1:</b> First remember: magnets have two poles, N and S.',
+    '<b>Step 2:</b> The magnetic field is invisible, but it is the region where magnetic forces can act.',
+    '<b>Step 3:</b> Now add electricity. Current flowing through a wire creates a magnetic field.',
+    '<b>Step 4:</b> Put the current-carrying coil inside the magnet\'s field. Forces on the coil create torque, so it turns.',
+    '<b>Step 5:</b> The coil is about to lose its turning direction. The split-ring commutator reverses the current every half turn.',
+    '<b>Final:</b> All the pieces work together. Electrical energy becomes continuous rotation.'
+  ];
+  document.getElementById('caption').innerHTML=messages[step];
+}
+
+document.getElementById('start').onclick=()=>{
+  running=true;
+  if(step===5 && t>250)t=0;
+  updateCaption();
+};
+document.getElementById('pause').onclick=()=>{
+  running=false;
+  document.getElementById('caption').innerHTML='<b>Paused.</b> Look at the labels and think about what each part is doing.';
+};
+document.getElementById('reset').onclick=()=>{
+  running=false;step=0;t=0;updateCaption();
+};
+document.getElementById('next').onclick=()=>{
+  running=false;
+  step=(step+1)%6;t=0;updateCaption();
+};
+document.getElementById('speed').oninput=e=>speed=+e.target.value;
+
+updateCaption();
+draw();
+</script>
+</body>
+</html>
