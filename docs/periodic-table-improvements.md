@@ -26,15 +26,60 @@ and liquid name colors are darker for better contrast.
   within the viewport. Element details can scroll on short screens and
   close with Escape. An open dialog closes before printing.
 
+The follow-up changes also include:
+
+- A compact desktop header, reduced table and footer spacing, and tiles that
+  place atomic number, state marker, and mass on one line. Element names
+  remain 9 px. Short desktop viewports use tighter padding rather than a
+  smaller name font.
+- Distinct state keys: a blue `G`, orange `L`, slate `S`, and dashed purple
+  `?`, with matching name colors and translated text labels. The bulk states
+  of short-lived elements 104–118 are shown as unknown rather than presenting
+  a predicted state as a measurement.
+- A responsive element dialog up to 980 px wide, with a light atom diagram
+  and four explanations for every element in English and Telugu: name
+  origin, uses, natural occurrence, and how it is obtained. The native dialog
+  supports keyboard focus confinement, Escape, backdrop dismissal and focus
+  return. On narrow screens it becomes a scrollable single column.
+- High-resolution atom drawing on a pale background. Large proton and neutron
+  counts appear on separate lines in the nucleus and again in text below it,
+  alongside the electron count. Each diagram names an example isotope;
+  neutrons are calculated from that isotope's integer mass number, not by
+  rounding the element's average atomic mass. Electron-shell populations are
+  taken from reference configurations, with superheavy configurations
+  explicitly labelled as predictions.
+
+Element profiles were checked against the [Royal Society of Chemistry's
+periodic table](https://periodic-table.rsc.org/), with
+[IUPAC naming information](https://iupac.org/what-we-do/periodic-table-of-elements/)
+and [LLNL's superheavy-element research](https://seaborg.llnl.gov/research/superheavy-element-discovery)
+used to check naming and accelerator production details. RSC fact boxes supply
+example isotopes and electron configurations; the lawrencium configuration
+was also checked against [NIST](https://physics.nist.gov/cgi-bin/Elements/elInfo.pl?element=103).
+Profiles link to their sources. Text and data remain embedded in the HTML so
+that the page works without fetching external data.
+
 Validated locally in headless Chrome on 25 October 2026:
 
-- All 118 unique element buttons render without JavaScript errors.
-- English and Telugu desktop, 390 px mobile, and print layouts have no text
-  escaping tiles or intersecting adjacent text fields.
+- All 118 unique element buttons render without JavaScript errors. All 118
+  expanded dialogs were opened and checked in each language (236 cards).
+- English and Telugu layouts at 1280×720, 1280×768, 1280×800 and 1267×900
+  keep the complete table, legends and educational note within the viewport.
+  Desktop, 320 px and 390 px mobile, and print layouts have no text escaping
+  tiles or intersecting adjacent text fields. Printed Telugu names have extra
+  line spacing and bottom padding to preserve their lower marks.
+- All name colors have at least 4.6:1 contrast against their tile backgrounds.
+  Four state keys have distinct fills/shapes and text labels.
 - Hover bounds stay within the scroll container for Hydrogen, Helium,
   Francium, Oganesson, Actinium, and Lawrencium in both languages.
 - Language switching, element details, keyboard activation, Escape dismissal,
-  the print action, and dialog dismissal before printing pass.
+  focus return, close-button and backdrop dismissal, the print action, and
+  dialog dismissal before printing pass. Ten long-name/representative dialogs
+  were also checked at 320 px width without horizontal overflow.
+- All 118 shell populations sum to the atomic number; example isotope counts
+  are valid. Hydrogen-1, iron-56, xenon-132 and oganesson-294 proton/neutron
+  counts were explicitly checked. Atom backgrounds are pale in canvas pixels
+  as well as CSS.
 - Four PDF exports (both languages, with browser background printing enabled
   and disabled) each contain one A4 landscape page. PDFKit rendering was
   used for visual inspection; names, symbols, masses, legends, and the
