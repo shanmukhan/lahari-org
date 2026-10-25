@@ -91,8 +91,57 @@ For printing, use **Print / Save PDF** and keep A4 landscape at the default
 scale. Disable browser headers and footers. Browser and printer settings can
 override the page's requested size and margins.
 
-These changes are local and have not been deployed. The earlier improved
-version remains preserved in
+These changes were deployed to the Raspberry Pi on **25 October 2026 at
+21:15:21 IST** and are live at
+[lahari.org/periodic-table-experiment.html](https://lahari.org/periodic-table-experiment.html).
+
+## Current Raspberry Pi deployment
+
+- Host: `lipi@192.168.1.13` (`rpi`).
+- Installed page: `/var/www/lahari/periodic-table-experiment.html`.
+- Scope: this one HTML page. No provisioning, Apache configuration, backend
+  changes or service restarts were needed.
+- Installed size: 215,096 bytes; ownership `www-data:www-data`, mode `0644`.
+- The local source, installed file and public HTTPS response match byte for
+  byte, with SHA-256:
+
+```text
+e67bda18b57fd431b5365659ac1df295f18831b0aca2d20fe8684179fd263af3
+```
+
+The existing page was backed up and its checksum verified before the new page
+was installed using an atomic rename. The installer also includes rollback
+on an installation/checksum failure.
+
+```text
+/var/backups/lahari/periodic-table-experiment-20261025T154521Z-216ffc9a.html
+```
+
+Backup SHA-256:
+
+```text
+34fbe5206eb1e6090fd62db156d054473346df5a6161111015968422870621e2
+```
+
+Live checks after deployment:
+
+- Public HTTPS returned HTTP 200 and the expected HTML bytes.
+- Apache and `lahari-counter` remained active.
+- Headless Chrome loaded all 118 unique elements in both languages without
+  JavaScript errors. At 1280×720, the complete table, legends and note fit
+  within the viewport in English and Telugu.
+- All four state keys rendered with distinct appearances. Hydrogen, iron
+  and oganesson cards opened in both languages, with all four explanation
+  sections, pale atom backgrounds and correct example-isotope particle
+  counts. Escape dismissal worked.
+- The live page is the same file used for the earlier local mobile, complete
+  card and A4 print checks. No physical printer check was performed.
+
+For rollback, restore the backup through a temporary file in the same docroot,
+retain `www-data:www-data` and `0644`, atomically rename it over the page, then
+verify the backup digest against both the installed file and the HTTPS response.
+
+The earlier improved version remains preserved in
 [`backups/periodic-table-experiment.improved-2026-10-04.html.bak`](../backups/periodic-table-experiment.improved-2026-10-04.html.bak).
 The sections below describe that archived version and its historical deployment.
 
@@ -187,16 +236,16 @@ Validated locally in Chromium with Playwright on 4 October 2026:
   visually reviewed. Category codes and state markers remain visible without
   tile fills. JavaScript syntax and `git diff --check` pass.
 
-## Raspberry Pi deployment
+## Raspberry Pi deployment on 4 October (historical)
 
 Deployment target: `lipi@192.168.1.13` (`rpi`), serving the page from
 `/var/www/lahari/periodic-table-experiment.html` through the `lahari.org`
 Apache virtual host.
 
-Current status: **reverted on the Raspberry Pi** on 4 October 2026 at 12:17 IST,
-at the owner's request. The server and public HTTPS page now serve the previous
-version. The improved HTML is retained in the local backup; the printer
-friendly improvements described above are no longer deployed. At that time, the working
+Historical status: **reverted on the Raspberry Pi** on 4 October 2026 at 12:17 IST,
+at the owner's request. At that time, the server and public HTTPS page served
+the previous version. The improved HTML was retained in the local backup; its
+printer-friendly improvements were no longer deployed. At that time, the working
 local page contained only a light background edit. The current local changes
 are described at the top of this document.
 
