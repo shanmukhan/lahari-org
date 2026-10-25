@@ -1,30 +1,55 @@
 # Periodic table screen and print improvements
 
-Updated: 4 October 2026
+Updated: 25 October 2026
 
 Page: [`periodic-table-experiment.html`](../periodic-table-experiment.html)
 
 ## Current local version
 
-On 4 October 2026, the owner requested preserving the improved version as a
-backup, restoring the original page, and changing only its page background.
+The periodic table now uses a consistent light theme. The title, subtitle,
+navigation, legends, educational note, and element details use dark text on
+light backgrounds. The existing element category colors are retained; gas
+and liquid name colors are darker for better contrast.
 
-- Backup: [`periodic-table-experiment.improved-2026-10-04.html.bak`](../backups/periodic-table-experiment.improved-2026-10-04.html.bak).
-- The working page was restored from `HEAD:periodic-table-experiment.html`.
-- Its sole change is the body's `background` declaration: the original dark
-  radial gradient is replaced with the light color `#f1f5f9`.
-- Original text colors, panels, tile colors, layout, controls, translations,
-  HTML, and JavaScript are retained exactly.
-- Byte comparison confirms that undoing this background substitution produces
-  the original file exactly. The backup matches the previous improved file
-  byte for byte. `git diff --check` passes.
-- The current local page has SHA-256
-  `516b28eed1e94beebc60012e4c4a304ade961fca03354206d2936668035c7aa9`.
+- Element names increase from 6.5 px to 9 px on screen, use a bold Arial font
+  with Telugu fallbacks, and wrap to show full names. Numbers and masses no
+  longer use reduced opacity. Full names also appear in native tooltips.
+- The grid sits inside a padded horizontal scroll container. Leftmost and
+  rightmost tiles enlarge inward, with enough vertical clearance for the
+  first and last rows. Mouse hover zoom is limited to devices with a fine
+  pointer; element buttons also support keyboard activation.
+- A translated **Print / Save PDF** button prints the selected language.
+  Print CSS requests one A4 landscape sheet with 8 mm margins, a solid dark
+  title, 6.5 pt names, tile borders, and all 118 elements. Navigation,
+  interaction instructions, dialogs, and tile focus outlines are hidden.
+- Small screens scroll the table horizontally while the page itself stays
+  within the viewport. Element details can scroll on short screens and
+  close with Escape. An open dialog closes before printing.
 
-This background-only edit has not been deployed. The Pi remains on the original
-version restored during the server revert below. The remaining improvement
-descriptions and print checks in this document describe the archived backup,
-not the current working page.
+Validated locally in headless Chrome on 25 October 2026:
+
+- All 118 unique element buttons render without JavaScript errors.
+- English and Telugu desktop, 390 px mobile, and print layouts have no text
+  escaping tiles or intersecting adjacent text fields.
+- Hover bounds stay within the scroll container for Hydrogen, Helium,
+  Francium, Oganesson, Actinium, and Lawrencium in both languages.
+- Language switching, element details, keyboard activation, Escape dismissal,
+  the print action, and dialog dismissal before printing pass.
+- Four PDF exports (both languages, with browser background printing enabled
+  and disabled) each contain one A4 landscape page. PDFKit rendering was
+  used for visual inspection; names, symbols, masses, legends, and the
+  educational note remain visible. Category fills request exact printing.
+- Desktop, hover, mobile, dialog, and PDF output were visually reviewed.
+  `git diff --check` passes. A physical print has not been checked.
+
+For printing, use **Print / Save PDF** and keep A4 landscape at the default
+scale. Disable browser headers and footers. Browser and printer settings can
+override the page's requested size and margins.
+
+These changes are local and have not been deployed. The earlier improved
+version remains preserved in
+[`backups/periodic-table-experiment.improved-2026-10-04.html.bak`](../backups/periodic-table-experiment.improved-2026-10-04.html.bak).
+The sections below describe that archived version and its historical deployment.
 
 ## Earlier improvement purpose (historical)
 
@@ -126,9 +151,9 @@ Apache virtual host.
 Current status: **reverted on the Raspberry Pi** on 4 October 2026 at 12:17 IST,
 at the owner's request. The server and public HTTPS page now serve the previous
 version. The improved HTML is retained in the local backup; the printer
-friendly improvements described above are no longer deployed. The working
-local page now contains only the background edit described at the top of this
-document.
+friendly improvements described above are no longer deployed. At that time, the working
+local page contained only a light background edit. The current local changes
+are described at the top of this document.
 
 ### Initial deployment (historical)
 
