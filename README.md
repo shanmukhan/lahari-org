@@ -1,7 +1,8 @@
 # lahari.org
 
-Source of truth for the `lahari.org` personal site: a small static
-multi-page site plus a tiny visitor-counter backend.
+Source of truth for the `lahari.org/lab/` Science Lab site: a small static
+multi-page site plus a tiny visitor-counter backend (the products landing page
+at `lahari.org/` lives in `rpi-setup/scripts/site-content/lahari-home/`).
 
 ## Layout
 
@@ -39,12 +40,13 @@ Hosted on a Raspberry Pi, alongside this owner's other domains. Provisioning
 lives in the sibling `rpi-setup` repo:
 
 - `rpi-setup/scripts/configure-lahari.sh` — creates the `lahari` system user,
-  installs every `*.html` page into the docroot (replacing the previous set
-  wholesale, so a renamed/removed page doesn't linger), installs
+  installs the products landing page into `/var/www/lahari-home` (`/`), installs
+  every Science Lab `*.html` page into `/var/www/lahari` (`/lab/`, replacing the
+  previous set wholesale, so a renamed/removed page doesn't linger), installs
   `counter_store.py`/`counter_server.py` under `/opt/lahari`, runs the
   counter as a systemd service (`lahari-counter.service`), and writes the
-  Apache vhost (static docroot at `/`, `/api/` reverse-proxied to the counter
-  service on loopback).
+  Apache vhost (products home at `/`, Science Lab at `/lab/`, `/api/` reverse-proxied
+  to the counter service on loopback, plus `/monitor/`).
 - `rpi-setup/scripts/deploy-to-pi.sh` stages every `*.html` page,
   `counter_store.py`, and `counter_server.py` from this repo before running
   the script above — this repo is the source of truth, rpi-setup only wires
