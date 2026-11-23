@@ -14,12 +14,17 @@ at `lahari.org/` lives in `rpi-setup/scripts/site-content/lahari-home/`).
   from `index.html` (gravity, eclipses, relativity, the periodic table,
   etc.). Each is fully self-contained (own `<style>`/`<script>`, no shared
   assets) so it can be opened directly as well as linked from the hub.
-- `counter_store.py` — persists a single integer counter to a JSON file,
-  safe under concurrent access (file locking + atomic writes).
+- `counter_store.py` — persists overall and per-country visit counts
+  (`{"count": N, "countries": {...}}`) to a JSON file, safe under concurrent
+  access (file locking + atomic writes) and backwards-compatible with legacy
+  `{"count": N}` files.
+- `geoip.py` — stdlib-only IPv4/IPv6 range lookup (`bisect_right`) against
+  CC0 `@ip-location-db/geo-whois-asn-country` CSV files.
 - `counter_server.py` — stdlib-only `http.server` service exposing
-  `GET /api/visits` (increments and returns `{"count": N}`). No framework,
-  no dependencies — it's one endpoint.
-- `tests/` — pytest coverage for both.
+  `GET /api/visits` (increments total + resolved country and returns
+  `{"count": N, "countries": {...}, "country": CC_OR_NULL}`) and read-only
+  `GET /api/visits/stats`.
+- `tests/` — pytest coverage for `counter_store`, `geoip`, and `counter_server`.
 
 ## Running the backend locally
 
@@ -43,14 +48,15 @@ lives in the sibling `rpi-setup` repo:
   installs the products landing page into `/var/www/lahari-home` (`/`), installs
   every Science Lab `*.html` page into `/var/www/lahari` (`/lab/`, replacing the
   previous set wholesale, so a renamed/removed page doesn't linger), installs
-  `counter_store.py`/`counter_server.py` under `/opt/lahari`, runs the
-  counter as a systemd service (`lahari-counter.service`), and writes the
-  Apache vhost (products home at `/`, Science Lab at `/lab/`, `/api/` reverse-proxied
-  to the counter service on loopback, plus `/monitor/`).
+  `counter_store.py`, `counter_server.py`, `geoip.py`, and cached GeoIP CSVs
+  under `/opt/lahari`, runs the counter as a systemd service
+  (`lahari-counter.service`), and writes the Apache vhost (products home at `/`,
+  Science Lab at `/lab/`, `/api/` reverse-proxied to the counter service on
+  loopback with `X-Forwarded-For` set to `REMOTE_ADDR`, plus `/monitor/`).
 - `rpi-setup/scripts/deploy-to-pi.sh` stages every `*.html` page,
-  `counter_store.py`, and `counter_server.py` from this repo before running
-  the script above — this repo is the source of truth, rpi-setup only wires
-  it up.
+  `counter_store.py`, `counter_server.py`, `geoip.py`, and cached CC0
+  GeoIP CSVs before running the script above — this repo is the source of truth
+  for Science Lab and the counter backend, rpi-setup wires it up.
 
 ```
 cd ../rpi-setup/scripts

@@ -2,14 +2,13 @@ import json
 import os
 import threading
 
-import pytest
-
 from counter_store import CounterStore
 
 
 def test_get_on_missing_file_is_zero(tmp_path):
     store = CounterStore(str(tmp_path / "visits.json"))
     assert store.get() == 0
+    assert store.get_stats() == {"count": 0, "countries": {}}
 
 
 def test_increment_and_get_starts_at_one(tmp_path):
@@ -41,10 +40,25 @@ def test_creates_parent_directory_if_missing(tmp_path):
 
 def test_file_contains_expected_json_shape(tmp_path):
     path = tmp_path / "visits.json"
-    CounterStore(str(path)).increment_and_get()
+    CounterStore(str(path)).increment_and_get(country="in")
     with open(path) as f:
         data = json.load(f)
-    assert data == {"count": 1}
+    assert data == {"count": 1, "countries": {"IN": 1}}
+
+
+def test_legacy_file_without_countries_is_preserved(tmp_path):
+    path = tmp_path / "visits.json"
+    path.write_text(json.dumps({"count": 41}))
+    store = CounterStore(str(path))
+    stats = store.increment_and_get_stats(country="US")
+    assert stats == {"count": 42, "countries": {"US": 1}}
+
+
+def test_invalid_country_codes_are_ignored(tmp_path):
+    store = CounterStore(str(tmp_path / "visits.json"))
+    for bad in ("", "   ", "INDIA", "1A", "ZZ", "XX", None):
+        store.increment_and_get_stats(country=bad)
+    assert store.get_stats() == {"count": 7, "countries": {}}
 
 
 def test_corrupt_file_is_treated_as_zero(tmp_path):
@@ -78,7 +92,7 @@ def test_concurrent_increments_are_not_lost(tmp_path):
     def worker():
         store = CounterStore(path)
         for _ in range(increments_per_thread):
-            store.increment_and_get()
+            store.increment_and_get(country="IN")
 
     threads = [threading.Thread(target=worker) for _ in range(threads_n)]
     for t in threads:
@@ -86,7 +100,10 @@ def test_concurrent_increments_are_not_lost(tmp_path):
     for t in threads:
         t.join()
 
-    assert CounterStore(path).get() == threads_n * increments_per_thread
+    assert CounterStore(path).get_stats() == {
+        "count": threads_n * increments_per_thread,
+        "countries": {"IN": threads_n * increments_per_thread},
+    }
 
 
 def test_default_directory_when_path_has_no_dirname(monkeypatch, tmp_path):
