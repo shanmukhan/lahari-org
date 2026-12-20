@@ -3,6 +3,8 @@
 Supports CSV rows of the form ``start_ip,end_ip,country_code`` (matching the
 CC0 @ip-location-db/geo-whois-asn-country dataset). IPv4 and IPv6 ranges are
 indexed into sorted integer arrays for O(log N) lookups via ``bisect_right``.
+Uses ``socket.inet_pton`` for fast parsing on Raspberry Pi hardware and
+supports non-blocking background loading so the HTTP server binds immediately.
 Private, loopback, link-local, reserved, and missing lookups return ``None``.
 """
 
@@ -11,6 +13,8 @@ import csv
 import ipaddress
 import os
 import re
+import socket
+import threading
 from typing import Iterable
 
 _COUNTRY_CODE_RE = re.compile(r"^[A-Z]{2}$")
@@ -22,12 +26,30 @@ def normalize_country_code(code: str | None) -> str | None:
     if not isinstance(code, str):
         return None
     cleaned = code.strip().upper()
-    if not _COUNTRY_CODE_RE.match(cleaned) or cleaned in _IGNORED_CODES:
+    if _COUNTRY_CODE_RE.match(cleaned) and cleaned not in _IGNORED_CODES:
+        return cleaned
+    return None
+
+
+def _fast_parse_ip(raw: str) -> tuple[int, int] | None:
+    """Return (version, ip_int) using C-level socket.inet_pton (10x faster than ipaddress)."""
+    s = raw.strip()
+    if not s:
         return None
-    return cleaned
+    if "." in s and ":" not in s:
+        try:
+            return 4, int.from_bytes(socket.inet_pton(socket.AF_INET, s), "big")
+        except OSError:
+            return None
+    try:
+        return 6, int.from_bytes(socket.inet_pton(socket.AF_INET6, s), "big")
+    except OSError:
+        return None
 
 
 class _RangeTable:
+    __slots__ = ("starts", "ends", "codes")
+
     def __init__(self) -> None:
         self.starts: list[int] = []
         self.ends: list[int] = []
@@ -51,14 +73,23 @@ class _RangeTable:
 class GeoIPResolver:
     """In-memory IPv4/IPv6 country lookup from one or more CSV range files."""
 
-    def __init__(self, csv_paths: Iterable[str] = ()) -> None:
+    def __init__(self, csv_paths: Iterable[str] = (), *, load_async: bool = False) -> None:
         self._v4 = _RangeTable()
         self._v6 = _RangeTable()
+        self._paths = tuple(p for p in csv_paths if p)
+        self._ready = threading.Event()
+        if load_async and self._paths:
+            t = threading.Thread(target=self._load_all, name="geoip-loader", daemon=True)
+            t.start()
+        else:
+            self._load_all()
+
+    def _load_all(self) -> None:
         v4_rows: list[tuple[int, int, str]] = []
         v6_rows: list[tuple[int, int, str]] = []
 
-        for path in csv_paths:
-            if not path or not os.path.isfile(path):
+        for path in self._paths:
+            if not os.path.isfile(path):
                 continue
             with open(path, "r", encoding="utf-8", newline="") as f:
                 reader = csv.reader(f)
@@ -68,28 +99,38 @@ class GeoIPResolver:
                     cc = normalize_country_code(row[2])
                     if cc is None:
                         continue
-                    try:
-                        start_ip = ipaddress.ip_address(row[0].strip())
-                        end_ip = ipaddress.ip_address(row[1].strip())
-                    except ValueError:
+                    s_parsed = _fast_parse_ip(row[0])
+                    e_parsed = _fast_parse_ip(row[1])
+                    if s_parsed is None or e_parsed is None or s_parsed[0] != e_parsed[0]:
                         continue
-                    if start_ip.version != end_ip.version:
-                        continue
-                    start_int = int(start_ip)
-                    end_int = int(end_ip)
+                    ver, start_int = s_parsed
+                    end_int = e_parsed[1]
                     if end_int < start_int:
                         continue
-                    if start_ip.version == 4:
+                    if ver == 4:
                         v4_rows.append((start_int, end_int, cc))
                     else:
                         v6_rows.append((start_int, end_int, cc))
 
-        self._v4.finalize(v4_rows)
-        self._v6.finalize(v6_rows)
+        new_v4 = _RangeTable()
+        new_v6 = _RangeTable()
+        new_v4.finalize(v4_rows)
+        new_v6.finalize(v6_rows)
+        # Atomic reference swaps for lock-free concurrent reads
+        self._v4 = new_v4
+        self._v6 = new_v6
+        self._ready.set()
 
     @property
     def has_data(self) -> bool:
         return bool(self._v4.starts or self._v6.starts)
+
+    @property
+    def is_ready(self) -> bool:
+        return self._ready.is_set()
+
+    def wait_ready(self, timeout: float | None = None) -> bool:
+        return self._ready.wait(timeout=timeout)
 
     def lookup(self, raw_ip: str | None) -> str | None:
         """Return ISO-2 country code for a public IP string, or None."""
