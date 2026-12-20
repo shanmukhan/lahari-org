@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="Interactive Geometry Explorer — Pythagorean theorem visual proof, circle circumference & area, and 2D/3D shapes volume lab." />
+<title>Geometry &amp; Shapes Explorer — Lahari Science Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Telugu:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F5F4ED;
+    --surface: #FFFFFF;
+    --surface-2: #F0EEE5;
+    --surface-3: #E6E3D7;
+    --text: #29261F;
+    --muted: #656052;
+    --line: rgba(41, 38, 31, .11);
+    --line-strong: rgba(41, 38, 31, .20);
+    --accent: #DA7756;
+    --accent-2: #BD5D3A;
+    --math: #3B5BDB;
+    --math-soft: rgba(59, 91, 219, .10);
+    --teal: #0D9488;
+    --amber: #D97706;
+    --canvas-bg: #111827;
+    --radius: 18px;
+    --max: 1080px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: Inter, "Noto Sans Telugu", ui-sans-serif, system-ui, sans-serif;
+    background:
+      radial-gradient(circle at 8% -4%, rgba(59, 91, 219, .08), transparent 34%),
+      radial-gradient(circle at 92% 4%, rgba(218, 119, 86, .09), transparent 34%),
+      var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+  }
+  a { color: var(--accent-2); text-decoration: none; }
+  :focus-visible { outline: 3px solid var(--math); outline-offset: 2px; border-radius: 6px; }
+  .container { width: min(calc(100% - 32px), var(--max)); margin: 0 auto; }
+
+  nav.topbar {
+    position: sticky; top: 0; z-index: 30;
+    backdrop-filter: blur(16px);
+    background: rgba(245, 244, 237, .92);
+    border-bottom: 1px solid var(--line);
+  }
+  .nav-inner {
+    min-height: 62px; display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; flex-wrap: wrap; padding: 8px 0;
+  }
+  .nav-left { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .brand {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-family: "Space Grotesk", Inter, sans-serif; font-weight: 700;
+    font-size: 1rem; color: var(--text); letter-spacing: -.02em;
+  }
+  .brand-mark { width: 18px; height: 18px; border-radius: 5px; background: var(--accent); flex: none; }
+  .back-link {
+    display: inline-flex; align-items: center; gap: 6px; font-size: .88rem;
+    font-weight: 600; color: var(--muted); padding: 6px 12px;
+    border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line);
+  }
+  .back-link:hover { color: var(--text); border-color: var(--line-strong); }
+  .lang-toggle {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 40px; padding: 8px 16px; border-radius: 999px;
+    border: 1px solid var(--line-strong); background: var(--surface);
+    color: var(--text); font-size: .85rem; font-weight: 600; font-family: inherit;
+    cursor: pointer; transition: border-color .2s, background .2s;
+  }
+  .lang-toggle:hover { border-color: var(--accent); background: rgba(218, 119, 86, .08); }
+
+  header.hero { padding: 28px 0 18px; }
+  .meta-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 5px; font-size: .78rem;
+    font-weight: 700; padding: 4px 11px; border-radius: 999px;
+    background: var(--math-soft); color: var(--math);
+  }
+  .pill.level { background: rgba(13, 148, 136, .12); color: #0F766E; }
+  h1 {
+    font-family: "Space Grotesk", "Noto Sans Telugu", Inter, sans-serif;
+    font-size: clamp(1.55rem, 1.1rem + 2vw, 2.3rem);
+    line-height: 1.2; margin: 0 0 8px; letter-spacing: -.03em; color: var(--text);
+  }
+  .subtitle { color: var(--muted); font-size: clamp(.95rem, .9rem + .25vw, 1.08rem); margin: 0; max-width: 760px; }
+
+  .learn-box {
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 18px 20px; margin: 16px 0 22px;
+  }
+  .learn-box h2 { margin: 0 0 10px; font-size: 1rem; color: var(--math); display: flex; align-items: center; gap: 8px; }
+  .learn-list { margin: 0; padding-left: 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 6px 20px; font-size: .92rem; color: var(--text); }
+
+  .mode-tabs {
+    display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px;
+  }
+  .tab-btn {
+    min-height: 44px; padding: 10px 18px; border-radius: 12px;
+    border: 1px solid var(--line-strong); background: var(--surface);
+    color: var(--text); font-family: inherit; font-size: .92rem; font-weight: 600;
+    cursor: pointer; transition: background .2s, border-color .2s, color .2s;
+  }
+  .tab-btn:hover { border-color: var(--math); }
+  .tab-btn[aria-selected="true"] {
+    background: var(--math); color: #FFFFFF; border-color: var(--math);
+    box-shadow: 0 6px 18px -6px rgba(59, 91, 219, .5);
+  }
+
+  .lab-grid {
+    display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(280px, 1fr);
+    gap: 18px; align-items: start;
+  }
+  .stage-card, .control-card {
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: var(--radius); padding: 16px;
+    box-shadow: 0 2px 10px rgba(41, 38, 31, .04);
+  }
+  .stage-header {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    margin-bottom: 10px; flex-wrap: wrap;
+  }
+  .instruction-bar {
+    font-size: .86rem; color: var(--muted); display: flex; align-items: center; gap: 6px;
+  }
+  .canvas-wrap {
+    position: relative; width: 100%; aspect-ratio: 16 / 10;
+    background: var(--canvas-bg); border-radius: 12px; overflow: hidden;
+    touch-action: none;
+  }
+  canvas { display: block; width: 100%; height: 100%; }
+
+  .readout-strip {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 10px; margin-top: 12px;
+  }
+  .metric {
+    background: var(--surface-2); border: 1px solid var(--line);
+    border-radius: 12px; padding: 10px 12px;
+  }
+  .metric .k { font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .metric .v { font-family: "Space Grotesk", monospace; font-size: 1.08rem; font-weight: 700; color: var(--text); margin-top: 2px; }
+
+  .control-card h2 {
+    margin: 0 0 12px; font-size: 1.02rem; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .ctrl-group { margin-bottom: 14px; }
+  .ctrl-label {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: .88rem; font-weight: 600; margin-bottom: 6px; gap: 8px;
+  }
+  .ctrl-val { font-family: "Space Grotesk", monospace; color: var(--math); font-weight: 700; }
+  input[type="range"] {
+    width: 100%; height: 8px; accent-color: var(--math); cursor: pointer;
+  }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .chip-btn, .action-btn {
+    min-height: 40px; padding: 8px 14px; border-radius: 10px;
+    border: 1px solid var(--line-strong); background: var(--surface-2);
+    color: var(--text); font-family: inherit; font-size: .86rem; font-weight: 600; cursor: pointer;
+  }
+  .chip-btn.active { background: var(--math); color: #fff; border-color: var(--math); }
+  .action-btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .action-btn.primary:hover { background: var(--accent-2); }
+  .action-btn.reset { background: var(--surface); }
+  .action-btn.reset:hover { border-color: var(--accent); }
+
+  .tip-btn {
+    display: inline-grid; place-items: center; width: 24px; height: 24px;
+    border-radius: 50%; border: 1px solid var(--line-strong); background: var(--surface-2);
+    color: var(--muted); font-size: .78rem; font-weight: 800; cursor: pointer; padding: 0;
+  }
+  .tip-btn:hover { border-color: var(--math); color: var(--math); }
+  [popover].tip-pop {
+    max-width: min(300px, calc(100vw - 32px)); padding: 12px 14px;
+    border-radius: 12px; border: 1px solid var(--line-strong);
+    background: var(--text); color: #F9FAFB; font-size: .84rem; line-height: 1.5;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, .25);
+  }
+  @supports (position-area: block-end) {
+    [popover].tip-pop {
+      inset: auto; margin: 6px 0 0;
+      position-area: block-end;
+      position-try-fallbacks: flip-block, flip-inline;
+    }
+  }
+
+  .dynamic-insight {
+    margin-top: 14px; padding: 12px 14px; border-radius: 12px;
+    background: rgba(59, 91, 219, .08); border-left: 4px solid var(--math);
+    font-size: .89rem; line-height: 1.5;
+  }
+  .dynamic-insight strong { color: var(--math); }
+
+  .info-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 16px; margin: 24px 0 42px;
+  }
+  .info-card {
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: var(--radius); padding: 20px;
+  }
+  .info-card h3 {
+    margin: 0 0 8px; font-size: 1rem; color: var(--text);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .info-card p, .info-card li { margin: 0; color: var(--muted); font-size: .91rem; line-height: 1.55; }
+  .info-card ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 6px; }
+  .formula-box {
+    margin-top: 10px; padding: 10px 12px; border-radius: 10px;
+    background: var(--surface-2); font-family: "Space Grotesk", monospace;
+    font-size: .9rem; font-weight: 600; color: var(--text);
+  }
+
+  footer {
+    padding: 24px 0 40px; border-top: 1px solid var(--line);
+    color: var(--muted); font-size: .86rem; text-align: center;
+  }
+
+  @media (max-width: 860px) {
+    .lab-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 520px) {
+    .canvas-wrap { aspect-ratio: 4 / 3; }
+    .container { width: calc(100% - 24px); }
+  }
+</style>
+</head>
+<body>
+
+<nav class="topbar" aria-label="Primary navigation">
+  <div class="container nav-inner">
+    <div class="nav-left">
+      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span>Shanmukhan</a>
+      <a class="back-link" href="category-math.html" id="backLink">← Math Made Simple</a>
+    </div>
+    <button type="button" class="lang-toggle" id="langToggle">తెలుగు</button>
+  </div>
+</nav>
+
+<main class="container">
+  <header class="hero">
+    <div class="meta-row">
+      <span class="pill" id="topicPill">Geometry &amp; Visualization</span>
+      <span class="pill level" id="levelPill">Beginner</span>
+    </div>
+    <h1 id="pageTitle">📐 Geometry &amp; Shapes Explorer</h1>
+    <p class="subtitle" id="pageSubtitle">Discover why a² + b² = c², unroll a circle to see π in action, and spin 3D solids to explore surface area and volume.</p>
+  </header>
+
+  <section class="learn-box" aria-labelledby="learnHeading">
+    <h2 id="learnHeading">🎯 What will you learn?</h2>
+    <ul class="learn-list" id="learnList"></ul>
+  </section>
+
+  <div class="mode-tabs" role="tablist" aria-label="Geometry experiment modes">
+    <button type="button" class="tab-btn" role="tab" id="tab-pythag" aria-selected="true" data-mode="pythag">Pythagorean Proof</button>
+    <button type="button" class="tab-btn" role="tab" id="tab-circle" aria-selected="false" data-mode="circle">Circle &amp; π Lab</button>
+    <button type="button" class="tab-btn" role="tab" id="tab-shapes" aria-selected="false" data-mode="shapes">2D &amp; 3D Volume Lab</button>
+  </div>
+
+  <section class="lab-grid" aria-label="Interactive geometry workspace">
+    <div class="stage-card">
+      <div class="stage-header">
+        <div class="instruction-bar" id="stageHint"></div>
+        <button type="button" class="action-btn reset" id="resetBtn">↺ Reset</button>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="scene" aria-label="Interactive geometry canvas"></canvas>
+      </div>
+      <div class="readout-strip" id="readouts" aria-live="polite"></div>
+    </div>
+
+    <aside class="control-card" aria-labelledby="ctrlHeading">
+      <h2>
+        <span id="ctrlHeading">Controls</span>
+        <button type="button" class="tip-btn" id="tipTrigger" popovertarget="ctrlTip" popovertargetaction="show" aria-label="How to use controls">?</button>
+      </h2>
+      <div id="ctrlTip" popover="hint" class="tip-pop" role="tooltip"></div>
+      <div id="controlsHost"></div>
+      <div class="dynamic-insight" id="insightBox" aria-live="polite"></div>
+    </aside>
+  </section>
+
+  <section class="info-grid" aria-label="Concept explanations and real-world examples">
+    <article class="info-card">
+      <h3 id="explainTitle">💡 Mathematical Explanation</h3>
+      <p id="explainBody"></p>
+      <div class="formula-box" id="formulaBox"></div>
+    </article>
+    <article class="info-card">
+      <h3 id="realWorldTitle">🌍 Real-World Applications</h3>
+      <ul id="realWorldList"></ul>
+    </article>
+    <article class="info-card">
+      <h3 id="factsTitle">✨ Interesting Facts</h3>
+      <ul id="factsList"></ul>
+    </article>
+  </section>
+</main>
+
+<footer>
+  <div class="container">© <span id="year"></span> <span id="footerText">Shanmukhan · Lahari Science Lab · </span><a href="category-math.html" id="footerBack">Back to Math Made Simple</a></div>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  // Graceful popover="hint" fallback for browsers without hint support
+  try {
+    const probe = document.createElement('div');
+    if ('popover' in probe) {
+      probe.popover = 'hint';
+      if (probe.popover !== 'hint') {
+        document.addEventListener('beforetoggle', function (e) {
+          if (e.target && e.target.getAttribute && e.target.getAttribute('popover') === 'hint' && e.newState === 'open') {
+            e.target.popover = 'auto';
+          }
+        }, true);
+      }
+    }
+  } catch (_) {}
+
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  const STORAGE_KEY = 'lahari_lang';
+  function getInitialLang() {
+    try {
+      const urlLang = new URLSearchParams(window.location.search).get('lang');
+      if (urlLang === 'en' || urlLang === 'te') return urlLang;
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved === 'en' || saved === 'te') return saved;
+    } catch (_) {}
+    return 'en';
+  }
+  let LANG = getInitialLang();
+
+  const I18N = {
+    en: {
+      langBtn: 'తెలుగు',
+      backLink: '← Math Made Simple',
+      topicPill: 'Geometry & Visualization',
+      levelPill: 'Beginner',
+      pageTitle: '📐 Geometry & Shapes Explorer',
+      pageSubtitle: 'Discover why a² + b² = c², unroll a circle to see π in action, and spin 3D solids to explore surface area and volume.',
+      learnHeading: '🎯 What will you learn?',
+      learnItems: [
+        'Why the squares on the two legs of a right triangle equal the square on the hypotenuse.',
+        'How π relates a circle\'s diameter to its circumference and area.',
+        'How changing dimensions scales perimeter, surface area, and 3D volume.'
+      ],
+      tabs: { pythag: 'Pythagorean Proof', circle: 'Circle & π Lab', shapes: '2D & 3D Volume Lab' },
+      resetBtn: '↺ Reset',
+      ctrlHeading: 'Controls',
+      tipText: 'Adjust the sliders to reshape figures immediately. In the 3D Shapes tab, drag directly on the canvas to rotate the solid.',
+      explainTitle: '💡 Mathematical Explanation',
+      realWorldTitle: '🌍 Real-World Applications',
+      factsTitle: '✨ Interesting Facts',
+      footerText: 'Shanmukhan · Lahari Science Lab · ',
+      footerBack: 'Back to Math Made Simple',
+      modes: {
+        pythag: {
+          hint: 'Change sides a and b, or toggle Rearrange Proof to watch a² + b² pack into c².',
+          explain: 'In any right-angled triangle, the sum of the areas of the squares built on the two perpendicular legs (a and b) equals the area of the square built on the hypotenuse (c). Rearranging four identical right triangles inside a square of side (a + b) proves this visually without a single algebraic guess.',
+          formula: 'a² + b² = c²   |   c = √(a² + b²)',
+          realWorld: [
+            'Builders check 3-4-5 triangles to make sure walls meet at an exact 90° corner.',
+            'GPS navigation and 2D/3D video games compute straight-line distances using √(Δx² + Δy²).'
+          ],
+          facts: [
+            'Ancient Indian mathematician Baudhayana stated this theorem in the Sulba Sutras around 800 BCE — centuries before Pythagoras!',
+            'Over 370 distinct proofs of the Pythagorean theorem have been published, including one by U.S. President James Garfield.'
+          ],
+          lblA: 'Side a (base)', lblB: 'Side b (height)',
+          proofToggle: 'Visual Rearrangement Proof',
+          proofOff: 'Show Squares on Sides', proofOn: 'Show (a+b)² Dissection Proof',
+          presets: 'Classic Triples:',
+          mA2: 'Area a²', mB2: 'Area b²', mC2: 'Area c²', mC: 'Hypotenuse c',
+          insight: (a, b, c, isTriple) =>
+            `<strong>What changed:</strong> With a = ${a} and b = ${b}, the areas are ${a*a} + ${b*b} = ${(a*a+b*b).toFixed(0)}, so hypotenuse c = ${c.toFixed(2)}. ` +
+            (isTriple ? 'This is an exact Pythagorean triple — all three sides are whole numbers!' : 'Notice that doubling both a and b multiplies every square area by 4.')
+        },
+        circle: {
+          hint: 'Slide radius r, unroll the circumference along the ruler, or slice the circle into sectors to form a rectangle.',
+          explain: 'No matter how big or small a circle is, its circumference divided by its diameter is always the same irrational constant π ≈ 3.14159. When you slice a circle into many thin wedges and alternate them head-to-toe, they approach a rectangle of height r and width πr, giving Area = πr².',
+          formula: 'C = 2πr = πd   |   Area = πr²',
+          realWorld: [
+            'Odometers measure distance traveled by counting wheel rotations × circumference (2πr).',
+            'Pizza pricing: doubling a pizza\'s diameter gives 4× the area, not 2×!'
+          ],
+          facts: [
+            'Aryabhata (499 CE) approximated π as 62832 / 20000 = 3.1416 and noted it was an approximation.',
+            'Just 39 digits of π are enough to calculate the circumference of the observable universe to the width of a single hydrogen atom.'
+          ],
+          lblR: 'Radius (r)', lblUnroll: 'Unroll Circumference', lblSlices: 'Area Proof Sectors (N)',
+          mD: 'Diameter (2r)', mC: 'Circumference (2πr)', mArea: 'Area (πr²)', mRatio: 'C ÷ d',
+          canvasDiam: 'diameter = ', canvasUnrolled: 'unrolled length', canvasHeightR: 'height ≈ r', canvasWidthPiR: 'width ≈ πr',
+          insight: (r, slices) =>
+            `<strong>What changed:</strong> At radius r = ${r.toFixed(1)}, circumference is ${(2*Math.PI*r).toFixed(2)} and area is ${(Math.PI*r*r).toFixed(2)}. ` +
+            `With ${slices} sectors rearranged, the curved edges flatten into a rectangle of height ${r.toFixed(1)} and width ${(Math.PI*r).toFixed(2)}.`
+        },
+        shapes: {
+          hint: 'Choose a 2D or 3D shape, adjust dimensions, and drag on the canvas to rotate 3D solids.',
+          explain: 'Perimeter and area measure 2D boundary and surface coverage (units and units²). Volume measures how much 3D space fits inside a solid (units³). Notably, a cone with the same base and height as a cylinder holds exactly one-third (⅓) of the cylinder\'s volume.',
+          formula: 'Cube: V = s³ | Cylinder: V = πr²h | Cone: V = ⅓πr²h | Sphere: V = ⁴⁄₃πr³',
+          realWorld: [
+            'Packaging engineers minimize surface area for a fixed volume to save cardboard and metal.',
+            'Cells stay microscopic because surface area grows as r² while volume grows faster as r³.'
+          ],
+          facts: [
+            'Archimedes was so proud of proving a sphere has ⅔ the volume and surface area of its enclosing cylinder that he asked for it on his tombstone.',
+            'Among all shapes with the same volume, a sphere has the smallest possible surface area — which is why soap bubbles are round!'
+          ],
+          shapeLabel: 'Select Shape',
+          shapes: { cube: 'Cube (3D)', cylinder: 'Cylinder (3D)', cone: 'Cone (3D)', sphere: 'Sphere (3D)', rect: 'Rectangle (2D)', tri: 'Triangle (2D)' },
+          lblR: 'Radius / Width', lblH: 'Height', lblS: 'Side Length',
+          mVol: 'Volume', mSA: 'Surface Area', mArea: 'Area', mPerim: 'Perimeter', mRatio: 'SA / Vol', mNote: 'Comparison',
+          dragHint: 'Drag to rotate 3D',
+          insight: (shape, v1, v2) => {
+            if (shape === 'cone') return `<strong>What changed:</strong> This cone holds <strong>exact ⅓</strong> the volume of a cylinder with radius ${v1} and height ${v2} (${(Math.PI*v1*v1*v2/3).toFixed(1)} vs ${(Math.PI*v1*v1*v2).toFixed(1)}).`;
+            if (shape === 'sphere') return `<strong>What changed:</strong> Doubling radius r multiplies surface area by 4× and volume by 8× (cubic scaling!).`;
+            if (shape === 'cube') return `<strong>What changed:</strong> A cube of side ${v1} has 6 faces of area ${(v1*v1).toFixed(1)} each and volume ${(v1**3).toFixed(1)} units³.`;
+            if (shape === 'cylinder') return `<strong>What changed:</strong> Base circle area is ${(Math.PI*v1*v1).toFixed(1)}; stacking it to height ${v2} sweeps volume ${(Math.PI*v1*v1*v2).toFixed(1)} units³.`;
+            if (shape === 'tri') return `<strong>What changed:</strong> A triangle with base ${v1} and height ${v2} always has exactly half the area of its enclosing rectangle (${(0.5*v1*v2).toFixed(1)} units²).`;
+            return `<strong>What changed:</strong> Width ${v1} × Height ${v2} gives area ${(v1*v2).toFixed(1)} units² and perimeter ${(2*(v1+v2)).toFixed(1)} units.`;
+          }
+        }
+      }
+    },
+    te: {
+      langBtn: 'English',
+      backLink: '← సులభమైన గణితం',
+      topicPill: 'రేఖాగణితం & దృశ్యీకరణ',
+      levelPill: 'ప్రాథమికం',
+      pageTitle: '📐 రేఖాగణితం & ఆకారాల అన్వేషణ',
+      pageSubtitle: 'a² + b² = c² ఎందుకు నిజమో చూడండి, వృత్తాన్ని విప్పి π విలువను గమనించండి, 3D ఆకారాలను తిప్పి ఘనపరిమాణాన్ని అర్థం చేసుకోండి.',
+      learnHeading: '🎯 మీరు ఏమి నేర్చుకుంటారు?',
+      learnItems: [
+        'లంబకోణ త్రిభుజం రెండు భుజాల వర్గాల మొత్తం కర్ణం వర్గానికి ఎందుకు సమానమో చూడటం.',
+        'వృత్త వ్యాసానికి, చుట్టుకొలతకు మరియు వైశాల్యానికి మధ్య π సంబంధాన్ని అర్థం చేసుకోవడం.',
+        'కొలతలు మార్చినప్పుడు చుట్టుకొలత, ఉపరితల వైశాల్యం, 3D ఘనపరిమాణం ఎలా మారతాయో పరీక్షించడం.'
+      ],
+      tabs: { pythag: 'పైథాగరస్ నిరూపణ', circle: 'వృత్తం & π ప్రయోగం', shapes: '2D & 3D ఘనపరిమాణం' },
+      resetBtn: '↺ రీసెట్',
+      ctrlHeading: 'నియంత్రణలు',
+      tipText: 'స్లైడర్లను కదిపి ఆకారాలను వెంటనే మార్చండి. 3D ఆకారాల ట్యాబ్‌లో కాన్వాస్‌పై లాగి ఆకారాన్ని తిప్పవచ్చు.',
+      explainTitle: '💡 గణిత వివరణ',
+      realWorldTitle: '🌍 నిజ జీవిత ఉపయోగాలు',
+      factsTitle: '✨ ఆసక్తికరమైన విషయాలు',
+      footerText: 'శన్ముఖన్ · లహరి సైన్స్ ల్యాబ్ · ',
+      footerBack: 'సులభమైన గణితం కు తిరిగి',
+      modes: {
+        pythag: {
+          hint: 'a మరియు b భుజాలను మార్చండి లేదా పునర్వ్యవస్థీకరణ నిరూపణను ఆన్ చేసి a² + b² ఎలా c² అవుతుందో చూడండి.',
+          explain: 'ఏదైనా లంబకోణ త్రిభుజంలో, లంబంగా ఉండే రెండు భుజాల (a, b) పై నిర్మించిన చతురస్రాల వైశాల్యాల మొత్తం, కర్ణం (c) పై నిర్మించిన చతురస్ర వైశాల్యానికి సమానం. (a + b) భుజం గల చతురస్రంలో 4 సమాన త్రిభుజాలను అమర్చడం ద్వారా ఇది స్పష్టంగా నిరూపించబడుతుంది.',
+          formula: 'a² + b² = c²   |   c = √(a² + b²)',
+          realWorld: [
+            'భవన నిర్మాణంలో గోడలు సరిగ్గా 90° కోణంలో ఉన్నాయో లేదో చూడటానికి 3-4-5 కొలత వాడతారు.',
+            'GPS నావిగేషన్ మరియు 2D/3D వీడియో గేమ్స్ నేరు దూరాన్ని √(Δx² + Δy²) ద్వారా లెక్కిస్తాయి.'
+          ],
+          facts: [
+            'ప్రాచీన భారతీయ గణిత శాస్త్రవేత్త బౌధాయనుడు క్రీ.పూ. 800 ప్రాంతంలో శుల్బ సూత్రాలలో ఈ సిద్ధాంతాన్ని పేర్కొన్నారు!',
+            'పైథాగరస్ సిద్ధాంతానికి ఇప్పటివరకు 370కి పైగా వేర్వేరు నిరూపణలు ప్రచురించబడ్డాయి.'
+          ],
+          lblA: 'భుజం a (భూమి)', lblB: 'భుజం b (ఎత్తు)',
+          proofToggle: 'దృశ్య నిరూపణ రీతి',
+          proofOff: 'భుజాలపై చతురస్రాలు', proofOn: '(a+b)² విభజన నిరూపణ',
+          presets: 'ప్రసిద్ధ త్రికాలు:',
+          mA2: 'వైశాల్యం a²', mB2: 'వైశాల్యం b²', mC2: 'వైశాల్యం c²', mC: 'కర్ణం c',
+          insight: (a, b, c, isTriple) =>
+            `<strong>మార్పు ఫలితం:</strong> a = ${a}, b = ${b} ఉన్నప్పుడు, వైశాల్యాలు ${a*a} + ${b*b} = ${(a*a+b*b).toFixed(0)}, కర్ణం c = ${c.toFixed(2)}. ` +
+            (isTriple ? 'ఇది ఖచ్చితమైన పైథాగరస్ త్రికం — మూడు భుజాలూ పూర్ణాంకాలే!' : 'a, b రెండింటినీ రెట్టింపు చేస్తే ప్రతి చతురస్ర వైశాల్యం 4 రెట్లు పెరుగుతుంది.')
+        },
+        circle: {
+          hint: 'వ్యాసార్థం r మార్చండి, చుట్టుకొలతను స్కేల్‌పై విప్పండి, లేదా వృత్తాన్ని ముక్కలుగా కోసి దీర్ఘచతురస్రం చేయండి.',
+          explain: 'వృత్తం ఎంత పెద్దదైనా చిన్నదైనా, దాని చుట్టుకొలతను వ్యాసంతో భాగిస్తే ఎప్పుడూ స్థిరసంఖ్య π ≈ 3.14159 వస్తుంది. వృత్తాన్ని అనేక సన్నని ముక్కలుగా కోసి ఒకదానికొకటి ఎదురుగా పేర్చితే అది ఎత్తు r మరియు వెడల్పు πr గల దీర్ఘచతురస్రంగా మారుతుంది, కాబట్టి వైశాల్యం = πr².',
+          formula: 'C = 2πr = πd   |   వైశాల్యం = πr²',
+          realWorld: [
+            'వాహనాల ఓడోమీటర్లు చక్రం తిరిగిన సంఖ్య × చుట్టుకొలత (2πr) ఆధారంగా దూరాన్ని కొలుస్తాయి.',
+            'పిజ్జా వ్యాసాన్ని రెట్టింపు చేస్తే దాని వైశాల్యం 2 రెట్లు కాదు, 4 రెట్లు పెరుగుతుంది!'
+          ],
+          facts: [
+            'ఆర్యభట్ట (క్రీ.శ. 499) π విలువను 62832/20000 = 3.1416 గా ఖచ్చితంగా అంచనా వేశారు.',
+            'కేవలం 39 అంకెల π విలువతోనే దృశ్య విశ్వం చుట్టుకొలతను ఒక హైడ్రోజన్ పరమాణువు ఖచ్చితత్వంతో లెక్కించవచ్చు.'
+          ],
+          lblR: 'వ్యాసార్థం (r)', lblUnroll: 'చుట్టుకొలత విప్పడం', lblSlices: 'వైశాల్య ముక్కలు (N)',
+          mD: 'వ్యాసం (2r)', mC: 'చుట్టుకొలత (2πr)', mArea: 'వైశాల్యం (πr²)', mRatio: 'C ÷ d',
+          canvasDiam: 'వ్యాసం = ', canvasUnrolled: 'విప్పిన పొడవు', canvasHeightR: 'ఎత్తు ≈ r', canvasWidthPiR: 'వెడల్పు ≈ πr',
+          insight: (r, slices) =>
+            `<strong>మార్పు ఫలితం:</strong> వ్యాసార్థం r = ${r.toFixed(1)} వద్ద చుట్టుకొలత ${(2*Math.PI*r).toFixed(2)}, వైశాల్యం ${(Math.PI*r*r).toFixed(2)}. ` +
+            `${slices} ముక్కలుగా అమర్చినప్పుడు ఎత్తు ${r.toFixed(1)}, వెడల్పు ${(Math.PI*r).toFixed(2)} గల దీర్ఘచతురస్రం ఏర్పడుతుంది.`
+        },
+        shapes: {
+          hint: '2D లేదా 3D ఆకారాన్ని ఎంచుకోండి, కొలతలు మార్చండి, 3D ఆకారాన్ని తిప్పడానికి కాన్వాస్‌పై లాగండి.',
+          explain: 'చుట్టుకొలత మరియు వైశాల్యం 2D ఆకారాల సరిహద్దును, విస్తీర్ణాన్ని కొలుస్తాయి. ఘనపరిమాణం (Volume) 3D వస్తువు లోపల పట్టే స్థలాన్ని కొలుస్తుంది. ఒకే భూమి మరియు ఎత్తు గల శంకువు (Cone) ఘనపరిమాణం స్థూపం (Cylinder) లో సరిగ్గా మూడో వంతు (⅓) ఉంటుంది.',
+          formula: 'ఘనం: s³ | స్థూపం: πr²h | శంకువు: ⅓πr²h | గోళం: ⁴⁄₃πr³',
+          realWorld: [
+            'ప్యాకేజింగ్ ఇంజనీర్లు ఒకే ఘనపరిమాణానికి తక్కువ కార్డ్‌బోర్డ్ పట్టేలా ఉపరితల వైశాల్యాన్ని తగ్గిస్తారు.',
+            'జీవకణాలు సూక్ష్మంగా ఉండటానికి కారణం: వ్యాసార్థం పెరిగితే వైశాల్యం r² గా, ఘనపరిమాణం r³ గా వేగంగా పెరుగుతుంది.'
+          ],
+          facts: [
+            'ఒక గోళం ఘనపరిమాణం దానిని ఇముడ్చుకునే స్థూపంలో ⅔ వంతు ఉంటుందని ఆర్కిమెడిస్ నిరూపించారు.',
+            'ఒకే ఘనపరిమాణం ఉన్న అన్ని ఆకారాలలో గోళానికే అత్యల్ప ఉపరితల వైశాల్యం ఉంటుంది — అందుకే సబ్బు బుడగలు గుండ్రంగా ఉంటాయి!'
+          ],
+          shapeLabel: 'ఆకారాన్ని ఎంచుకోండి',
+          shapes: { cube: 'ఘనం (3D)', cylinder: 'స్థూపం (3D)', cone: 'శంకువు (3D)', sphere: 'గోళం (3D)', rect: 'దీర్ఘచతురస్రం (2D)', tri: 'త్రిభుజం (2D)' },
+          lblR: 'వ్యాసార్థం / వెడల్పు', lblH: 'ఎత్తు', lblS: 'భుజం పొడవు',
+          mVol: 'ఘనపరిమాణం', mSA: 'ఉపరితల వైశాల్యం', mArea: 'వైశాల్యం', mPerim: 'చుట్టుకొలత', mRatio: 'SA / Vol', mNote: 'పోలిక',
+          dragHint: '3D తిప్పడానికి లాగండి',
+          insight: (shape, v1, v2) => {
+            if (shape === 'cone') return `<strong>మార్పు ఫలితం:</strong> ఈ శంకువు ఘనపరిమాణం (${(Math.PI*v1*v1*v2/3).toFixed(1)}) అదే కొలతలు గల స్థూపంలో (${(Math.PI*v1*v1*v2).toFixed(1)}) సరిగ్గా <strong>⅓ వంతు</strong>.`;
+            if (shape === 'sphere') return `<strong>మార్పు ఫలితం:</strong> వ్యాసార్థం రెట్టింపు అయితే ఉపరితల వైశాల్యం 4×, ఘనపరిమాణం 8× పెరుగుతుంది!`;
+            if (shape === 'cube') return `<strong>మార్పు ఫలితం:</strong> ${v1} భుజం గల ఘనానికి 6 ముఖాలు, మొత్తం ఘనపరిమాణం ${(v1**3).toFixed(1)} ఘన యూనిట్లు.`;
+            if (shape === 'cylinder') return `<strong>మార్పు ఫలితం:</strong> భూమి వృత్త వైశాల్యం ${(Math.PI*v1*v1).toFixed(1)}; ఎత్తు ${v2} తో గుణిస్తే ఘనపరిమాణం ${(Math.PI*v1*v1*v2).toFixed(1)}.`;
+            if (shape === 'tri') return `<strong>మార్పు ఫలితం:</strong> భూమి ${v1}, ఎత్తు ${v2} గల త్రిభుజ వైశాల్యం (${(0.5*v1*v2).toFixed(1)}) దీర్ఘచతురస్రంలో సరిగ్గా సగం.`;
+            return `<strong>మార్పు ఫలితం:</strong> వెడల్పు ${v1} × ఎత్తు ${v2} = వైశాల్యం ${(v1*v2).toFixed(1)}, చుట్టుకొలత ${(2*(v1+v2)).toFixed(1)}.`;
+          }
+        }
+      }
+    }
+  };
+
+  function tr() { return I18N[LANG]; }
+
+  const state = {
+    mode: 'pythag',
+    pythag: { a: 3, b: 4, proof: false },
+    circle: { r: 3.0, unroll: 100, slices: 16 },
+    shapes: { type: 'cylinder', dim1: 3.0, dim2: 5.0, yaw: 0.55, pitch: 0.35 }
+  };
+
+  const canvas = document.getElementById('scene');
+  const ctx = canvas.getContext('2d');
+  let W = 800, H = 500, dpr = 1;
+
+  function resizeCanvas() {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = Math.max(300, Math.round(rect.width));
+    H = Math.max(220, Math.round(rect.height));
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    draw();
+  }
+
+  // Pointer drag for 3D rotation
+  let dragging = false, lastX = 0, lastY = 0;
+  canvas.addEventListener('pointerdown', (e) => {
+    if (state.mode !== 'shapes' || state.shapes.type === 'rect' || state.shapes.type === 'tri') return;
+    dragging = true; lastX = e.clientX; lastY = e.clientY;
+    canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    const dx = e.clientX - lastX, dy = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY;
+    state.shapes.yaw += dx * 0.012;
+    state.shapes.pitch = Math.max(-1.1, Math.min(1.1, state.shapes.pitch + dy * 0.012));
+    draw();
+  });
+  canvas.addEventListener('pointerup', () => { dragging = false; });
+  canvas.addEventListener('pointercancel', () => { dragging = false; });
+
+  function drawPythag() {
+    const { a, b, proof } = state.pythag;
+    const c = Math.hypot(a, b);
+    ctx.clearRect(0, 0, W, H);
+
+    // subtle grid
+    ctx.strokeStyle = 'rgba(255,255,255,.05)';
+    ctx.lineWidth = 1;
+    for (let x = 0; x < W; x += 32) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+    for (let y = 0; y < H; y += 32) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+
+    if (!proof) {
+      // Squares on the 3 sides
+      const unit = Math.min((W * 0.56) / (a + b + c * 0.45), (H * 0.62) / (a + b + c * 0.35), 34);
+      const ax = a * unit, by = b * unit;
+      const ox = W * 0.42 - ax * 0.25;
+      const oy = H * 0.58 + by * 0.2;
+
+      // Triangle vertices: O(ox, oy) right angle, A(ox + ax, oy), B(ox, oy - by)
+      const Ox = ox, Oy = oy, Ax = ox + ax, Ay = oy, Bx = ox, By = oy - by;
+
+      // Square on a (below)
+      ctx.fillStyle = 'rgba(59, 130, 246, .28)';
+      ctx.strokeStyle = '#60A5FA';
+      ctx.lineWidth = 2;
+      ctx.fillRect(Ox, Oy, ax, ax);
+      ctx.strokeRect(Ox, Oy, ax, ax);
+
+      // Square on b (left)
+      ctx.fillStyle = 'rgba(16, 185, 129, .28)';
+      ctx.strokeStyle = '#34D399';
+      ctx.fillRect(Ox - by, By, by, by);
+      ctx.strokeRect(Ox - by, By, by, by);
+
+      // Square on c (outward from hypotenuse B -> A)
+      const dx = Ax - Bx, dy = Ay - By; // vector B -> A
+      // outward normal pointing up-right: (dy, -dx)
+      const nx = dy, ny = -dx;
+      ctx.fillStyle = 'rgba(245, 158, 11, .28)';
+      ctx.strokeStyle = '#FBBF24';
+      ctx.beginPath();
+      ctx.moveTo(Bx, By);
+      ctx.lineTo(Ax, Ay);
+      ctx.lineTo(Ax + nx, Ay + ny);
+      ctx.lineTo(Bx + nx, By + ny);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Right triangle
+      ctx.fillStyle = 'rgba(255, 255, 255, .14)';
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(Ox, Oy); ctx.lineTo(Ax, Ay); ctx.lineTo(Bx, By); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+
+      // Right angle box
+      const sq = Math.min(14, ax * 0.25, by * 0.25);
+      ctx.strokeStyle = '#FBBF24'; ctx.lineWidth = 2;
+      ctx.strokeRect(Ox, Oy - sq, sq, sq);
+
+      // Labels
+      ctx.font = '700 14px "Space Grotesk", Inter, sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#93C5FD';
+      ctx.fillText(`a² = ${a * a}`, Ox + ax / 2, Oy + ax / 2);
+      ctx.fillStyle = '#6EE7B7';
+      ctx.fillText(`b² = ${b * b}`, Ox - by / 2, By + by / 2);
+      ctx.fillStyle = '#FDE68A';
+      ctx.fillText(`c² = ${(c * c).toFixed(0)}`, (Bx + Ax + nx) / 2, (By + Ay + ny) / 2);
+
+      ctx.font = '700 13px Inter, sans-serif';
+      ctx.fillStyle = '#E5E7EB';
+      ctx.fillText(`a=${a}`, (Ox + Ax) / 2, Oy - 10);
+      ctx.fillText(`b=${b}`, Ox + 18, (Oy + By) / 2);
+      ctx.fillText(`c=${c.toFixed(2)}`, (Ax + Bx) / 2 + 12, (Ay + By) / 2 - 12);
+    } else {
+      // Dissection proof: two side-by-side (a+b) x (a+b) squares!
+      const S = Math.min((W - 80) / 2.25, H - 76);
+      const scale = S / (a + b);
+      const sa = a * scale, sb = b * scale;
+      const topY = (H - S) / 2 + 8;
+      const leftX = W / 2 - S - 22;
+      const rightX = W / 2 + 22;
+
+      // Left box: a² + b² + 4 triangles
+      ctx.strokeStyle = '#94A3B8'; ctx.lineWidth = 2;
+      ctx.strokeRect(leftX, topY, S, S);
+      // a² top-left
+      ctx.fillStyle = 'rgba(59, 130, 246, .38)'; ctx.fillRect(leftX, topY, sa, sa);
+      // b² bottom-right
+      ctx.fillStyle = 'rgba(16, 185, 129, .38)'; ctx.fillRect(leftX + sa, topY + sa, sb, sb);
+      // 4 triangles in remaining two a×b rectangles
+      const triColor = 'rgba(255,255,255,.16)';
+      function drawTri(x1, y1, x2, y2, x3, y3) {
+        ctx.fillStyle = triColor; ctx.strokeStyle = 'rgba(255,255,255,.65)'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.lineTo(x3, y3); ctx.closePath();
+        ctx.fill(); ctx.stroke();
+      }
+      drawTri(leftX + sa, topY, leftX + S, topY, leftX + sa, topY + sa);
+      drawTri(leftX + S, topY, leftX + S, topY + sa, leftX + sa, topY + sa);
+      drawTri(leftX, topY + sa, leftX + sa, topY + sa, leftX, topY + S);
+      drawTri(leftX + sa, topY + sa, leftX + sa, topY + S, leftX, topY + S);
+
+      // Right box: tilted c² + same 4 triangles in corners
+      ctx.strokeStyle = '#94A3B8'; ctx.lineWidth = 2;
+      ctx.strokeRect(rightX, topY, S, S);
+      ctx.fillStyle = 'rgba(245, 158, 11, .42)';
+      ctx.strokeStyle = '#FBBF24'; ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(rightX + sa, topY);
+      ctx.lineTo(rightX + S, topY + sa);
+      ctx.lineTo(rightX + sb, topY + S);
+      ctx.lineTo(rightX, topY + sb);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+
+      drawTri(rightX, topY, rightX + sa, topY, rightX, topY + sb);
+      drawTri(rightX + sa, topY, rightX + S, topY, rightX + S, topY + sa);
+      drawTri(rightX + S, topY + sa, rightX + S, topY + S, rightX + sb, topY + S);
+      drawTri(rightX, topY + sb, rightX + sb, topY + S, rightX, topY + S);
+
+      ctx.font = '700 14px "Space Grotesk", Inter, sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#93C5FD'; ctx.fillText(`a²=${a*a}`, leftX + sa / 2, topY + sa / 2);
+      ctx.fillStyle = '#6EE7B7'; ctx.fillText(`b²=${b*b}`, leftX + sa + sb / 2, topY + sa + sb / 2);
+      ctx.fillStyle = '#FDE68A'; ctx.fillText(`c²=${(c*c).toFixed(0)}`, rightX + S / 2, topY + S / 2);
+      ctx.fillStyle = '#E5E7EB'; ctx.font = '700 18px "Space Grotesk", sans-serif';
+      ctx.fillText('=', W / 2, topY + S / 2);
+      ctx.font = '600 12px Inter, sans-serif'; ctx.fillStyle = '#CBD5E1';
+      ctx.fillText(`a² + b² + 4△`, leftX + S / 2, topY - 14);
+      ctx.fillText(`c² + 4△`, rightX + S / 2, topY - 14);
+    }
+  }
+
+  function drawCircle() {
+    const { r, unroll, slices } = state.circle;
+    const t = tr().modes.circle;
+    ctx.clearRect(0, 0, W, H);
+
+    // Top half: rolling circle unrolling circumference
+    const topMidY = H * 0.27;
+    const pxPerUnit = Math.min((W - 80) / (2 * Math.PI * 5 + 2), H * 0.14 / 3);
+    const R = r * pxPerUnit;
+    const startX = 54 + R;
+    const Cpx = 2 * Math.PI * R;
+    const frac = unroll / 100;
+    const cx = startX + Cpx * frac;
+    const cy = topMidY;
+    const baseY = cy + R;
+
+    // Ground ruler
+    ctx.strokeStyle = 'rgba(255,255,255,.25)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(startX, baseY); ctx.lineTo(Math.min(W - 24, startX + Cpx + 20), baseY); ctx.stroke();
+
+    // Diameter ticks (1d, 2d, 3d, πd)
+    const Dpx = 2 * R;
+    for (let k = 0; k <= 3; k++) {
+      const tx = startX + k * Dpx;
+      if (tx < W - 16) {
+        ctx.strokeStyle = '#94A3B8'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(tx, baseY - 5); ctx.lineTo(tx, baseY + 7); ctx.stroke();
+        ctx.fillStyle = '#CBD5E1'; ctx.font = '600 11px Inter, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(k === 0 ? '0' : `${k}d`, tx, baseY + 20);
+      }
+    }
+    // πd marker
+    ctx.strokeStyle = '#FBBF24'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(startX + Cpx, baseY - 8); ctx.lineTo(startX + Cpx, baseY + 8); ctx.stroke();
+    ctx.fillStyle = '#FBBF24'; ctx.font = '700 12px "Space Grotesk", sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('πd ≈ 3.14d', startX + Cpx, baseY + 22);
+
+    // Unrolled bright arc line
+    ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(startX, baseY); ctx.lineTo(cx, baseY); ctx.stroke();
+
+    // Rolling circle
+    ctx.fillStyle = 'rgba(56, 189, 248, .18)';
+    ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+    // Rolling spoke showing rotation
+    const angle = Math.PI / 2 + frac * Math.PI * 2;
+    ctx.strokeStyle = '#FBBF24'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(angle) * R, cy + Math.sin(angle) * R); ctx.stroke();
+    ctx.fillStyle = '#FBBF24'; ctx.beginPath(); ctx.arc(cx + Math.cos(angle) * R, cy + Math.sin(angle) * R, 4, 0, Math.PI * 2); ctx.fill();
+
+    // Divider
+    ctx.strokeStyle = 'rgba(255,255,255,.1)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(20, H * 0.50); ctx.lineTo(W - 20, H * 0.50); ctx.stroke();
+
+    // Bottom half: circle sectors rearranged into ~rectangle (πr × r)
+    const sectorR = Math.min(H * 0.24, (W * 0.24));
+    const leftCx = W * 0.22, botCy = H * 0.75;
+    const dTheta = (Math.PI * 2) / slices;
+
+    // Draw sliced circle on bottom-left
+    for (let i = 0; i < slices; i++) {
+      ctx.fillStyle = i % 2 === 0 ? 'rgba(59, 130, 246, .65)' : 'rgba(16, 185, 129, .65)';
+      ctx.strokeStyle = '#0F172A'; ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(leftCx, botCy);
+      ctx.arc(leftCx, botCy, sectorR, i * dTheta, (i + 1) * dTheta);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
+
+    // Rearranged wedges on bottom-right
+    const halfN = slices / 2;
+    const arcChord = 2 * sectorR * Math.sin(dTheta / 2);
+    const totalW = halfN * arcChord;
+    const scaleRect = Math.min(1, (W * 0.52) / (totalW + arcChord));
+    const wr = sectorR * scaleRect;
+    const chord = arcChord * scaleRect;
+    const rectStartX = W * 0.44;
+    const rectBotY = botCy + wr * 0.52;
+    const rectTopY = botCy - wr * 0.52;
+
+    for (let i = 0; i < slices; i++) {
+      const idx = Math.floor(i / 2);
+      const pointingUp = i % 2 === 0;
+      ctx.fillStyle = pointingUp ? 'rgba(59, 130, 246, .75)' : 'rgba(16, 185, 129, .75)';
+      ctx.strokeStyle = '#0F172A'; ctx.lineWidth = 0.8;
+      ctx.beginPath();
+      if (pointingUp) {
+        const apexX = rectStartX + idx * chord + chord / 2;
+        const apexY = rectTopY;
+        ctx.moveTo(apexX, apexY);
+        ctx.arc(apexX, apexY, wr, Math.PI / 2 - dTheta / 2, Math.PI / 2 + dTheta / 2);
+      } else {
+        const apexX = rectStartX + idx * chord + chord;
+        const apexY = rectBotY;
+        ctx.moveTo(apexX, apexY);
+        ctx.arc(apexX, apexY, wr, -Math.PI / 2 - dTheta / 2, -Math.PI / 2 + dTheta / 2);
+      }
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
+
+    // Labels for rectangle proof
+    ctx.fillStyle = '#E2E8F0'; ctx.font = '700 12px Inter, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(t.canvasWidthPiR, rectStartX + (halfN * chord) / 2, rectBotY + 20);
+    ctx.fillStyle = '#FBBF24'; ctx.textAlign = 'left';
+    ctx.fillText(t.canvasHeightR, rectStartX + halfN * chord + chord * 0.7, botCy);
+    ctx.fillStyle = '#94A3B8'; ctx.font = '700 16px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('→', W * 0.37, botCy);
+  }
+
+  // Simple 3D projection helper
+  function project3D(x, y, z, yaw, pitch, scale, cx, cy) {
+    const cyaw = Math.cos(yaw), syaw = Math.sin(yaw);
+    const cp = Math.cos(pitch), sp = Math.sin(pitch);
+    const x1 = x * cyaw - z * syaw;
+    const z1 = x * syaw + z * cyaw;
+    const y2 = y * cp - z1 * sp;
+    const z2 = y * sp + z1 * cp;
+    const persp = 9 / (9 - z2 * 0.22);
+    return { x: cx + x1 * scale * persp, y: cy - y2 * scale * persp, z: z2 };
+  }
+
+  function drawShapes() {
+    const { type, dim1, dim2, yaw, pitch } = state.shapes;
+    ctx.clearRect(0, 0, W, H);
+    const cx = W / 2, cy = H / 2 + 10;
+
+    if (type === 'rect' || type === 'tri') {
+      const scale = Math.min((W * 0.55) / 8, (H * 0.62) / 8);
+      const pw = dim1 * scale, ph = dim2 * scale;
+      const x0 = cx - pw / 2, y0 = cy + ph / 2;
+      ctx.strokeStyle = 'rgba(255,255,255,.07)'; ctx.lineWidth = 1;
+      for (let gx = 0; gx < W; gx += scale) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke(); }
+      for (let gy = 0; gy < H; gy += scale) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke(); }
+
+      if (type === 'rect') {
+        ctx.fillStyle = 'rgba(59, 130, 246, .35)';
+        ctx.strokeStyle = '#60A5FA'; ctx.lineWidth = 3;
+        ctx.fillRect(x0, y0 - ph, pw, ph);
+        ctx.strokeRect(x0, y0 - ph, pw, ph);
+      } else {
+        // Dashed enclosing rectangle
+        ctx.strokeStyle = 'rgba(255,255,255,.25)'; ctx.setLineDash([5, 5]); ctx.lineWidth = 1.5;
+        ctx.strokeRect(x0, y0 - ph, pw, ph); ctx.setLineDash([]);
+        ctx.fillStyle = 'rgba(16, 185, 129, .38)';
+        ctx.strokeStyle = '#34D399'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x0 + pw, y0); ctx.lineTo(cx, y0 - ph); ctx.closePath();
+        ctx.fill(); ctx.stroke();
+        // Height line
+        ctx.strokeStyle = '#FBBF24'; ctx.setLineDash([4, 4]); ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(cx, y0); ctx.lineTo(cx, y0 - ph); ctx.stroke(); ctx.setLineDash([]);
+      }
+      ctx.fillStyle = '#F8FAFC'; ctx.font = '700 14px "Space Grotesk", sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(`${dim1.toFixed(1)}`, cx, y0 + 22);
+      ctx.fillStyle = '#FBBF24';
+      ctx.fillText(`h = ${dim2.toFixed(1)}`, x0 + pw + 34, y0 - ph / 2);
+      return;
+    }
+
+    const scale = Math.min(W, H) * 0.068;
+    if (type === 'cube') {
+      const s = dim1 * 0.55;
+      const verts = [
+        [-s,-s,-s],[s,-s,-s],[s,s,-s],[-s,s,-s],
+        [-s,-s,s],[s,-s,s],[s,s,s],[-s,s,s]
+      ].map(v => project3D(v[0], v[1], v[2], yaw, pitch, scale, cx, cy));
+      const faces = [
+        { idx:[0,1,2,3], c:'rgba(59,130,246,.32)' },
+        { idx:[4,5,6,7], c:'rgba(56,189,248,.40)' },
+        { idx:[0,1,5,4], c:'rgba(16,185,129,.35)' },
+        { idx:[2,3,7,6], c:'rgba(251,191,36,.35)' },
+        { idx:[1,2,6,5], c:'rgba(139,92,246,.35)' },
+        { idx:[0,3,7,4], c:'rgba(244,114,182,.30)' }
+      ].map(f => ({ ...f, z: f.idx.reduce((a, i) => a + verts[i].z, 0) / 4 }))
+       .sort((a, b) => a.z - b.z);
+      faces.forEach(f => {
+        ctx.fillStyle = f.c; ctx.strokeStyle = '#E2E8F0'; ctx.lineWidth = 2;
+        ctx.beginPath();
+        f.idx.forEach((i, k) => k === 0 ? ctx.moveTo(verts[i].x, verts[i].y) : ctx.lineTo(verts[i].x, verts[i].y));
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+      });
+    } else if (type === 'cylinder' || type === 'cone') {
+      const r = dim1 * 0.55, h = dim2 * 0.55;
+      const segs = 32;
+      const bot = [], top = [];
+      for (let i = 0; i < segs; i++) {
+        const a = (i / segs) * Math.PI * 2;
+        bot.push(project3D(Math.cos(a) * r, -h / 2, Math.sin(a) * r, yaw, pitch, scale, cx, cy));
+        top.push(project3D(Math.cos(a) * r, h / 2, Math.sin(a) * r, yaw, pitch, scale, cx, cy));
+      }
+      const apex = project3D(0, h / 2, 0, yaw, pitch, scale, cx, cy);
+      // Draw ghost cylinder wireframe when in cone mode to show 1/3 relation!
+      if (type === 'cone') {
+        ctx.strokeStyle = 'rgba(255,255,255,.18)'; ctx.setLineDash([4, 4]); ctx.lineWidth = 1.4;
+        ctx.beginPath(); top.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.closePath(); ctx.stroke();
+        ctx.setLineDash([]);
+      }
+      // Side quads/triangles sorted by depth
+      const strips = [];
+      for (let i = 0; i < segs; i++) {
+        const j = (i + 1) % segs;
+        if (type === 'cylinder') {
+          strips.push({ pts:[bot[i], bot[j], top[j], top[i]], z:(bot[i].z+bot[j].z+top[i].z+top[j].z)/4, i });
+        } else {
+          strips.push({ pts:[bot[i], bot[j], apex], z:(bot[i].z+bot[j].z+apex.z)/3, i });
+        }
+      }
+      strips.sort((a, b) => a.z - b.z);
+      strips.forEach(s => {
+        const shade = 0.25 + 0.35 * ((Math.sin(s.i / segs * Math.PI * 2 + yaw) + 1) / 2);
+        ctx.fillStyle = type === 'cylinder' ? `rgba(56,189,248,${shade})` : `rgba(251,191,36,${shade})`;
+        ctx.strokeStyle = type === 'cylinder' ? 'rgba(186,230,253,.45)' : 'rgba(254,243,199,.45)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        s.pts.forEach((p, k) => k ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y));
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+      });
+      // Top cap for cylinder
+      if (type === 'cylinder') {
+        ctx.fillStyle = 'rgba(125,211,252,.35)'; ctx.strokeStyle = '#E0F2FE'; ctx.lineWidth = 2;
+        ctx.beginPath(); top.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
+    } else if (type === 'sphere') {
+      const r = dim1 * 0.6;
+      const latSteps = 10, lonSteps = 18;
+      // Glowing shaded sphere base
+      const center = project3D(0, 0, 0, yaw, pitch, scale, cx, cy);
+      const radPx = r * scale;
+      const grad = ctx.createRadialGradient(center.x - radPx * 0.3, center.y - radPx * 0.3, radPx * 0.1, center.x, center.y, radPx);
+      grad.addColorStop(0, 'rgba(147,197,253,.85)');
+      grad.addColorStop(0.55, 'rgba(59,130,246,.52)');
+      grad.addColorStop(1, 'rgba(30,58,138,.45)');
+      ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(center.x, center.y, radPx, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = 'rgba(191,219,254,.55)'; ctx.lineWidth = 1.2;
+      for (let i = 1; i < latSteps; i++) {
+        const phi = (i / latSteps - 0.5) * Math.PI;
+        const rr = r * Math.cos(phi), yy = r * Math.sin(phi);
+        ctx.beginPath();
+        for (let j = 0; j <= 36; j++) {
+          const th = (j / 36) * Math.PI * 2;
+          const p = project3D(rr * Math.cos(th), yy, rr * Math.sin(th), yaw, pitch, scale, cx, cy);
+          j === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y);
+        }
+        ctx.stroke();
+      }
+      for (let j = 0; j < lonSteps; j++) {
+        const th = (j / lonSteps) * Math.PI;
+        ctx.beginPath();
+        for (let i = 0; i <= 36; i++) {
+          const phi = (i / 36) * Math.PI * 2;
+          const p = project3D(r * Math.cos(phi) * Math.cos(th), r * Math.sin(phi), r * Math.cos(phi) * Math.sin(th), yaw, pitch, scale, cx, cy);
+          i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y);
+        }
+        ctx.stroke();
+      }
+    }
+
+    ctx.fillStyle = 'rgba(226,232,240,.75)'; ctx.font = '600 12px Inter, sans-serif'; ctx.textAlign = 'right';
+    ctx.fillText('↻ ' + tr().modes.shapes.dragHint, W - 14, H - 12);
+  }
+
+  function draw() {
+    if (state.mode === 'pythag') drawPythag();
+    else if (state.mode === 'circle') drawCircle();
+    else drawShapes();
+    updateReadoutsAndInsight();
+  }
+
+  function updateReadoutsAndInsight() {
+    const readoutsEl = document.getElementById('readouts');
+    const insightEl = document.getElementById('insightBox');
+    const m = tr().modes[state.mode];
+
+    if (state.mode === 'pythag') {
+      const { a, b } = state.pythag;
+      const c = Math.hypot(a, b);
+      const isTriple = Math.abs(c - Math.round(c)) < 1e-6;
+      readoutsEl.innerHTML = `
+        <div class="metric"><div class="k">${m.mA2}</div><div class="v">${a * a}</div></div>
+        <div class="metric"><div class="k">${m.mB2}</div><div class="v">${b * b}</div></div>
+        <div class="metric"><div class="k">${m.mC2}</div><div class="v">${a * a + b * b}</div></div>
+        <div class="metric"><div class="k">${m.mC}</div><div class="v">${c.toFixed(2)}</div></div>`;
+      insightEl.innerHTML = m.insight(a, b, c, isTriple);
+    } else if (state.mode === 'circle') {
+      const { r, slices } = state.circle;
+      const d = 2 * r, C = 2 * Math.PI * r, A = Math.PI * r * r;
+      readoutsEl.innerHTML = `
+        <div class="metric"><div class="k">${m.mD}</div><div class="v">${d.toFixed(2)}</div></div>
+        <div class="metric"><div class="k">${m.mC}</div><div class="v">${C.toFixed(2)}</div></div>
+        <div class="metric"><div class="k">${m.mArea}</div><div class="v">${A.toFixed(2)}</div></div>
+        <div class="metric"><div class="k">${m.mRatio}</div><div class="v">3.1416 (π)</div></div>`;
+      insightEl.innerHTML = m.insight(r, slices);
+    } else {
+      const { type, dim1, dim2 } = state.shapes;
+      if (type === 'rect' || type === 'tri') {
+        const area = type === 'rect' ? dim1 * dim2 : 0.5 * dim1 * dim2;
+        const perim = type === 'rect' ? 2 * (dim1 + dim2) : dim1 + 2 * Math.hypot(dim1 / 2, dim2);
+        readoutsEl.innerHTML = `
+          <div class="metric"><div class="k">${m.mArea}</div><div class="v">${area.toFixed(2)} u²</div></div>
+          <div class="metric"><div class="k">${m.mPerim}</div><div class="v">${perim.toFixed(2)} u</div></div>`;
+      } else {
+        let vol = 0, sa = 0;
+        if (type === 'cube') { vol = dim1 ** 3; sa = 6 * dim1 * dim1; }
+        else if (type === 'cylinder') { vol = Math.PI * dim1 * dim1 * dim2; sa = 2 * Math.PI * dim1 * (dim1 + dim2); }
+        else if (type === 'cone') { vol = (Math.PI * dim1 * dim1 * dim2) / 3; sa = Math.PI * dim1 * (dim1 + Math.hypot(dim1, dim2)); }
+        else if (type === 'sphere') { vol = (4 / 3) * Math.PI * dim1 ** 3; sa = 4 * Math.PI * dim1 * dim1; }
+        readoutsEl.innerHTML = `
+          <div class="metric"><div class="k">${m.mVol}</div><div class="v">${vol.toFixed(2)} u³</div></div>
+          <div class="metric"><div class="k">${m.mSA}</div><div class="v">${sa.toFixed(2)} u²</div></div>
+          <div class="metric"><div class="k">${m.mRatio}</div><div class="v">${(sa / vol).toFixed(2)}</div></div>`;
+      }
+      insightEl.innerHTML = m.insight(type, dim1, dim2);
+    }
+  }
+
+  function renderControls() {
+    const host = document.getElementById('controlsHost');
+    const m = tr().modes[state.mode];
+
+    if (state.mode === 'pythag') {
+      const { a, b, proof } = state.pythag;
+      host.innerHTML = `
+        <div class="ctrl-group">
+          <div class="ctrl-label"><label for="slA">${m.lblA}</label><span class="ctrl-val" id="valA">${a}</span></div>
+          <input type="range" id="slA" min="1" max="12" step="1" value="${a}">
+        </div>
+        <div class="ctrl-group">
+          <div class="ctrl-label"><label for="slB">${m.lblB}</label><span class="ctrl-val" id="valB">${b}</span></div>
+          <input type="range" id="slB" min="1" max="12" step="1" value="${b}">
+        </div>
+        <div class="ctrl-group">
+          <div class="ctrl-label"><span>${m.proofToggle}</span></div>
+          <div class="btn-row">
+            <button type="button" class="chip-btn ${!proof ? 'active' : ''}" id="btnSq">${m.proofOff}</button>
+            <button type="button" class="chip-btn ${proof ? 'active' : ''}" id="btnPr">${m.proofOn}</button>
+          </div>
+        </div>
+        <div class="ctrl-group">
+          <div class="ctrl-label"><span>${m.presets}</span></div>
+          <div class="btn-row">
+            <button type="button" class="chip-btn" data-triple="3,4">3-4-5</button>
+            <button type="button" class="chip-btn" data-triple="5,12">5-12-13</button>
+            <button type="button" class="chip-btn" data-triple="6,8">6-8-10</button>
+          </div>
+        </div>`;
+      host.querySelector('#slA').addEventListener('input', (e) => {
+        state.pythag.a = +e.target.value; host.querySelector('#valA').textContent = state.pythag.a; draw();
+      });
+      host.querySelector('#slB').addEventListener('input', (e) => {
+        state.pythag.b = +e.target.value; host.querySelector('#valB').textContent = state.pythag.b; draw();
+      });
+      host.querySelector('#btnSq').addEventListener('click', () => { state.pythag.proof = false; renderControls(); draw(); });
+      host.querySelector('#btnPr').addEventListener('click', () => { state.pythag.proof = true; renderControls(); draw(); });
+      host.querySelectorAll('[data-triple]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const [ta, tb] = btn.dataset.triple.split(',').map(Number);
+          state.pythag.a = ta; state.pythag.b = tb; renderControls(); draw();
+        });
+      });
+    } else if (state.mode === 'circle') {
+      const { r, unroll, slices } = state.circle;
+      host.innerHTML = `
+        <div class="ctrl-group">
+          <div class="ctrl-label"><label for="slR">${m.lblR}</label><span class="ctrl-val" id="valR">${r.toFixed(1)}</span></div>
+          <input type="range" id="slR" min="1" max="5" step="0.5" value="${r}">
+        </div>
+        <div class="ctrl-group">
+          <div class="ctrl-label"><label for="slUnroll">${m.lblUnroll}</label><span class="ctrl-val" id="valUnroll">${unroll}%</span></div>
+          <input type="range" id="slUnroll" min="0" max="100" step="1" value="${unroll}">
+        </div>
+        <div class="ctrl-group">
+          <div class="ctrl-label"><label for="slSlices">${m.lblSlices}</label><span class="ctrl-val" id="valSlices">${slices}</span></div>
+          <input type="range" id="slSlices" min="4" max="64" step="4" value="${slices}">
+        </div>`;
+      host.querySelector('#slR').addEventListener('input', (e) => {
+        state.circle.r = +e.target.value; host.querySelector('#valR').textContent = state.circle.r.toFixed(1); draw();
+      });
+      host.querySelector('#slUnroll').addEventListener('input', (e) => {
+        state.circle.unroll = +e.target.value; host.querySelector('#valUnroll').textContent = state.circle.unroll + '%'; draw();
+      });
+      host.querySelector('#slSlices').addEventListener('input', (e) => {
+        state.circle.slices = +e.target.value; host.querySelector('#valSlices').textContent = state.circle.slices; draw();
+      });
+    } else {
+      const { type, dim1, dim2 } = state.shapes;
+      const needsH = type === 'cylinder' || type === 'cone' || type === 'rect' || type === 'tri';
+      const lbl1 = type === 'cube' ? m.lblS : m.lblR;
+      host.innerHTML = `
+        <div class="ctrl-group">
+          <div class="ctrl-label"><span>${m.shapeLabel}</span></div>
+          <div class="btn-row">
+            ${Object.entries(m.shapes).map(([k, label]) => `<button type="button" class="chip-btn ${type === k ? 'active' : ''}" data-shape="${k}">${label}</button>`).join('')}
+          </div>
+        </div>
+        <div class="ctrl-group">
+          <div class="ctrl-label"><label for="slD1">${lbl1}</label><span class="ctrl-val" id="valD1">${dim1.toFixed(1)}</span></div>
+          <input type="range" id="slD1" min="1" max="6" step="0.5" value="${dim1}">
+        </div>
+        ${needsH ? `<div class="ctrl-group">
+          <div class="ctrl-label"><label for="slD2">${m.lblH}</label><span class="ctrl-val" id="valD2">${dim2.toFixed(1)}</span></div>
+          <input type="range" id="slD2" min="1" max="7" step="0.5" value="${dim2}">
+        </div>` : ''}`;
+      host.querySelectorAll('[data-shape]').forEach(btn => {
+        btn.addEventListener('click', () => { state.shapes.type = btn.dataset.shape; renderControls(); draw(); });
+      });
+      host.querySelector('#slD1').addEventListener('input', (e) => {
+        state.shapes.dim1 = +e.target.value; host.querySelector('#valD1').textContent = state.shapes.dim1.toFixed(1); draw();
+      });
+      const slD2 = host.querySelector('#slD2');
+      if (slD2) {
+        slD2.addEventListener('input', (e) => {
+          state.shapes.dim2 = +e.target.value; host.querySelector('#valD2').textContent = state.shapes.dim2.toFixed(1); draw();
+        });
+      }
+    }
+  }
+
+  function applyLanguage() {
+    const t = tr();
+    document.documentElement.lang = LANG;
+    document.getElementById('langToggle').textContent = t.langBtn;
+    document.getElementById('backLink').textContent = t.backLink;
+    document.getElementById('topicPill').textContent = t.topicPill;
+    document.getElementById('levelPill').textContent = t.levelPill;
+    document.getElementById('pageTitle').textContent = t.pageTitle;
+    document.getElementById('pageSubtitle').textContent = t.pageSubtitle;
+    document.getElementById('learnHeading').textContent = t.learnHeading;
+    document.getElementById('learnList').innerHTML = t.learnItems.map(li => `<li>${li}</li>`).join('');
+    document.getElementById('tab-pythag').textContent = t.tabs.pythag;
+    document.getElementById('tab-circle').textContent = t.tabs.circle;
+    document.getElementById('tab-shapes').textContent = t.tabs.shapes;
+    document.getElementById('resetBtn').textContent = t.resetBtn;
+    document.getElementById('ctrlHeading').textContent = t.ctrlHeading;
+    document.getElementById('ctrlTip').textContent = t.tipText;
+    document.getElementById('explainTitle').textContent = t.explainTitle;
+    document.getElementById('realWorldTitle').textContent = t.realWorldTitle;
+    document.getElementById('factsTitle').textContent = t.factsTitle;
+    document.getElementById('footerText').textContent = t.footerText;
+    document.getElementById('footerBack').textContent = t.footerBack;
+
+    const m = t.modes[state.mode];
+    document.getElementById('stageHint').textContent = m.hint;
+    document.getElementById('explainBody').textContent = m.explain;
+    document.getElementById('formulaBox').textContent = m.formula;
+    document.getElementById('realWorldList').innerHTML = m.realWorld.map(x => `<li>${x}</li>`).join('');
+    document.getElementById('factsList').innerHTML = m.facts.map(x => `<li>${x}</li>`).join('');
+
+    renderControls();
+    draw();
+  }
+
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.mode = btn.dataset.mode;
+      document.querySelectorAll('.tab-btn').forEach(b => b.setAttribute('aria-selected', String(b === btn)));
+      applyLanguage();
+    });
+  });
+
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    if (state.mode === 'pythag') state.pythag = { a: 3, b: 4, proof: false };
+    else if (state.mode === 'circle') state.circle = { r: 3.0, unroll: 100, slices: 16 };
+    else state.shapes = { type: 'cylinder', dim1: 3.0, dim2: 5.0, yaw: 0.55, pitch: 0.35 };
+    renderControls();
+    draw();
+  });
+
+  document.getElementById('langToggle').addEventListener('click', () => {
+    LANG = LANG === 'en' ? 'te' : 'en';
+    try { localStorage.setItem(STORAGE_KEY, LANG); } catch (_) {}
+    applyLanguage();
+  });
+
+  window.addEventListener('resize', resizeCanvas);
+  applyLanguage();
+  resizeCanvas();
+})();
+</script>
+</body>
+</html>

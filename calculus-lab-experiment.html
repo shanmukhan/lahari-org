@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="Interactive Calculus Lab — explore limits at a hole, secant-to-tangent derivatives, and Riemann sum integration visually." />
+<title>Interactive Calculus Lab — Lahari Science Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Telugu:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F5F4ED; --surface: #FFFFFF; --surface-2: #F0EEE5;
+    --text: #29261F; --muted: #656052; --line: rgba(41,38,31,.11); --line-strong: rgba(41,38,31,.20);
+    --accent: #DA7756; --accent-2: #BD5D3A; --math: #3B5BDB; --math-soft: rgba(59,91,219,.10);
+    --canvas-bg: #111827; --radius: 18px; --max: 1080px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; font-family: Inter, "Noto Sans Telugu", ui-sans-serif, system-ui, sans-serif;
+    background: radial-gradient(circle at 8% -4%, rgba(59,91,219,.08), transparent 34%), radial-gradient(circle at 92% 4%, rgba(218,119,86,.09), transparent 34%), var(--bg);
+    color: var(--text); line-height: 1.6; }
+  a { color: var(--accent-2); text-decoration: none; }
+  :focus-visible { outline: 3px solid var(--math); outline-offset: 2px; border-radius: 6px; }
+  .container { width: min(calc(100% - 32px), var(--max)); margin: 0 auto; }
+  nav.topbar { position: sticky; top: 0; z-index: 30; backdrop-filter: blur(16px); background: rgba(245,244,237,.92); border-bottom: 1px solid var(--line); }
+  .nav-inner { min-height: 62px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 8px 0; }
+  .nav-left { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .brand { display: inline-flex; align-items: center; gap: 8px; font-family: "Space Grotesk", Inter, sans-serif; font-weight: 700; font-size: 1rem; color: var(--text); }
+  .brand-mark { width: 18px; height: 18px; border-radius: 5px; background: var(--accent); flex: none; }
+  .back-link { display: inline-flex; align-items: center; gap: 6px; font-size: .88rem; font-weight: 600; color: var(--muted); padding: 6px 12px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line); }
+  .back-link:hover { color: var(--text); border-color: var(--line-strong); }
+  .lang-toggle { min-height: 40px; padding: 8px 16px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--text); font-size: .85rem; font-weight: 600; font-family: inherit; cursor: pointer; }
+  .lang-toggle:hover { border-color: var(--accent); background: rgba(218,119,86,.08); }
+
+  header.hero { padding: 28px 0 18px; }
+  .meta-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+  .pill { display: inline-flex; align-items: center; font-size: .78rem; font-weight: 700; padding: 4px 11px; border-radius: 999px; background: var(--math-soft); color: var(--math); }
+  .pill.level { background: rgba(185,28,28,.11); color: #991B1B; }
+  h1 { font-family: "Space Grotesk", "Noto Sans Telugu", Inter, sans-serif; font-size: clamp(1.55rem, 1.1rem + 2vw, 2.3rem); line-height: 1.2; margin: 0 0 8px; letter-spacing: -.03em; }
+  .subtitle { color: var(--muted); font-size: clamp(.95rem, .9rem + .25vw, 1.08rem); margin: 0; max-width: 760px; }
+
+  .learn-box { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; margin: 16px 0 22px; }
+  .learn-box h2 { margin: 0 0 10px; font-size: 1rem; color: var(--math); }
+  .learn-list { margin: 0; padding-left: 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 6px 20px; font-size: .92rem; }
+
+  .mode-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .tab-btn { min-height: 44px; padding: 10px 18px; border-radius: 12px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--text); font-family: inherit; font-size: .92rem; font-weight: 600; cursor: pointer; }
+  .tab-btn:hover { border-color: var(--math); }
+  .tab-btn[aria-selected="true"] { background: var(--math); color: #fff; border-color: var(--math); box-shadow: 0 6px 18px -6px rgba(59,91,219,.5); }
+
+  .lab-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(280px, 1fr); gap: 18px; align-items: start; }
+  .stage-card, .control-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; box-shadow: 0 2px 10px rgba(41,38,31,.04); }
+  .stage-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+  .instruction-bar { font-size: .86rem; color: var(--muted); }
+  .canvas-wrap { position: relative; width: 100%; aspect-ratio: 16 / 10; background: var(--canvas-bg); border-radius: 12px; overflow: hidden; }
+  canvas { display: block; width: 100%; height: 100%; }
+
+  .readout-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin-top: 12px; }
+  .metric { background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+  .metric .k { font-size: .74rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .metric .v { font-family: "Space Grotesk", monospace; font-size: 1.02rem; font-weight: 700; color: var(--text); margin-top: 2px; }
+
+  .control-card h2 { margin: 0 0 12px; font-size: 1.02rem; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .ctrl-group { margin-bottom: 14px; }
+  .ctrl-label { display: flex; justify-content: space-between; align-items: center; font-size: .88rem; font-weight: 600; margin-bottom: 6px; gap: 8px; }
+  .ctrl-val { font-family: "Space Grotesk", monospace; color: var(--math); font-weight: 700; }
+  input[type="range"] { width: 100%; height: 8px; accent-color: var(--math); cursor: pointer; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+  .chip-btn, .action-btn { min-height: 40px; padding: 8px 13px; border-radius: 10px; border: 1px solid var(--line-strong); background: var(--surface-2); color: var(--text); font-family: inherit; font-size: .84rem; font-weight: 600; cursor: pointer; }
+  .chip-btn.active { background: var(--math); color: #fff; border-color: var(--math); }
+  .action-btn.reset { background: var(--surface); }
+  .action-btn.reset:hover { border-color: var(--accent); }
+
+  .tip-btn { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--line-strong); background: var(--surface-2); color: var(--muted); font-size: .78rem; font-weight: 800; cursor: pointer; padding: 0; }
+  [popover].tip-pop { max-width: min(300px, calc(100vw - 32px)); padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line-strong); background: var(--text); color: #F9FAFB; font-size: .84rem; line-height: 1.5; box-shadow: 0 12px 28px rgba(0,0,0,.25); }
+  @supports (position-area: block-end) { [popover].tip-pop { inset: auto; margin: 6px 0 0; position-area: block-end; position-try-fallbacks: flip-block, flip-inline; } }
+
+  .dynamic-insight { margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: rgba(59,91,219,.08); border-left: 4px solid var(--math); font-size: .89rem; line-height: 1.5; }
+  .dynamic-insight strong { color: var(--math); }
+
+  .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin: 24px 0 42px; }
+  .info-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
+  .info-card h3 { margin: 0 0 8px; font-size: 1rem; }
+  .info-card p, .info-card li { margin: 0; color: var(--muted); font-size: .91rem; line-height: 1.55; }
+  .info-card ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 6px; }
+  .formula-box { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: var(--surface-2); font-family: "Space Grotesk", monospace; font-size: .88rem; font-weight: 600; color: var(--text); }
+
+  footer { padding: 24px 0 40px; border-top: 1px solid var(--line); color: var(--muted); font-size: .86rem; text-align: center; }
+  @media (max-width: 860px) { .lab-grid { grid-template-columns: 1fr; } }
+  @media (max-width: 520px) { .canvas-wrap { aspect-ratio: 4 / 3; } .container { width: calc(100% - 24px); } }
+</style>
+</head>
+<body>
+
+<nav class="topbar" aria-label="Primary navigation">
+  <div class="container nav-inner">
+    <div class="nav-left">
+      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span>Shanmukhan</a>
+      <a class="back-link" href="category-math.html" id="backLink">← Math Made Simple</a>
+    </div>
+    <button type="button" class="lang-toggle" id="langToggle">తెలుగు</button>
+  </div>
+</nav>
+
+<main class="container">
+  <header class="hero">
+    <div class="meta-row">
+      <span class="pill" id="topicPill">Calculus</span>
+      <span class="pill level" id="levelPill">Advanced</span>
+    </div>
+    <h1 id="pageTitle">∫ Interactive Calculus Lab</h1>
+    <p class="subtitle" id="pageSubtitle">Zoom in on limits at a removable hole, shrink a secant line into an exact tangent derivative, and stack Riemann rectangles to compute area under curves.</p>
+  </header>
+
+  <section class="learn-box" aria-labelledby="learnHeading">
+    <h2 id="learnHeading">🎯 What will you learn?</h2>
+    <ul class="learn-list" id="learnList"></ul>
+  </section>
+
+  <div class="mode-tabs" role="tablist" aria-label="Calculus modes">
+    <button type="button" class="tab-btn" role="tab" id="tab-limit" aria-selected="true" data-mode="limit">Limits Explorer</button>
+    <button type="button" class="tab-btn" role="tab" id="tab-deriv" aria-selected="false" data-mode="deriv">Moving Tangent &amp; Derivative</button>
+    <button type="button" class="tab-btn" role="tab" id="tab-integ" aria-selected="false" data-mode="integ">Integration &amp; Area</button>
+  </div>
+
+  <section class="lab-grid" aria-label="Calculus simulation workspace">
+    <div class="stage-card">
+      <div class="stage-header">
+        <div class="instruction-bar" id="stageHint"></div>
+        <button type="button" class="action-btn reset" id="resetBtn">↺ Reset</button>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="scene" aria-label="Interactive calculus graph"></canvas>
+      </div>
+      <div class="readout-strip" id="readouts" aria-live="polite"></div>
+    </div>
+
+    <aside class="control-card" aria-labelledby="ctrlHeading">
+      <h2>
+        <span id="ctrlHeading">Controls</span>
+        <button type="button" class="tip-btn" popovertarget="ctrlTip" popovertargetaction="show" aria-label="How to use controls">?</button>
+      </h2>
+      <div id="ctrlTip" popover="hint" class="tip-pop" role="tooltip"></div>
+      <div id="controlsHost"></div>
+      <div class="dynamic-insight" id="insightBox" aria-live="polite"></div>
+    </aside>
+  </section>
+
+  <section class="info-grid" aria-label="Calculus explanations">
+    <article class="info-card">
+      <h3 id="explainTitle">💡 Mathematical Explanation</h3>
+      <p id="explainBody"></p>
+      <div class="formula-box" id="formulaBox"></div>
+    </article>
+    <article class="info-card">
+      <h3 id="realWorldTitle">🌍 Real-World Applications</h3>
+      <ul id="realWorldList"></ul>
+    </article>
+    <article class="info-card">
+      <h3 id="factsTitle">✨ Interesting Facts</h3>
+      <ul id="factsList"></ul>
+    </article>
+  </section>
+</main>
+
+<footer>
+  <div class="container">© <span id="year"></span> <span id="footerText">Shanmukhan · Lahari Science Lab · </span><a href="category-math.html" id="footerBack">Back to Math Made Simple</a></div>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+  try {
+    const probe = document.createElement('div');
+    if ('popover' in probe) {
+      probe.popover = 'hint';
+      if (probe.popover !== 'hint') {
+        document.addEventListener('beforetoggle', function (e) {
+          if (e.target && e.target.getAttribute && e.target.getAttribute('popover') === 'hint' && e.newState === 'open') e.target.popover = 'auto';
+        }, true);
+      }
+    }
+  } catch (_) {}
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  const STORAGE_KEY = 'lahari_lang';
+  let LANG = 'en';
+  try {
+    const u = new URLSearchParams(window.location.search).get('lang');
+    const s = localStorage.getItem(STORAGE_KEY);
+    if (u === 'en' || u === 'te') LANG = u;
+    else if (s === 'en' || s === 'te') LANG = s;
+  } catch (_) {}
+
+  const FUNCS = {
+    x2:   { label: 'f(x) = 0.25x²', dLabel: "f'(x) = 0.5x", f: x => 0.25*x*x, df: x => 0.5*x, F: x => (0.25/3)*x*x*x },
+    x3:   { label: 'f(x) = 0.15x³ − x', dLabel: "f'(x) = 0.45x² − 1", f: x => 0.15*x*x*x - x, df: x => 0.45*x*x - 1, F: x => (0.15/4)*x**4 - 0.5*x*x },
+    sin:  { label: 'f(x) = 2 sin(x)', dLabel: "f'(x) = 2 cos(x)", f: x => 2*Math.sin(x), df: x => 2*Math.cos(x), F: x => -2*Math.cos(x) },
+    exp:  { label: 'f(x) = e^(0.4x)', dLabel: "f'(x) = 0.4 e^(0.4x)", f: x => Math.exp(0.4*x), df: x => 0.4*Math.exp(0.4*x), F: x => Math.exp(0.4*x)/0.4 }
+  };
+
+  const LIMIT_FUNCS = {
+    hole: { label: 'f(x) = (x² − 4)/(x − 2)', targetX: 2, limitVal: 4, f: x => (x*x - 4)/(x - 2) },
+    sinc: { label: 'f(x) = 3·sin(x)/x', targetX: 0, limitVal: 3, f: x => 3*Math.sin(x)/x }
+  };
+
+  const I18N = {
+    en: {
+      langBtn: 'తెలుగు', backLink: '← Math Made Simple',
+      topicPill: 'Calculus', levelPill: 'Advanced',
+      pageTitle: '∫ Interactive Calculus Lab',
+      pageSubtitle: 'Zoom in on limits at a removable hole, shrink a secant line into an exact tangent derivative, and stack Riemann rectangles to compute area under curves.',
+      learnHeading: '🎯 What will you learn?',
+      learnItems: [
+        'How a limit approaches a definite value even when f(x) is undefined (0/0) at the exact point.',
+        'Why the derivative is the limit of a secant slope as step size h shrinks to zero.',
+        'How adding more thin rectangles converges to the exact definite integral (signed area).'
+      ],
+      tabs: { limit: 'Limits Explorer', deriv: 'Moving Tangent & Derivative', integ: 'Integration & Area' },
+      resetBtn: '↺ Reset', ctrlHeading: 'Controls',
+      tipText: 'Try shrinking step size h toward 0 in Derivatives, or raising rectangle count N in Integration to watch the error vanish.',
+      explainTitle: '💡 Mathematical Explanation', realWorldTitle: '🌍 Real-World Applications', factsTitle: '✨ Interesting Facts',
+      footerText: 'Shanmukhan · Lahari Science Lab · ', footerBack: 'Back to Math Made Simple',
+      modes: {
+        limit: {
+          hint: 'Shrink distance δ toward 0 to watch left-hand and right-hand points squeeze around the undefined hole.',
+          explain: 'A limit asks what value f(x) approaches as x gets arbitrarily close to c — without ever requiring f(c) itself to exist. For (x² − 4)/(x − 2), plugging in x = 2 gives 0/0 (undefined), yet approaching from either side smoothly converges to 4.',
+          formula: 'lim (x → c) f(x) = L   |   0/0 hole can still have a finite limit!',
+          realWorld: [
+            'Instantaneous velocity at a single instant (Δt → 0) is defined as a limit.',
+            'Signal processing relies on sin(x)/x (the sinc function) whose limit at x = 0 is 1.'
+          ],
+          facts: [
+            'Kerala astronomer-mathematician Madhava (c. 1400 CE) discovered infinite series limits for π and sin(x) over 250 years before Newton and Leibniz.',
+            'A limit exists only when the left-hand approach and right-hand approach agree on the exact same value.'
+          ],
+          fnLbl: 'Choose Function with a Hole', lblDelta: 'Approach Distance (δ)',
+          mLeft: 'Left f(c − δ)', mRight: 'Right f(c + δ)', mAtC: 'At x = c', mLim: 'Exact Limit L',
+          undef: '0/0 (Hole)',
+          insight: (c, d, fl, fr, L) =>
+            `<strong>What changed:</strong> At distance δ = ${d.toFixed(3)} from x = ${c}, left value is ${fl.toFixed(4)} and right value is ${fr.toFixed(4)} — both squeezing tightly onto <strong>L = ${L}</strong>.`
+        },
+        deriv: {
+          hint: 'Slide point x₀ along the curve and shrink h to watch the orange secant line snap onto the exact green tangent line.',
+          explain: 'The secant line connects (x₀, f(x₀)) and (x₀ + h, f(x₀ + h)) with average slope [f(x₀+h) − f(x₀)] / h. As h approaches 0, the secant becomes the tangent line, whose slope is the exact derivative f\'(x₀). Plotting this slope for every x builds the dashed derivative curve f\'(x).',
+          formula: "f'(x) = lim (h → 0) [f(x + h) − f(x)] / h",
+          realWorld: [
+            'Machine learning trains neural networks using gradient descent — repeatedly moving downhill along derivatives.',
+            'Your car speedometer measures the derivative of distance with respect to time.'
+          ],
+          facts: [
+            'Where the tangent line goes completely flat (f\'(x) = 0), the curve has a local peak, valley, or inflection point!',
+            'eˣ is the unique non-zero function that is equal to its own derivative everywhere.'
+          ],
+          fnLbl: 'Select Function f(x)', lblX0: 'Point x₀', lblH: 'Secant Step (h)',
+          showD: "Show full f'(x) curve",
+          mFx: 'f(x₀)', mSec: 'Secant Slope', mTan: "Exact f'(x₀)", mErr: 'Difference',
+          legF: 'f(x)', legDF: "f'(x)", legTan: 'Tangent', legSec: 'Secant (h)',
+          insight: (x0, h, sec, tan) =>
+            `<strong>What changed:</strong> At x₀ = ${x0.toFixed(2)}, the exact tangent slope is <strong>${tan.toFixed(3)}</strong>. With step h = ${h.toFixed(2)}, the secant slope is ${sec.toFixed(3)} (error ${Math.abs(sec - tan).toFixed(3)}).`
+        },
+        integ: {
+          hint: 'Adjust bounds [a, b], rectangle count N, and Riemann method to approximate the exact signed area under f(x).',
+          explain: 'A definite integral ∫ₐᵇ f(x) dx equals the net signed area between the curve and the x-axis (positive above the axis, negative below). Slicing [a, b] into N thin rectangles and summing their areas gives a Riemann sum that converges to the exact integral as N → ∞.',
+          formula: '∫ₐᵇ f(x) dx = F(b) − F(a) = lim (N → ∞) Σ f(xᵢ*) Δx',
+          realWorld: [
+            'Calculating total electricity consumed (kWh) integrates instantaneous power over time.',
+            'Rocket engineers integrate thrust acceleration over burn time to compute orbital velocity.'
+          ],
+          facts: [
+            'The Fundamental Theorem of Calculus reveals that differentiation and integration are exact inverses.',
+            'Notice how Midpoint rectangles cancel out over- and under-estimates far better than Left or Right rectangles!'
+          ],
+          fnLbl: 'Select Function f(x)', methodLbl: 'Riemann Method',
+          methods: { left: 'Left', mid: 'Midpoint', right: 'Right' },
+          lblA: 'Lower bound (a)', lblB: 'Upper bound (b)', lblN: 'Rectangles (N)',
+          mApprox: 'Riemann Sum', mExact: 'Exact Integral', mErr: 'Abs Error', mDx: 'Slice Width Δx',
+          insight: (a, b, n, approx, exact) =>
+            `<strong>What changed:</strong> Using ${n} rectangles on [${a.toFixed(1)}, ${b.toFixed(1)}], the Riemann sum is <strong>${approx.toFixed(3)}</strong> vs exact integral <strong>${exact.toFixed(3)}</strong> (error ${Math.abs(approx - exact).toFixed(4)}).`
+        }
+      }
+    },
+    te: {
+      langBtn: 'English', backLink: '← సులభమైన గణితం',
+      topicPill: 'కలన గణితం', levelPill: 'ఉన్నతం',
+      pageTitle: '∫ ఇంటరాక్టివ్ కలన గణిత ప్రయోగశాల',
+      pageSubtitle: 'ఖాళీ బిందువు వద్ద అవధులను (Limits) చూడండి, ఛేదన రేఖ స్పర్శరేఖగా మారడాన్ని గమనించండి, రీమన్ దీర్ఘచతురస్రాలతో వక్రరేఖ కింద వైశాల్యాన్ని లెక్కించండి.',
+      learnHeading: '🎯 మీరు ఏమి నేర్చుకుంటారు?',
+      learnItems: [
+        'ఒక బిందువు వద్ద f(x) నిర్వచించబడకపోయినా (0/0), అవధి (Limit) ఖచ్చితమైన విలువకు ఎలా చేరుతుందో తెలుసుకోవడం.',
+        'దూరం h సున్నాకు చేరినప్పుడు ఛేదన రేఖ వాలు ఖచ్చితమైన అవకలనం (Derivative) గా ఎలా మారుతుందో చూడటం.',
+        'ఎక్కువ సన్నని దీర్ఘచతురస్రాలను కూడితే ఖచ్చితమైన సమాకలన (Integral) వైశాల్యం ఎలా వస్తుందో అర్థం చేసుకోవడం.'
+      ],
+      tabs: { limit: 'అవధుల అన్వేషణ', deriv: 'స్పర్శరేఖ & అవకలనం', integ: 'సమాకలనం & వైశాల్యం' },
+      resetBtn: '↺ రీసెట్', ctrlHeading: 'నియంత్రణలు',
+      tipText: 'అవకలనం ట్యాబ్‌లో h ను సున్నా వైపు తగ్గించండి లేదా సమాకలనంలో దీర్ఘచతురస్రాల సంఖ్య N పెంచి లోపం ఎలా తగ్గుతుందో చూడండి.',
+      explainTitle: '💡 గణిత వివరణ', realWorldTitle: '🌍 నిజ జీవిత ఉపయోగాలు', factsTitle: '✨ ఆసక్తికరమైన విషయాలు',
+      footerText: 'శన్ముఖన్ · లహరి సైన్స్ ల్యాబ్ · ', footerBack: 'సులభమైన గణితం కు తిరిగి',
+      modes: {
+        limit: {
+          hint: 'దూరం δ ను సున్నా వైపు తగ్గిస్తూ ఎడమ, కుడి బిందువులు ఖాళీ రంధ్రం వద్దకు ఎలా చేరుతున్నాయో గమనించండి.',
+          explain: 'x విలువ c కు అత్యంత సమీపంగా వెళ్ళినప్పుడు f(x) ఏ విలువను సమీపిస్తుందో అవధి (Limit) చెబుతుంది. (x² − 4)/(x − 2) లో x = 2 వద్ద 0/0 వస్తుంది, కానీ రెండు వైపుల నుండి దగ్గరకు వస్తే విలువ ఖచ్చితంగా 4 అవుతుంది.',
+          formula: 'lim (x → c) f(x) = L   |   0/0 రంధ్రం వద్ద కూడా అవధి ఉండవచ్చు!',
+          realWorld: [
+            'ఒక ఖచ్చితమైన క్షణంలో తక్షణ వేగం (Δt → 0) అవధి ద్వారానే నిర్వచించబడుతుంది.',
+            'సిగ్నల్ ప్రాసెసింగ్‌లో sin(x)/x ప్రమేయం కీలకంగా పనిచేస్తుంది.'
+          ],
+          facts: [
+            'కేరళ గణిత శాస్త్రవేత్త మాధవుడు (క్రీ.శ. 1400) న్యూటన్, లైబ్నిజ్ కంటే 250 ఏళ్ళ ముందే π మరియు sin(x) అనంత శ్రేణుల అవధులను కనుగొన్నారు!',
+            'ఎడమ అవధి మరియు కుడి అవధి సమానమైనప్పుడు మాత్రమే అవధి ఉనికిలో ఉంటుంది.'
+          ],
+          fnLbl: 'రంధ్రం ఉన్న ప్రమేయం ఎంచుకోండి', lblDelta: 'సమీప దూరం (δ)',
+          mLeft: 'ఎడమ f(c − δ)', mRight: 'కుడి f(c + δ)', mAtC: 'x = c వద్ద', mLim: 'ఖచ్చితమైన అవధి L',
+          undef: '0/0 (రంధ్రం)',
+          insight: (c, d, fl, fr, L) =>
+            `<strong>మార్పు ఫలితం:</strong> x = ${c} నుండి δ = ${d.toFixed(3)} దూరంలో ఎడమ విలువ ${fl.toFixed(4)}, కుడి విలువ ${fr.toFixed(4)} — రెండూ <strong>L = ${L}</strong> వైపు చేరుతున్నాయి.`
+        },
+        deriv: {
+          hint: 'వక్రరేఖపై బిందువు x₀ ను జరపండి మరియు h తగ్గించి నారింజ ఛేదన రేఖ ఆకుపచ్చ స్పర్శరేఖపైకి ఎలా కలుస్తుందో చూడండి.',
+          explain: 'ఛేదన రేఖ (Secant) రెండు బిందువుల మధ్య సగటు వాలు [f(x₀+h) − f(x₀)]/h ఇస్తుంది. h సున్నాకు దగ్గరయ్యే కొద్దీ అది స్పర్శరేఖగా (Tangent) మారుతుంది — దాని వాలే ఖచ్చితమైన అవకలనం f\'(x₀).',
+          formula: "f'(x) = lim (h → 0) [f(x + h) − f(x)] / h",
+          realWorld: [
+            'మెషిన్ లెర్నింగ్‌లో న్యూరల్ నెట్‌వర్క్‌లు అవకలనాల (Gradients) సహాయంతోనే నేర్చుకుంటాయి.',
+            'కారు స్పీడోమీటర్ దూరం యొక్క కాల అవకలనాన్ని తక్షణ వేగంగా చూపిస్తుంది.'
+          ],
+          facts: [
+            'స్పర్శరేఖ పూర్తిగా అడ్డంగా మారినప్పుడు (f\'(x) = 0), వక్రరేఖకు గరిష్ట లేదా కనిష్ట శిఖరం ఉంటుంది!',
+            'eˣ ప్రమేయానికి దాని అవకలనం అదే అవుతుంది.'
+          ],
+          fnLbl: 'ప్రమేయం f(x) ఎంచుకోండి', lblX0: 'బిందువు x₀', lblH: 'అడుగు దూరం (h)',
+          showD: "పూర్తి f'(x) రేఖను చూపు",
+          mFx: 'f(x₀)', mSec: 'ఛేదన వాలు', mTan: "ఖచ్చితమైన f'(x₀)", mErr: 'తేడా',
+          legF: 'f(x)', legDF: "f'(x)", legTan: 'స్పర్శరేఖ', legSec: 'ఛేదన రేఖ (h)',
+          insight: (x0, h, sec, tan) =>
+            `<strong>మార్పు ఫలితం:</strong> x₀ = ${x0.toFixed(2)} వద్ద ఖచ్చితమైన స్పర్శరేఖ వాలు <strong>${tan.toFixed(3)}</strong>. h = ${h.toFixed(2)} వద్ద ఛేదన వాలు ${sec.toFixed(3)} (తేడా ${Math.abs(sec - tan).toFixed(3)}).`
+        },
+        integ: {
+          hint: 'హద్దులు [a, b], దీర్ఘచతురస్రాల సంఖ్య N, రీమన్ పద్ధతి మార్చి వక్రరేఖ కింద వైశాల్యాన్ని అంచనా వేయండి.',
+          explain: 'నిశ్చిత సమాకలనం ∫ₐᵇ f(x) dx వక్రరేఖకు, x-అక్షానికి మధ్య ఉన్న నికర వైశాల్యాన్ని ఇస్తుంది. [a, b] ను N సన్నని దీర్ఘచతురస్రాలుగా విభజించి కూడితే N పెరిగేకొద్దీ ఖచ్చితమైన సమాకలనానికి చేరుతుంది.',
+          formula: '∫ₐᵇ f(x) dx = F(b) − F(a) = lim (N → ∞) Σ f(xᵢ*) Δx',
+          realWorld: [
+            'మొత్తం విద్యుత్ వినియోగం (kWh) అనేది కాలానుగుణంగా శక్తి యొక్క సమాకలనం.',
+            'రాకెట్ ఇంజనీర్లు త్వరణాన్ని సమాకలనం చేసి కక్ష్య వేగాన్ని లెక్కిస్తారు.'
+          ],
+          facts: [
+            'కలన గణిత ప్రాథమిక సిద్ధాంతం ప్రకారం అవకలనం మరియు సమాకలనం ఒకదానికొకటి విలోమాలు.',
+            'మధ్యబిందువు (Midpoint) పద్ధతి ఎడమ/కుడి పద్ధతుల కంటే చాలా తక్కువ లోపాన్ని ఇస్తుంది!'
+          ],
+          fnLbl: 'ప్రమేయం f(x) ఎంచుకోండి', methodLbl: 'రీమన్ పద్ధతి',
+          methods: { left: 'ఎడమ', mid: 'మధ్యబిందువు', right: 'కుడి' },
+          lblA: 'దిగువ హద్దు (a)', lblB: 'ఎగువ హద్దు (b)', lblN: 'దీర్ఘచతురస్రాలు (N)',
+          mApprox: 'రీమన్ మొత్తం', mExact: 'ఖచ్చితమైన సమాకలనం', mErr: 'లోపం', mDx: 'వెడల్పు Δx',
+          insight: (a, b, n, approx, exact) =>
+            `<strong>మార్పు ఫలితం:</strong> [${a.toFixed(1)}, ${b.toFixed(1)}] పై ${n} దీర్ఘచతురస్రాలతో రీమన్ మొత్తం <strong>${approx.toFixed(3)}</strong>, ఖచ్చితమైన సమాకలనం <strong>${exact.toFixed(3)}</strong> (లోపం ${Math.abs(approx - exact).toFixed(4)}).`
+        }
+      }
+    }
+  };
+  function tr() { return I18N[LANG]; }
+
+  const state = {
+    mode: 'limit',
+    limit: { fn: 'hole', delta: 0.6 },
+    deriv: { fn: 'x2', x0: 1.5, h: 1.2, showD: true },
+    integ: { fn: 'x2', a: -2, b: 3, n: 10, method: 'mid' }
+  };
+
+  const canvas = document.getElementById('scene');
+  const ctx = canvas.getContext('2d');
+  let W = 800, H = 500, dpr = 1;
+
+  function resizeCanvas() {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = Math.max(300, Math.round(rect.width));
+    H = Math.max(220, Math.round(rect.height));
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    draw();
+  }
+
+  function setupPlane(xMin, xMax, yMin, yMax) {
+    const toX = x => ((x - xMin) / (xMax - xMin)) * W;
+    const toY = y => H - ((y - yMin) / (yMax - yMin)) * H;
+    ctx.strokeStyle = 'rgba(255,255,255,.07)'; ctx.lineWidth = 1;
+    for (let x = Math.ceil(xMin); x <= xMax; x++) {
+      ctx.beginPath(); ctx.moveTo(toX(x), 0); ctx.lineTo(toX(x), H); ctx.stroke();
+    }
+    for (let y = Math.ceil(yMin); y <= yMax; y++) {
+      ctx.beginPath(); ctx.moveTo(0, toY(y)); ctx.lineTo(W, toY(y)); ctx.stroke();
+    }
+    ctx.strokeStyle = 'rgba(255,255,255,.45)'; ctx.lineWidth = 2;
+    const zx = toX(0), zy = toY(0);
+    ctx.beginPath(); ctx.moveTo(0, zy); ctx.lineTo(W, zy); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(zx, 0); ctx.lineTo(zx, H); ctx.stroke();
+
+    ctx.fillStyle = '#94A3B8'; ctx.font = '600 11px Inter, sans-serif'; ctx.textAlign = 'center';
+    for (let x = Math.ceil(xMin); x <= xMax; x++) {
+      if (x !== 0 && x % 1 === 0) ctx.fillText(String(x), toX(x), Math.min(H - 6, Math.max(14, zy + 15)));
+    }
+    ctx.textAlign = 'right';
+    for (let y = Math.ceil(yMin); y <= yMax; y += 2) {
+      if (y !== 0) ctx.fillText(String(y), Math.max(22, Math.min(W - 6, zx - 6)), toY(y) + 4);
+    }
+    return { toX, toY };
+  }
+
+  function drawLimit() {
+    const lf = LIMIT_FUNCS[state.limit.fn];
+    const d = state.limit.delta;
+    ctx.clearRect(0, 0, W, H);
+    const { toX, toY } = setupPlane(-4, 6, -2, 7);
+
+    // Draw curve skipping the hole
+    ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 3;
+    ctx.beginPath();
+    let started = false;
+    for (let i = 0; i <= 260; i++) {
+      const x = -4 + (10 * i) / 260;
+      if (Math.abs(x - lf.targetX) < 0.04) { started = false; continue; }
+      const y = lf.f(x);
+      if (!started) { ctx.moveTo(toX(x), toY(y)); started = true; }
+      else ctx.lineTo(toX(x), toY(y));
+    }
+    ctx.stroke();
+
+    // Limit target dashed guides
+    ctx.strokeStyle = 'rgba(251,191,36,.45)'; ctx.setLineDash([5, 5]); ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(0, toY(lf.limitVal)); ctx.lineTo(W, toY(lf.limitVal)); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(toX(lf.targetX), 0); ctx.lineTo(toX(lf.targetX), H); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Left and right approaching dots
+    const xl = lf.targetX - d, xr = lf.targetX + d;
+    const yl = lf.f(xl), yr = lf.f(xr);
+
+    // Vertical drop lines for approaches
+    ctx.strokeStyle = 'rgba(52,211,153,.5)'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(toX(xl), toY(0)); ctx.lineTo(toX(xl), toY(yl)); ctx.stroke();
+    ctx.strokeStyle = 'rgba(244,114,182,.5)';
+    ctx.beginPath(); ctx.moveTo(toX(xr), toY(0)); ctx.lineTo(toX(xr), toY(yr)); ctx.stroke();
+
+    // Hole circle (open ring)
+    ctx.fillStyle = '#111827'; ctx.strokeStyle = '#FBBF24'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(toX(lf.targetX), toY(lf.limitVal), 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+    // Approaching markers
+    ctx.fillStyle = '#34D399'; ctx.beginPath(); ctx.arc(toX(xl), toY(yl), 6, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#F472B6'; ctx.beginPath(); ctx.arc(toX(xr), toY(yr), 6, 0, Math.PI * 2); ctx.fill();
+
+    ctx.fillStyle = '#FDE68A'; ctx.font = '700 12px "Space Grotesk", sans-serif'; ctx.textAlign = 'left';
+    ctx.fillText(`L = ${lf.limitVal} (hole at x=${lf.targetX})`, toX(lf.targetX) + 12, toY(lf.limitVal) - 10);
+  }
+
+  function drawDeriv() {
+    const fn = FUNCS[state.deriv.fn];
+    const { x0, h, showD } = state.deriv;
+    const m = tr().modes.deriv;
+    ctx.clearRect(0, 0, W, H);
+    const { toX, toY } = setupPlane(-5, 5, -4, 6);
+
+    // Derivative curve f'(x)
+    if (showD) {
+      ctx.strokeStyle = 'rgba(167,139,250,.75)'; ctx.setLineDash([6, 4]); ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let i = 0; i <= 200; i++) {
+        const x = -5 + (10 * i) / 200;
+        const px = toX(x), py = toY(fn.df(x));
+        i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+      }
+      ctx.stroke(); ctx.setLineDash([]);
+    }
+
+    // Main curve f(x)
+    ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 3;
+    ctx.beginPath();
+    for (let i = 0; i <= 200; i++) {
+      const x = -5 + (10 * i) / 200;
+      const px = toX(x), py = toY(fn.f(x));
+      i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+
+    const y0 = fn.f(x0);
+    const tanSlope = fn.df(x0);
+    const x1 = x0 + h, y1 = fn.f(x1);
+    const secSlope = (y1 - y0) / h;
+
+    // Tangent line
+    ctx.strokeStyle = '#34D399'; ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(toX(-5), toY(y0 + tanSlope * (-5 - x0)));
+    ctx.lineTo(toX(5), toY(y0 + tanSlope * (5 - x0)));
+    ctx.stroke();
+
+    // Secant line
+    ctx.strokeStyle = '#F59E0B'; ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(toX(-5), toY(y0 + secSlope * (-5 - x0)));
+    ctx.lineTo(toX(5), toY(y0 + secSlope * (5 - x0)));
+    ctx.stroke();
+
+    // Points
+    ctx.fillStyle = '#34D399'; ctx.beginPath(); ctx.arc(toX(x0), toY(y0), 6.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#F59E0B'; ctx.beginPath(); ctx.arc(toX(x1), toY(y1), 5.5, 0, Math.PI * 2); ctx.fill();
+    if (showD) {
+      ctx.fillStyle = '#A78BFA'; ctx.beginPath(); ctx.arc(toX(x0), toY(tanSlope), 5.5, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // Compact legend
+    const leg = [[m.legF, '#38BDF8'], [m.legTan, '#34D399'], [m.legSec, '#F59E0B']];
+    if (showD) leg.push([m.legDF, '#A78BFA']);
+    let lx = 14;
+    ctx.font = '700 11px Inter, sans-serif'; ctx.textAlign = 'left';
+    leg.forEach(([txt, col]) => {
+      ctx.fillStyle = col; ctx.fillRect(lx, 12, 10, 10);
+      ctx.fillStyle = '#E2E8F0'; ctx.fillText(txt, lx + 14, 21);
+      lx += ctx.measureText(txt).width + 30;
+    });
+  }
+
+  function computeRiemann() {
+    const fn = FUNCS[state.integ.fn];
+    let { a, b, n, method } = state.integ;
+    const lo = Math.min(a, b), hi = Math.max(a, b);
+    const dx = (hi - lo) / n;
+    let sum = 0;
+    const rects = [];
+    for (let i = 0; i < n; i++) {
+      const xl = lo + i * dx;
+      const sampleX = method === 'left' ? xl : (method === 'right' ? xl + dx : xl + dx / 2);
+      const y = fn.f(sampleX);
+      sum += y * dx;
+      rects.push({ xl, dx, y });
+    }
+    const exact = fn.F(hi) - fn.F(lo);
+    return { lo, hi, dx, sum, exact, rects };
+  }
+
+  function drawInteg() {
+    const fn = FUNCS[state.integ.fn];
+    ctx.clearRect(0, 0, W, H);
+    const { toX, toY } = setupPlane(-5, 5, -4, 6);
+    const { rects } = computeRiemann();
+
+    // Draw Riemann rectangles
+    const yZero = toY(0);
+    rects.forEach(r => {
+      const rx = toX(r.xl);
+      const rw = toX(r.xl + r.dx) - rx;
+      const ry = toY(r.y);
+      ctx.fillStyle = r.y >= 0 ? 'rgba(52, 211, 153, .36)' : 'rgba(248, 113, 113, .36)';
+      ctx.strokeStyle = r.y >= 0 ? '#34D399' : '#F87171';
+      ctx.lineWidth = 1.2;
+      ctx.fillRect(rx, Math.min(ry, yZero), rw, Math.abs(yZero - ry));
+      ctx.strokeRect(rx, Math.min(ry, yZero), rw, Math.abs(yZero - ry));
+    });
+
+    // Draw function curve
+    ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 3;
+    ctx.beginPath();
+    for (let i = 0; i <= 200; i++) {
+      const x = -5 + (10 * i) / 200;
+      const px = toX(x), py = toY(fn.f(x));
+      i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+  }
+
+  function updateReadoutsAndInsight() {
+    const readouts = document.getElementById('readouts');
+    const insight = document.getElementById('insightBox');
+    const m = tr().modes[state.mode];
+
+    if (state.mode === 'limit') {
+      const lf = LIMIT_FUNCS[state.limit.fn];
+      const d = state.limit.delta;
+      const fl = lf.f(lf.targetX - d), fr = lf.f(lf.targetX + d);
+      readouts.innerHTML = `
+        <div class="metric"><div class="k">${m.mLeft}</div><div class="v">${fl.toFixed(4)}</div></div>
+        <div class="metric"><div class="k">${m.mRight}</div><div class="v">${fr.toFixed(4)}</div></div>
+        <div class="metric"><div class="k">${m.mAtC}</div><div class="v">${m.undef}</div></div>
+        <div class="metric"><div class="k">${m.mLim}</div><div class="v">${lf.limitVal}</div></div>`;
+      insight.innerHTML = m.insight(lf.targetX, d, fl, fr, lf.limitVal);
+    } else if (state.mode === 'deriv') {
+      const fn = FUNCS[state.deriv.fn];
+      const { x0, h } = state.deriv;
+      const y0 = fn.f(x0), tan = fn.df(x0), sec = (fn.f(x0 + h) - y0) / h;
+      readouts.innerHTML = `
+        <div class="metric"><div class="k">${m.mFx}</div><div class="v">${y0.toFixed(3)}</div></div>
+        <div class="metric"><div class="k">${m.mSec}</div><div class="v">${sec.toFixed(3)}</div></div>
+        <div class="metric"><div class="k">${m.mTan}</div><div class="v">${tan.toFixed(3)}</div></div>
+        <div class="metric"><div class="k">${m.mErr}</div><div class="v">${Math.abs(sec - tan).toFixed(4)}</div></div>`;
+      insight.innerHTML = m.insight(x0, h, sec, tan);
+    } else {
+      const { lo, hi, dx, sum, exact } = computeRiemann();
+      readouts.innerHTML = `
+        <div class="metric"><div class="k">${m.mApprox}</div><div class="v">${sum.toFixed(3)}</div></div>
+        <div class="metric"><div class="k">${m.mExact}</div><div class="v">${exact.toFixed(3)}</div></div>
+        <div class="metric"><div class="k">${m.mErr}</div><div class="v">${Math.abs(sum - exact).toFixed(4)}</div></div>
+        <div class="metric"><div class="k">${m.mDx}</div><div class="v">${dx.toFixed(3)}</div></div>`;
+      insight.innerHTML = m.insight(lo, hi, state.integ.n, sum, exact);
+    }
+  }
+
+  function renderControls() {
+    const host = document.getElementById('controlsHost');
+    const m = tr().modes[state.mode];
+    if (state.mode === 'limit') {
+      const { fn, delta } = state.limit;
+      host.innerHTML = `
+        <div class="ctrl-group"><div class="ctrl-label"><span>${m.fnLbl}</span></div>
+          <div class="btn-row">
+            ${Object.entries(LIMIT_FUNCS).map(([k, v]) => `<button type="button" class="chip-btn ${fn===k?'active':''}" data-lfn="${k}">${v.label}</button>`).join('')}
+          </div>
+        </div>
+        <div class="ctrl-group"><div class="ctrl-label"><label for="slDelta">${m.lblDelta}</label><span class="ctrl-val" id="vDelta">${delta.toFixed(3)}</span></div>
+          <input type="range" id="slDelta" min="0.005" max="1.5" step="0.005" value="${delta}"></div>`;
+      host.querySelectorAll('[data-lfn]').forEach(b => b.addEventListener('click', () => { state.limit.fn = b.dataset.lfn; renderControls(); draw(); }));
+      host.querySelector('#slDelta').addEventListener('input', e => { state.limit.delta = +e.target.value; host.querySelector('#vDelta').textContent = state.limit.delta.toFixed(3); draw(); });
+    } else if (state.mode === 'deriv') {
+      const { fn, x0, h, showD } = state.deriv;
+      host.innerHTML = `
+        <div class="ctrl-group"><div class="ctrl-label"><span>${m.fnLbl}</span></div>
+          <div class="btn-row">
+            ${Object.entries(FUNCS).map(([k, v]) => `<button type="button" class="chip-btn ${fn===k?'active':''}" data-dfn="${k}">${v.label}</button>`).join('')}
+          </div>
+        </div>
+        <div class="ctrl-group"><div class="ctrl-label"><label for="slX0">${m.lblX0}</label><span class="ctrl-val" id="vX0">${x0.toFixed(2)}</span></div>
+          <input type="range" id="slX0" min="-3.5" max="3.5" step="0.1" value="${x0}"></div>
+        <div class="ctrl-group"><div class="ctrl-label"><label for="slH">${m.lblH}</label><span class="ctrl-val" id="vH">${h.toFixed(2)}</span></div>
+          <input type="range" id="slH" min="0.02" max="2.5" step="0.02" value="${h}"></div>
+        <div class="ctrl-group">
+          <label style="display:flex;align-items:center;gap:8px;font-size:.88rem;font-weight:600;cursor:pointer;">
+            <input type="checkbox" id="chkD" ${showD ? 'checked' : ''} style="width:18px;height:18px;accent-color:var(--math);"> ${m.showD}
+          </label>
+        </div>`;
+      host.querySelectorAll('[data-dfn]').forEach(b => b.addEventListener('click', () => { state.deriv.fn = b.dataset.dfn; renderControls(); draw(); }));
+      host.querySelector('#slX0').addEventListener('input', e => { state.deriv.x0 = +e.target.value; host.querySelector('#vX0').textContent = state.deriv.x0.toFixed(2); draw(); });
+      host.querySelector('#slH').addEventListener('input', e => { state.deriv.h = +e.target.value; host.querySelector('#vH').textContent = state.deriv.h.toFixed(2); draw(); });
+      host.querySelector('#chkD').addEventListener('change', e => { state.deriv.showD = e.target.checked; draw(); });
+    } else {
+      const { fn, a, b, n, method } = state.integ;
+      host.innerHTML = `
+        <div class="ctrl-group"><div class="ctrl-label"><span>${m.fnLbl}</span></div>
+          <div class="btn-row">
+            ${Object.entries(FUNCS).map(([k, v]) => `<button type="button" class="chip-btn ${fn===k?'active':''}" data-ifn="${k}">${v.label}</button>`).join('')}
+          </div>
+        </div>
+        <div class="ctrl-group"><div class="ctrl-label"><span>${m.methodLbl}</span></div>
+          <div class="btn-row">
+            ${Object.entries(m.methods).map(([k, label]) => `<button type="button" class="chip-btn ${method===k?'active':''}" data-meth="${k}">${label}</button>`).join('')}
+          </div>
+        </div>
+        <div class="ctrl-group"><div class="ctrl-label"><label for="slA">${m.lblA}</label><span class="ctrl-val" id="vA">${a.toFixed(1)}</span></div>
+          <input type="range" id="slA" min="-4" max="3" step="0.5" value="${a}"></div>
+        <div class="ctrl-group"><div class="ctrl-label"><label for="slB">${m.lblB}</label><span class="ctrl-val" id="vB">${b.toFixed(1)}</span></div>
+          <input type="range" id="slB" min="-3" max="4" step="0.5" value="${b}"></div>
+        <div class="ctrl-group"><div class="ctrl-label"><label for="slN">${m.lblN}</label><span class="ctrl-val" id="vN">${n}</span></div>
+          <input type="range" id="slN" min="2" max="80" step="1" value="${n}"></div>`;
+      host.querySelectorAll('[data-ifn]').forEach(b => b.addEventListener('click', () => { state.integ.fn = b.dataset.ifn; renderControls(); draw(); }));
+      host.querySelectorAll('[data-meth]').forEach(b => b.addEventListener('click', () => { state.integ.method = b.dataset.meth; renderControls(); draw(); }));
+      host.querySelector('#slA').addEventListener('input', e => { state.integ.a = +e.target.value; host.querySelector('#vA').textContent = state.integ.a.toFixed(1); draw(); });
+      host.querySelector('#slB').addEventListener('input', e => { state.integ.b = +e.target.value; host.querySelector('#vB').textContent = state.integ.b.toFixed(1); draw(); });
+      host.querySelector('#slN').addEventListener('input', e => { state.integ.n = +e.target.value; host.querySelector('#vN').textContent = state.integ.n; draw(); });
+    }
+  }
+
+  function draw() {
+    if (state.mode === 'limit') drawLimit();
+    else if (state.mode === 'deriv') drawDeriv();
+    else drawInteg();
+    updateReadoutsAndInsight();
+  }
+
+  function applyLanguage() {
+    const t = tr();
+    document.documentElement.lang = LANG;
+    document.getElementById('langToggle').textContent = t.langBtn;
+    document.getElementById('backLink').textContent = t.backLink;
+    document.getElementById('topicPill').textContent = t.topicPill;
+    document.getElementById('levelPill').textContent = t.levelPill;
+    document.getElementById('pageTitle').textContent = t.pageTitle;
+    document.getElementById('pageSubtitle').textContent = t.pageSubtitle;
+    document.getElementById('learnHeading').textContent = t.learnHeading;
+    document.getElementById('learnList').innerHTML = t.learnItems.map(li => `<li>${li}</li>`).join('');
+    document.getElementById('tab-limit').textContent = t.tabs.limit;
+    document.getElementById('tab-deriv').textContent = t.tabs.deriv;
+    document.getElementById('tab-integ').textContent = t.tabs.integ;
+    document.getElementById('resetBtn').textContent = t.resetBtn;
+    document.getElementById('ctrlHeading').textContent = t.ctrlHeading;
+    document.getElementById('ctrlTip').textContent = t.tipText;
+    document.getElementById('explainTitle').textContent = t.explainTitle;
+    document.getElementById('realWorldTitle').textContent = t.realWorldTitle;
+    document.getElementById('factsTitle').textContent = t.factsTitle;
+    document.getElementById('footerText').textContent = t.footerText;
+    document.getElementById('footerBack').textContent = t.footerBack;
+
+    const m = t.modes[state.mode];
+    document.getElementById('stageHint').textContent = m.hint;
+    document.getElementById('explainBody').textContent = m.explain;
+    document.getElementById('formulaBox').textContent = m.formula;
+    document.getElementById('realWorldList').innerHTML = m.realWorld.map(x => `<li>${x}</li>`).join('');
+    document.getElementById('factsList').innerHTML = m.facts.map(x => `<li>${x}</li>`).join('');
+    renderControls();
+    draw();
+  }
+
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.mode = btn.dataset.mode;
+      document.querySelectorAll('.tab-btn').forEach(b => b.setAttribute('aria-selected', String(b === btn)));
+      applyLanguage();
+    });
+  });
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    if (state.mode === 'limit') state.limit = { fn: 'hole', delta: 0.6 };
+    else if (state.mode === 'deriv') state.deriv = { fn: 'x2', x0: 1.5, h: 1.2, showD: true };
+    else state.integ = { fn: 'x2', a: -2, b: 3, n: 10, method: 'mid' };
+    renderControls(); draw();
+  });
+  document.getElementById('langToggle').addEventListener('click', () => {
+    LANG = LANG === 'en' ? 'te' : 'en';
+    try { localStorage.setItem(STORAGE_KEY, LANG); } catch (_) {}
+    applyLanguage();
+  });
+
+  window.addEventListener('resize', resizeCanvas);
+  applyLanguage();
+  resizeCanvas();
+})();
+</script>
+</body>
+</html>

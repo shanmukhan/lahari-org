@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="Thermal Energy & Phase Transitions Lab — particle motion simulation with real heating curves, melting, freezing, evaporation, and condensation." />
+<title>Phase Transitions &amp; Thermal Energy Lab — Lahari Science Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Telugu:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F5F4ED; --surface: #FFFFFF; --surface-2: #F0EEE5;
+    --text: #29261F; --muted: #656052; --line: rgba(41,38,31,.11); --line-strong: rgba(41,38,31,.20);
+    --accent: #DA7756; --accent-2: #BD5D3A; --atom: #0D9488; --atom-soft: rgba(13,148,136,.11);
+    --canvas-bg: #0F172A; --radius: 18px; --max: 1080px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; font-family: Inter, "Noto Sans Telugu", ui-sans-serif, system-ui, sans-serif;
+    background: radial-gradient(circle at 8% -4%, rgba(13,148,136,.09), transparent 34%), radial-gradient(circle at 92% 4%, rgba(218,119,86,.09), transparent 34%), var(--bg);
+    color: var(--text); line-height: 1.6; }
+  a { color: var(--accent-2); text-decoration: none; }
+  :focus-visible { outline: 3px solid var(--atom); outline-offset: 2px; border-radius: 6px; }
+  .container { width: min(calc(100% - 32px), var(--max)); margin: 0 auto; }
+  nav.topbar { position: sticky; top: 0; z-index: 30; backdrop-filter: blur(16px); background: rgba(245,244,237,.92); border-bottom: 1px solid var(--line); }
+  .nav-inner { min-height: 62px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 8px 0; }
+  .nav-left { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .brand { display: inline-flex; align-items: center; gap: 8px; font-family: "Space Grotesk", Inter, sans-serif; font-weight: 700; font-size: 1rem; color: var(--text); }
+  .brand-mark { width: 18px; height: 18px; border-radius: 5px; background: var(--accent); flex: none; }
+  .back-link { display: inline-flex; align-items: center; gap: 6px; font-size: .88rem; font-weight: 600; color: var(--muted); padding: 6px 12px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line); }
+  .back-link:hover { color: var(--text); border-color: var(--line-strong); }
+  .lang-toggle { min-height: 40px; padding: 8px 16px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--text); font-size: .85rem; font-weight: 600; font-family: inherit; cursor: pointer; }
+  .lang-toggle:hover { border-color: var(--accent); background: rgba(218,119,86,.08); }
+
+  header.hero { padding: 28px 0 18px; }
+  .meta-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+  .pill { display: inline-flex; align-items: center; font-size: .78rem; font-weight: 700; padding: 4px 11px; border-radius: 999px; background: var(--atom-soft); color: #0F766E; }
+  .pill.level { background: rgba(217,119,6,.13); color: #B45309; }
+  h1 { font-family: "Space Grotesk", "Noto Sans Telugu", Inter, sans-serif; font-size: clamp(1.55rem, 1.1rem + 2vw, 2.3rem); line-height: 1.2; margin: 0 0 8px; letter-spacing: -.03em; }
+  .subtitle { color: var(--muted); font-size: clamp(.95rem, .9rem + .25vw, 1.08rem); margin: 0; max-width: 780px; }
+
+  .learn-box { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; margin: 16px 0 18px; }
+  .learn-box h2 { margin: 0 0 10px; font-size: 1rem; color: #0F766E; }
+  .learn-list { margin: 0; padding-left: 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 6px 20px; font-size: .92rem; }
+
+  .lab-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(280px, 1fr); gap: 18px; align-items: start; }
+  .stage-card, .control-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; box-shadow: 0 2px 10px rgba(41,38,31,.04); }
+  .stage-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+  .instruction-bar { font-size: .86rem; color: var(--muted); }
+  .canvas-wrap { position: relative; width: 100%; aspect-ratio: 16 / 10; background: var(--canvas-bg); border-radius: 12px; overflow: hidden; }
+  canvas { display: block; width: 100%; height: 100%; }
+
+  .readout-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(115px, 1fr)); gap: 10px; margin-top: 12px; }
+  .metric { background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+  .metric .k { font-size: .73rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .metric .v { font-family: "Space Grotesk", monospace; font-size: 1rem; font-weight: 700; color: var(--text); margin-top: 2px; }
+
+  .control-card h2 { margin: 0 0 12px; font-size: 1.02rem; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .ctrl-group { margin-bottom: 14px; }
+  .ctrl-label { display: flex; justify-content: space-between; align-items: center; font-size: .88rem; font-weight: 600; margin-bottom: 6px; gap: 8px; }
+  .ctrl-val { font-family: "Space Grotesk", monospace; color: var(--atom); font-weight: 700; }
+  input[type="range"] { width: 100%; height: 8px; accent-color: var(--atom); cursor: pointer; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 6px; }
+  .chip-btn, .action-btn { min-height: 38px; padding: 7px 12px; border-radius: 10px; border: 1px solid var(--line-strong); background: var(--surface-2); color: var(--text); font-family: inherit; font-size: .83rem; font-weight: 600; cursor: pointer; }
+  .chip-btn.active { background: var(--atom); color: #fff; border-color: var(--atom); }
+  .action-btn.reset { background: var(--surface); }
+
+  .tip-btn { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--line-strong); background: var(--surface-2); color: var(--muted); font-size: .78rem; font-weight: 800; cursor: pointer; padding: 0; }
+  [popover].tip-pop { max-width: min(300px, calc(100vw - 32px)); padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line-strong); background: var(--text); color: #F9FAFB; font-size: .84rem; line-height: 1.5; box-shadow: 0 12px 28px rgba(0,0,0,.25); }
+  @supports (position-area: block-end) { [popover].tip-pop { inset: auto; margin: 6px 0 0; position-area: block-end; position-try-fallbacks: flip-block, flip-inline; } }
+
+  .dynamic-insight { margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: var(--atom-soft); border-left: 4px solid var(--atom); font-size: .89rem; line-height: 1.5; }
+  .dynamic-insight strong { color: #0F766E; }
+
+  .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin: 24px 0 42px; }
+  .info-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
+  .info-card h3 { margin: 0 0 8px; font-size: 1rem; }
+  .info-card p, .info-card li { margin: 0; color: var(--muted); font-size: .91rem; line-height: 1.55; }
+  .info-card ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 6px; }
+  .formula-box { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: var(--surface-2); font-family: "Space Grotesk", monospace; font-size: .88rem; font-weight: 600; color: var(--text); }
+
+  footer { padding: 24px 0 40px; border-top: 1px solid var(--line); color: var(--muted); font-size: .86rem; text-align: center; }
+  @media (max-width: 860px) { .lab-grid { grid-template-columns: 1fr; } }
+  @media (max-width: 520px) { .canvas-wrap { aspect-ratio: 4 / 3; } .container { width: calc(100% - 24px); } }
+</style>
+</head>
+<body>
+
+<nav class="topbar" aria-label="Primary navigation">
+  <div class="container nav-inner">
+    <div class="nav-left">
+      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span>Shanmukhan</a>
+      <a class="back-link" href="category-atoms.html" id="backLink">← Atoms &amp; Matter</a>
+    </div>
+    <button type="button" class="lang-toggle" id="langToggle">తెలుగు</button>
+  </div>
+</nav>
+
+<main class="container">
+  <header class="hero">
+    <div class="meta-row">
+      <span class="pill" id="topicPill">Matter &amp; Phase Transitions</span>
+      <span class="pill level" id="levelPill">Intermediate</span>
+    </div>
+    <h1 id="pageTitle">🌡️ Phase Transitions &amp; Thermal Energy Lab</h1>
+    <p class="subtitle" id="pageSubtitle">Add or remove heat energy to watch particles melt, boil, condense, and freeze — and discover why temperature pauses flat on the heating curve during a phase change!</p>
+  </header>
+
+  <section class="learn-box" aria-labelledby="learnHeading">
+    <h2 id="learnHeading">🎯 What will you learn?</h2>
+    <ul class="learn-list" id="learnList"></ul>
+  </section>
+
+  <section class="lab-grid" aria-label="Phase transitions simulation workspace">
+    <div class="stage-card">
+      <div class="stage-header">
+        <div class="instruction-bar" id="stageHint"></div>
+        <div class="btn-row" style="margin:0;">
+          <button type="button" class="action-btn" id="pauseBtn">⏸ Pause</button>
+          <button type="button" class="action-btn reset" id="resetBtn">↺ Reset</button>
+        </div>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="scene" aria-label="Particle motion and heating curve simulation"></canvas>
+      </div>
+      <div class="readout-strip" id="readouts" aria-live="polite"></div>
+    </div>
+
+    <aside class="control-card" aria-labelledby="ctrlHeading">
+      <h2>
+        <span id="ctrlHeading">Thermal Controls</span>
+        <button type="button" class="tip-btn" popovertarget="ctrlTip" popovertargetaction="show" aria-label="How to use thermal controls">?</button>
+      </h2>
+      <div id="ctrlTip" popover="hint" class="tip-pop" role="tooltip"></div>
+
+      <div class="ctrl-group">
+        <div class="ctrl-label"><span id="subLbl">Substance (at 1 atm pressure)</span></div>
+        <div class="btn-row" id="subBtns"></div>
+      </div>
+
+      <div class="ctrl-group">
+        <div class="ctrl-label"><label for="heatSlider" id="heatLbl">Heat Energy Added</label><span class="ctrl-val" id="heatVal">10%</span></div>
+        <input type="range" id="heatSlider" min="0" max="100" step="1" value="10">
+      </div>
+
+      <div class="ctrl-group">
+        <div class="ctrl-label"><span id="jumpLbl">Jump to Phase</span></div>
+        <div class="btn-row" id="phaseBtns"></div>
+      </div>
+
+      <div class="dynamic-insight" id="insightBox" aria-live="polite"></div>
+    </aside>
+  </section>
+
+  <section class="info-grid" aria-label="Explanations and applications">
+    <article class="info-card">
+      <h3 id="explainTitle">💡 Scientific Explanation</h3>
+      <p id="explainBody"></p>
+      <div class="formula-box" id="formulaBox"></div>
+    </article>
+    <article class="info-card">
+      <h3 id="realWorldTitle">🌍 Real-World Applications</h3>
+      <ul id="realWorldList"></ul>
+    </article>
+    <article class="info-card">
+      <h3 id="factsTitle">✨ Interesting Facts</h3>
+      <ul id="factsList"></ul>
+    </article>
+  </section>
+</main>
+
+<footer>
+  <div class="container">© <span id="year"></span> <span id="footerText">Shanmukhan · Lahari Science Lab · </span><a href="category-atoms.html" id="footerBack">Back to Atoms &amp; Matter</a></div>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+  try {
+    const probe = document.createElement('div');
+    if ('popover' in probe) {
+      probe.popover = 'hint';
+      if (probe.popover !== 'hint') {
+        document.addEventListener('beforetoggle', function (e) {
+          if (e.target && e.target.getAttribute && e.target.getAttribute('popover') === 'hint' && e.newState === 'open') e.target.popover = 'auto';
+        }, true);
+      }
+    }
+  } catch (_) {}
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  const STORAGE_KEY = 'lahari_lang';
+  let LANG = 'en';
+  try {
+    const u = new URLSearchParams(window.location.search).get('lang');
+    const s = localStorage.getItem(STORAGE_KEY);
+    if (u === 'en' || u === 'te') LANG = u;
+    else if (s === 'en' || s === 'te') LANG = s;
+  } catch (_) {}
+
+  // Accurate 1 atm melting & boiling points (°C)
+  const SUBSTANCES = {
+    water:    { en:'Water (H₂O)',    te:'నీరు (H₂O)',      mp:0,     bp:100,  tMin:-50,  tMax:160,  col:'#38BDF8' },
+    ethanol:  { en:'Ethanol',        te:'ఇథనాల్',          mp:-114,  bp:78,   tMin:-160, tMax:130,  col:'#A78BFA' },
+    nitrogen: { en:'Nitrogen (N₂)',  te:'నైట్రోజన్ (N₂)',  mp:-210,  bp:-196, tMin:-245, tMax:-140, col:'#60A5FA' },
+    iron:     { en:'Iron (Fe)',      te:'ఇనుము (Fe)',      mp:1538,  bp:2862, tMin:1000, tMax:3300, col:'#FB923C' }
+  };
+
+  const I18N = {
+    en: {
+      langBtn: 'తెలుగు', backLink: '← Atoms & Matter',
+      topicPill: 'Matter & Phase Transitions', levelPill: 'Intermediate',
+      pageTitle: '🌡️ Phase Transitions & Thermal Energy Lab',
+      pageSubtitle: 'Add or remove heat energy to watch particles melt, boil, condense, and freeze — and discover why temperature pauses flat on the heating curve during a phase change!',
+      learnHeading: '🎯 What will you learn?',
+      learnItems: [
+        'How particle speed and spacing differ in solids, liquids, and gases.',
+        'Why temperature stays constant during melting/freezing and evaporation/condensation (latent heat plateaus).',
+        'Why different substances (water, nitrogen, iron) melt and boil at vastly different temperatures.'
+      ],
+      stageHint: 'Left: live particle chamber · Right: Heating Curve (Temp vs Heat Energy). Slide Heat slowly across 20–35% and 65–82%!',
+      pause: '⏸ Pause', play: '▶ Play', resetBtn: '↺ Reset',
+      ctrlHeading: 'Thermal Controls',
+      tipText: 'Notice the two flat plateaus on the graph! During melting and boiling, added heat breaks intermolecular attractions instead of raising kinetic energy (temperature).',
+      subLbl: 'Substance (at 1 atm pressure)', heatLbl: 'Heat Energy Added', jumpLbl: 'Jump to Phase',
+      phases: { solid:'Solid', melting:'Melting / Freezing', liquid:'Liquid', boiling:'Boiling / Condensing', gas:'Gas' },
+      mTempC: 'Temp (°C)', mTempK: 'Temp (K)', mPhase: 'Current State', mMPBP: 'Melt / Boil',
+      curveTitle: 'Heating Curve', axisHeat: 'Heat Added →', axisTemp: 'Temp',
+      explainTitle: '💡 Scientific Explanation',
+      explainBody: 'Temperature measures the average kinetic energy of particles. In a solid, intermolecular attractions lock particles in a vibrating lattice. At the melting point, added thermal energy (latent heat of fusion) overcomes these rigid bonds without raising temperature. In a liquid, particles slide closely past each other; at the boiling point, latent heat of vaporization frees them completely into a fast-moving gas.',
+      formula: 'T(K) = T(°C) + 273.15   |   Q = m·c·ΔT (heating)   |   Q = m·L (phase change)',
+      realWorldTitle: '🌍 Real-World Applications',
+      realWorld: [
+        'Sweating cools your skin because evaporating water absorbs huge latent heat of vaporization from your body.',
+        'Refrigerators and AC units compress and evaporate a refrigerant in a continuous condensation–evaporation cycle.'
+      ],
+      factsTitle: '✨ Interesting Facts',
+      facts: [
+        'A pot of boiling water stays at 100 °C (at sea level) even if you turn the stove burner up — extra heat just turns water into steam faster!',
+        'Nitrogen is a gas at room temperature only because its boiling point (−196 °C) is far below everyday temperatures.'
+      ],
+      footerText: 'Shanmukhan · Lahari Science Lab · ', footerBack: 'Back to Atoms & Matter',
+      insight: (sub, phaseKey, tempC) => {
+        if (phaseKey === 'solid') return `<strong>Solid (${tempC.toFixed(0)} °C):</strong> Particles of ${sub.en} vibrate around fixed lattice sites because intermolecular attractions overpower thermal motion.`;
+        if (phaseKey === 'melting') return `<strong>Melting / Freezing Plateau (${sub.mp} °C):</strong> Notice temperature is <strong>flat</strong>! Heat is going into breaking solid bonds (latent heat) — cooling reverses this into freezing.`;
+        if (phaseKey === 'liquid') return `<strong>Liquid (${tempC.toFixed(0)} °C):</strong> Particles move freely past neighbors while staying closely packed at the bottom of the container.`;
+        if (phaseKey === 'boiling') return `<strong>Evaporation / Condensation Plateau (${sub.bp} °C):</strong> Temperature pauses at ${sub.bp} °C as energetic molecules escape completely into gas (or condense back when cooled).`;
+        return `<strong>Gas (${tempC.toFixed(0)} °C):</strong> Particles zoom rapidly in all directions, colliding elastically and filling the entire container.`;
+      }
+    },
+    te: {
+      langBtn: 'English', backLink: '← పరమాణువులు & పదార్థం',
+      topicPill: 'పదార్థం & స్థితి మార్పులు', levelPill: 'మధ్యస్థం',
+      pageTitle: '🌡️ స్థితి మార్పులు & ఉష్ణ శక్తి ప్రయోగశాల',
+      pageSubtitle: 'ఉష్ణ శక్తిని పెంచి లేదా తగ్గించి కణాలు ఎలా కరుగుతాయో, ఆవిరవుతాయో, ఘనీభవిస్తాయో చూడండి — స్థితి మారేటప్పుడు ఉష్ణోగ్రత ఎందుకు స్థిరంగా ఉంటుందో తెలుసుకోండి!',
+      learnHeading: '🎯 మీరు ఏమి నేర్చుకుంటారు?',
+      learnItems: [
+        'ఘన, ద్రవ, వాయు స్థితులలో కణాల వేగం మరియు దూరం ఎలా భిన్నంగా ఉంటాయో చూడటం.',
+        'ద్రవీభవనం/ఘనీభవనం మరియు బాష్పీభవనం/సాంద్రీకరణ సమయంలో ఉష్ణోగ్రత ఎందుకు స్థిరంగా ఉంటుందో (గుప్తోష్ణం) తెలుసుకోవడం.',
+        'నీరు, నైట్రోజన్, ఇనుము వేర్వేరు ఉష్ణోగ్రతల వద్ద ఎందుకు కరుగుతాయో పోల్చడం.'
+      ],
+      stageHint: 'ఎడమ: కణాల గది · కుడి: తాపన వక్రరేఖ (ఉష్ణోగ్రత vs ఉష్ణ శక్తి). స్లైడర్‌ను 20–35% మరియు 65–82% వద్ద నెమ్మదిగా జరపండి!',
+      pause: '⏸ పాజ్', play: '▶ ప్లే', resetBtn: '↺ రీసెట్',
+      ctrlHeading: 'ఉష్ణ నియంత్రణలు',
+      tipText: 'గ్రాఫ్‌పై రెండు చదునైన భాగాలను గమనించండి! కరిగేటప్పుడు, మరిగేటప్పుడు ఇచ్చిన వేడి ఉష్ణోగ్రతను పెంచకుండా కణాల మధ్య బంధాలను విడగొడుతుంది.',
+      subLbl: 'పదార్థం (1 atm పీడనం వద్ద)', heatLbl: 'అందించిన ఉష్ణ శక్తి', jumpLbl: 'స్థితికి వెళ్ళండి',
+      phases: { solid:'ఘనము', melting:'ద్రవీభవనం / ఘనీభవనం', liquid:'ద్రవము', boiling:'బాష్పీభవనం / సాంద్రీకరణం', gas:'వాయువు' },
+      mTempC: 'ఉష్ణోగ్రత (°C)', mTempK: 'ఉష్ణోగ్రత (K)', mPhase: 'ప్రస్తుత స్థితి', mMPBP: 'ద్రవీభవన / మరుగు',
+      curveTitle: 'తాపన వక్రరేఖ', axisHeat: 'ఉష్ణ శక్తి →', axisTemp: 'ఉష్ణోగ్రత',
+      explainTitle: '💡 శాస్త్రీయ వివరణ',
+      explainBody: 'ఉష్ణోగ్రత కణాల సగటు గతిశక్తిని కొలుస్తుంది. ఘన పదార్థంలో కణాలు తమ స్థానంలో కంపిస్తాయి. ద్రవీభవన స్థానం వద్ద ఇచ్చిన వేడి (గుప్తోష్ణం) ఉష్ణోగ్రతను పెంచకుండా బంధాలను విడదీసి ద్రవంగా మారుస్తుంది. మరుగు స్థానం వద్ద అదనపు వేడి కణాలను పూర్తిగా విడిపించి వాయువుగా మారుస్తుంది.',
+      formula: 'T(K) = T(°C) + 273.15   |   Q = m·c·ΔT   |   Q = m·L (స్థితి మార్పు)',
+      realWorldTitle: '🌍 నిజ జీవిత ఉపయోగాలు',
+      realWorld: [
+        'చెమట ఆవిరయ్యేటప్పుడు శరీరం నుండి గుప్తోష్ణాన్ని గ్రహించి మన చర్మాన్ని చల్లబరుస్తుంది.',
+        'ఫ్రిజ్‌లు మరియు AC లు బాష్పీభవనం–సాంద్రీకరణ చక్రం ద్వారా వేడిని బయటకు పంపుతాయి.'
+      ],
+      factsTitle: '✨ ఆసక్తికరమైన విషయాలు',
+      facts: [
+        'మరుగుతున్న నీటిని ఎంత ఎక్కువ మంటపై పెట్టినా (సముద్ర మట్టం వద్ద) దాని ఉష్ణోగ్రత 100 °C దాటదు — అదనపు వేడి నీటిని వేగంగా ఆవిరిగా మారుస్తుంది!',
+        'నైట్రోజన్ మరుగు స్థానం −196 °C కాబట్టే అది గది ఉష్ణోగ్రత వద్ద వాయువుగా ఉంటుంది.'
+      ],
+      footerText: 'శన్ముఖన్ · లహరి సైన్స్ ల్యాబ్ · ', footerBack: 'పరమాణువులు & పదార్థం కు తిరిగి',
+      insight: (sub, phaseKey, tempC) => {
+        if (phaseKey === 'solid') return `<strong>ఘనము (${tempC.toFixed(0)} °C):</strong> ${sub.te} కణాలు గట్టి ఆకర్షణ బలాల వల్ల స్థిర స్థానాల్లోనే కంపిస్తున్నాయి.`;
+        if (phaseKey === 'melting') return `<strong>ద్రవీభవనం / ఘనీభవనం (${sub.mp} °C):</strong> ఉష్ణోగ్రత <strong>స్థిరంగా</strong> ఉంది! వేడి ఘన బంధాలను విడగొట్టడానికి ఉపయోగపడుతోంది.`;
+        if (phaseKey === 'liquid') return `<strong>ద్రవము (${tempC.toFixed(0)} °C):</strong> కణాలు దగ్గరగానే ఉంటూ ఒకదానిపై ఒకటి జారుతూ ప్రవహిస్తున్నాయి.`;
+        if (phaseKey === 'boiling') return `<strong>బాష్పీభవనం / సాంద్రీకరణం (${sub.bp} °C):</strong> కణాలు పూర్తిగా విడిపోయి వాయువుగా మారుతున్నందున ఉష్ణోగ్రత ${sub.bp} °C వద్ద ఆగింది.`;
+        return `<strong>వాయువు (${tempC.toFixed(0)} °C):</strong> కణాలు అన్ని దిశలలో అత్యంత వేగంగా ఎగురుతూ పాత్ర అంతా వ్యాపిస్తున్నాయి.`;
+      }
+    }
+  };
+  function tr() { return I18N[LANG]; }
+
+  // Map heat [0..100] -> { tempC, phaseKey, meltFrac, boilFrac }
+  function evalHeat(sub, q) {
+    if (q < 20) {
+      const f = q / 20;
+      return { tempC: sub.tMin + f * (sub.mp - sub.tMin), phaseKey: 'solid', meltFrac: 0, boilFrac: 0 };
+    } else if (q <= 35) {
+      return { tempC: sub.mp, phaseKey: 'melting', meltFrac: (q - 20) / 15, boilFrac: 0 };
+    } else if (q < 65) {
+      const f = (q - 35) / 30;
+      return { tempC: sub.mp + f * (sub.bp - sub.mp), phaseKey: 'liquid', meltFrac: 1, boilFrac: 0 };
+    } else if (q <= 82) {
+      return { tempC: sub.bp, phaseKey: 'boiling', meltFrac: 1, boilFrac: (q - 65) / 17 };
+    } else {
+      const f = (q - 82) / 18;
+      return { tempC: sub.bp + f * (sub.tMax - sub.bp), phaseKey: 'gas', meltFrac: 1, boilFrac: 1 };
+    }
+  }
+
+  const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const state = { sub: 'water', heat: 10, running: !prefersReduced };
+
+  // 36 particles in chamber
+  const particles = [];
+  const cols = 6, rows = 6;
+  for (let i = 0; i < cols * rows; i++) {
+    const c = i % cols, r = Math.floor(i / cols);
+    particles.push({
+      col: c, row: r,
+      x: 0.2 + c * 0.12, y: 0.45 + r * 0.085,
+      vx: (Math.random() - 0.5) * 0.014, vy: (Math.random() - 0.5) * 0.014
+    });
+  }
+
+  const canvas = document.getElementById('scene');
+  const ctx = canvas.getContext('2d');
+  let W = 800, H = 500, dpr = 1;
+
+  function resizeCanvas() {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = Math.max(300, Math.round(rect.width));
+    H = Math.max(220, Math.round(rect.height));
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    draw();
+  }
+
+  function stepParticles() {
+    const sub = SUBSTANCES[state.sub];
+    const info = evalHeat(sub, state.heat);
+    const kSpeed = 0.25 + (state.heat / 100) * 2.4;
+
+    particles.forEach((p, idx) => {
+      const hx = 0.2 + p.col * 0.12;
+      const hy = 0.46 + p.row * 0.084;
+      const isGasParticle = info.phaseKey === 'gas' || (info.phaseKey === 'boiling' && idx < Math.round(info.boilFrac * particles.length));
+      const isLiquidParticle = !isGasParticle && (info.phaseKey === 'liquid' || info.phaseKey === 'boiling' || (info.phaseKey === 'melting' && idx < Math.round(info.meltFrac * particles.length)));
+
+      if (!isGasParticle && !isLiquidParticle) {
+        // Solid: harmonic vibration around crystal lattice site
+        const vib = 0.004 + (state.heat / 35) * 0.01;
+        p.x += (hx - p.x) * 0.28 + (Math.random() - 0.5) * vib;
+        p.y += (hy - p.y) * 0.28 + (Math.random() - 0.5) * vib;
+      } else if (isLiquidParticle) {
+        // Liquid: gravity holds particles near lower half, sliding past neighbors
+        p.vx += (Math.random() - 0.5) * 0.003 * kSpeed;
+        p.vy += (Math.random() - 0.5) * 0.003 * kSpeed + 0.0014;
+        p.vx *= 0.94; p.vy *= 0.94;
+        p.x += p.vx; p.y += p.vy;
+        if (p.x < 0.08) { p.x = 0.08; p.vx = Math.abs(p.vx); }
+        if (p.x > 0.92) { p.x = 0.92; p.vx = -Math.abs(p.vx); }
+        if (p.y < 0.44) { p.y = 0.44; p.vy = Math.abs(p.vy) * 0.5; }
+        if (p.y > 0.93) { p.y = 0.93; p.vy = -Math.abs(p.vy) * 0.6; }
+      } else {
+        // Gas: rapid ballistic motion filling entire chamber
+        const sp = Math.hypot(p.vx, p.vy);
+        const target = 0.012 + (state.heat / 100) * 0.016;
+        if (sp < 0.001) { p.vx = target; p.vy = target * 0.6; }
+        else { p.vx = (p.vx / sp) * target; p.vy = (p.vy / sp) * target; }
+        p.x += p.vx; p.y += p.vy;
+        if (p.x < 0.06) { p.x = 0.06; p.vx = Math.abs(p.vx); }
+        if (p.x > 0.94) { p.x = 0.94; p.vx = -Math.abs(p.vx); }
+        if (p.y < 0.06) { p.y = 0.06; p.vy = Math.abs(p.vy); }
+        if (p.y > 0.94) { p.y = 0.94; p.vy = -Math.abs(p.vy); }
+      }
+    });
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    const sub = SUBSTANCES[state.sub];
+    const info = evalHeat(sub, state.heat);
+    const t = tr();
+
+    // Left 54%: Particle chamber
+    const pad = 16;
+    const chW = W * 0.52 - pad, chH = H - pad * 2;
+    ctx.fillStyle = '#0B1224';
+    ctx.strokeStyle = 'rgba(148,163,184,.35)'; ctx.lineWidth = 2;
+    ctx.fillRect(pad, pad, chW, chH);
+    ctx.strokeRect(pad, pad, chW, chH);
+
+    // Subtle thermal glow on bottom heater plate
+    const heaterAlpha = Math.min(0.65, state.heat / 130);
+    const hGrad = ctx.createLinearGradient(0, pad + chH - 28, 0, pad + chH);
+    hGrad.addColorStop(0, 'rgba(249,115,22,0)');
+    hGrad.addColorStop(1, `rgba(249,115,22,${heaterAlpha})`);
+    ctx.fillStyle = hGrad; ctx.fillRect(pad + 1, pad + chH - 28, chW - 2, 27);
+
+    // Draw intermolecular bond hints in solid state
+    if (info.phaseKey === 'solid' || info.phaseKey === 'melting') {
+      ctx.strokeStyle = 'rgba(148,163,184,.25)'; ctx.lineWidth = 1.2;
+      for (let i = 0; i < particles.length; i++) {
+        if (info.phaseKey === 'melting' && i < Math.round(info.meltFrac * particles.length)) continue;
+        const p = particles[i];
+        const px = pad + p.x * chW, py = pad + p.y * chH;
+        if (p.col < cols - 1) {
+          const r = particles[i + 1];
+          ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(pad + r.x * chW, pad + r.y * chH); ctx.stroke();
+        }
+        if (p.row < rows - 1) {
+          const d = particles[i + cols];
+          ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(pad + d.x * chW, pad + d.y * chH); ctx.stroke();
+        }
+      }
+    }
+
+    // Draw particles
+    particles.forEach(p => {
+      const px = pad + p.x * chW, py = pad + p.y * chH;
+      ctx.fillStyle = sub.col;
+      ctx.beginPath(); ctx.arc(px, py, 7, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,.35)';
+      ctx.beginPath(); ctx.arc(px - 2, py - 2, 2.2, 0, Math.PI * 2); ctx.fill();
+    });
+
+    // Right 44%: Heating Curve
+    const gx0 = W * 0.57, gx1 = W - 20, gy0 = H - 42, gy1 = 38;
+    const toGX = q => gx0 + (q / 100) * (gx1 - gx0);
+    const toGY = temp => gy0 - ((temp - sub.tMin) / (sub.tMax - sub.tMin)) * (gy0 - gy1);
+
+    ctx.strokeStyle = 'rgba(255,255,255,.3)'; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(gx0, gy1); ctx.lineTo(gx0, gy0); ctx.lineTo(gx1, gy0); ctx.stroke();
+
+    // Plateau highlight zones
+    ctx.fillStyle = 'rgba(251,191,36,.10)';
+    ctx.fillRect(toGX(20), gy1, toGX(35) - toGX(20), gy0 - gy1);
+    ctx.fillRect(toGX(65), gy1, toGX(82) - toGX(65), gy0 - gy1);
+
+    // Full heating curve path
+    const pts = [
+      [0, sub.tMin], [20, sub.mp], [35, sub.mp], [65, sub.bp], [82, sub.bp], [100, sub.tMax]
+    ];
+    ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 3;
+    ctx.beginPath();
+    pts.forEach(([q, tp], i) => i ? ctx.lineTo(toGX(q), toGY(tp)) : ctx.moveTo(toGX(q), toGY(tp)));
+    ctx.stroke();
+
+    // MP and BP dashed references
+    ctx.strokeStyle = 'rgba(251,191,36,.45)'; ctx.setLineDash([3, 3]); ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(gx0, toGY(sub.mp)); ctx.lineTo(toGX(35), toGY(sub.mp)); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(gx0, toGY(sub.bp)); ctx.lineTo(toGX(82), toGY(sub.bp)); ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.fillStyle = '#FDE68A'; ctx.font = '600 10px Inter, sans-serif'; ctx.textAlign = 'left';
+    ctx.fillText(`MP ${sub.mp}°C`, gx0 + 4, toGY(sub.mp) - 5);
+    ctx.fillText(`BP ${sub.bp}°C`, gx0 + 4, toGY(sub.bp) - 5);
+
+    // Current dot on heating curve
+    const curX = toGX(state.heat), curY = toGY(info.tempC);
+    ctx.fillStyle = '#F97316';
+    ctx.beginPath(); ctx.arc(curX, curY, 6.5, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#FFF'; ctx.lineWidth = 2; ctx.stroke();
+
+    ctx.fillStyle = '#E2E8F0'; ctx.font = '700 12px "Space Grotesk", "Noto Sans Telugu", sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(t.curveTitle, (gx0 + gx1) / 2, 22);
+    ctx.fillStyle = '#94A3B8'; ctx.font = '600 11px Inter, sans-serif';
+    ctx.fillText(t.axisHeat, (gx0 + gx1) / 2, H - 14);
+  }
+
+  function updateReadouts() {
+    const t = tr();
+    const sub = SUBSTANCES[state.sub];
+    const info = evalHeat(sub, state.heat);
+    document.getElementById('heatVal').textContent = state.heat + '%';
+    document.getElementById('readouts').innerHTML = `
+      <div class="metric"><div class="k">${t.mTempC}</div><div class="v">${info.tempC.toFixed(1)} °C</div></div>
+      <div class="metric"><div class="k">${t.mTempK}</div><div class="v">${(info.tempC + 273.15).toFixed(1)} K</div></div>
+      <div class="metric"><div class="k">${t.mPhase}</div><div class="v">${t.phases[info.phaseKey]}</div></div>
+      <div class="metric"><div class="k">${t.mMPBP}</div><div class="v">${sub.mp}° / ${sub.bp}°C</div></div>`;
+    document.getElementById('insightBox').innerHTML = t.insight(sub, info.phaseKey, info.tempC);
+  }
+
+  function renderButtons() {
+    const t = tr();
+    const sb = document.getElementById('subBtns');
+    sb.innerHTML = Object.entries(SUBSTANCES).map(([k, v]) => `<button type="button" class="chip-btn ${state.sub===k?'active':''}" data-s="${k}">${LANG==='en'?v.en:v.te}</button>`).join('');
+    sb.querySelectorAll('[data-s]').forEach(b => b.addEventListener('click', () => { state.sub = b.dataset.s; renderButtons(); updateReadouts(); draw(); }));
+
+    const jumps = [['solid', 8], ['melting', 27], ['liquid', 50], ['boiling', 73], ['gas', 94]];
+    const pb = document.getElementById('phaseBtns');
+    pb.innerHTML = jumps.map(([k, q]) => `<button type="button" class="chip-btn" data-q="${q}">${t.phases[k]}</button>`).join('');
+    pb.querySelectorAll('[data-q]').forEach(b => b.addEventListener('click', () => {
+      state.heat = +b.dataset.q;
+      document.getElementById('heatSlider').value = state.heat;
+      updateReadouts(); draw();
+    }));
+  }
+
+  function applyLanguage() {
+    const t = tr();
+    document.documentElement.lang = LANG;
+    document.getElementById('langToggle').textContent = t.langBtn;
+    document.getElementById('backLink').textContent = t.backLink;
+    document.getElementById('topicPill').textContent = t.topicPill;
+    document.getElementById('levelPill').textContent = t.levelPill;
+    document.getElementById('pageTitle').textContent = t.pageTitle;
+    document.getElementById('pageSubtitle').textContent = t.pageSubtitle;
+    document.getElementById('learnHeading').textContent = t.learnHeading;
+    document.getElementById('learnList').innerHTML = t.learnItems.map(li => `<li>${li}</li>`).join('');
+    document.getElementById('stageHint').textContent = t.stageHint;
+    document.getElementById('pauseBtn').textContent = state.running ? t.pause : t.play;
+    document.getElementById('resetBtn').textContent = t.resetBtn;
+    document.getElementById('ctrlHeading').textContent = t.ctrlHeading;
+    document.getElementById('ctrlTip').textContent = t.tipText;
+    document.getElementById('subLbl').textContent = t.subLbl;
+    document.getElementById('heatLbl').textContent = t.heatLbl;
+    document.getElementById('jumpLbl').textContent = t.jumpLbl;
+    document.getElementById('explainTitle').textContent = t.explainTitle;
+    document.getElementById('explainBody').textContent = t.explainBody;
+    document.getElementById('formulaBox').textContent = t.formula;
+    document.getElementById('realWorldTitle').textContent = t.realWorldTitle;
+    document.getElementById('realWorldList').innerHTML = t.realWorld.map(x => `<li>${x}</li>`).join('');
+    document.getElementById('factsTitle').textContent = t.factsTitle;
+    document.getElementById('factsList').innerHTML = t.facts.map(x => `<li>${x}</li>`).join('');
+    document.getElementById('footerText').textContent = t.footerText;
+    document.getElementById('footerBack').textContent = t.footerBack;
+    renderButtons(); updateReadouts(); draw();
+  }
+
+  document.getElementById('heatSlider').addEventListener('input', e => { state.heat = +e.target.value; updateReadouts(); draw(); });
+  document.getElementById('pauseBtn').addEventListener('click', () => {
+    state.running = !state.running;
+    document.getElementById('pauseBtn').textContent = state.running ? tr().pause : tr().play;
+  });
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    state.sub = 'water'; state.heat = 10; document.getElementById('heatSlider').value = 10;
+    renderButtons(); updateReadouts(); draw();
+  });
+  document.getElementById('langToggle').addEventListener('click', () => {
+    LANG = LANG === 'en' ? 'te' : 'en';
+    try { localStorage.setItem(STORAGE_KEY, LANG); } catch (_) {}
+    applyLanguage();
+  });
+
+  function tick() {
+    if (state.running) { stepParticles(); draw(); }
+    requestAnimationFrame(tick);
+  }
+
+  window.addEventListener('resize', resizeCanvas);
+  applyLanguage();
+  resizeCanvas();
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

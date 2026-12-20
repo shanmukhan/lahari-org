@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="Explore & Compare Atoms — side-by-side interactive comparison of Hydrogen, Helium, Carbon, Oxygen, Sodium, Chlorine, and Iron." />
+<title>Compare Atoms Studio — Lahari Science Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Telugu:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F5F4ED; --surface: #FFFFFF; --surface-2: #F0EEE5;
+    --text: #29261F; --muted: #656052; --line: rgba(41,38,31,.11); --line-strong: rgba(41,38,31,.20);
+    --accent: #DA7756; --accent-2: #BD5D3A; --atom: #0D9488; --atom-soft: rgba(13,148,136,.11);
+    --canvas-bg: #0F172A; --radius: 18px; --max: 1080px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; font-family: Inter, "Noto Sans Telugu", ui-sans-serif, system-ui, sans-serif;
+    background: radial-gradient(circle at 8% -4%, rgba(13,148,136,.09), transparent 34%), radial-gradient(circle at 92% 4%, rgba(218,119,86,.09), transparent 34%), var(--bg);
+    color: var(--text); line-height: 1.6; }
+  a { color: var(--accent-2); text-decoration: none; }
+  :focus-visible { outline: 3px solid var(--atom); outline-offset: 2px; border-radius: 6px; }
+  .container { width: min(calc(100% - 32px), var(--max)); margin: 0 auto; }
+  nav.topbar { position: sticky; top: 0; z-index: 30; backdrop-filter: blur(16px); background: rgba(245,244,237,.92); border-bottom: 1px solid var(--line); }
+  .nav-inner { min-height: 62px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 8px 0; }
+  .nav-left { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .brand { display: inline-flex; align-items: center; gap: 8px; font-family: "Space Grotesk", Inter, sans-serif; font-weight: 700; font-size: 1rem; color: var(--text); }
+  .brand-mark { width: 18px; height: 18px; border-radius: 5px; background: var(--accent); flex: none; }
+  .back-link { display: inline-flex; align-items: center; gap: 6px; font-size: .88rem; font-weight: 600; color: var(--muted); padding: 6px 12px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line); }
+  .back-link:hover { color: var(--text); border-color: var(--line-strong); }
+  .lang-toggle { min-height: 40px; padding: 8px 16px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--text); font-size: .85rem; font-weight: 600; font-family: inherit; cursor: pointer; }
+  .lang-toggle:hover { border-color: var(--accent); background: rgba(218,119,86,.08); }
+
+  header.hero { padding: 28px 0 18px; }
+  .meta-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+  .pill { display: inline-flex; align-items: center; font-size: .78rem; font-weight: 700; padding: 4px 11px; border-radius: 999px; background: var(--atom-soft); color: #0F766E; }
+  h1 { font-family: "Space Grotesk", "Noto Sans Telugu", Inter, sans-serif; font-size: clamp(1.55rem, 1.1rem + 2vw, 2.3rem); line-height: 1.2; margin: 0 0 8px; letter-spacing: -.03em; }
+  .subtitle { color: var(--muted); font-size: clamp(.95rem, .9rem + .25vw, 1.08rem); margin: 0; max-width: 780px; }
+
+  .learn-box { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; margin: 16px 0 16px; }
+  .learn-box h2 { margin: 0 0 10px; font-size: 1rem; color: #0F766E; }
+  .learn-list { margin: 0; padding-left: 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 6px 20px; font-size: .92rem; }
+
+  .accuracy-banner { background: rgba(217,119,6,.09); border: 1px solid rgba(217,119,6,.28); border-radius: 14px; padding: 12px 16px; margin-bottom: 18px; font-size: .86rem; color: #78350F; display: flex; gap: 10px; }
+
+  .selector-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; }
+  .picker-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; }
+  .picker-card h2 { margin: 0 0 10px; font-size: .95rem; color: var(--muted); display: flex; align-items: center; justify-content: space-between; }
+  .el-pills { display: flex; flex-wrap: wrap; gap: 7px; }
+  .el-btn {
+    min-height: 40px; padding: 6px 12px; border-radius: 10px; border: 1px solid var(--line-strong);
+    background: var(--surface-2); color: var(--text); font-family: inherit; font-size: .86rem; font-weight: 700; cursor: pointer;
+  }
+  .el-btn.active { background: var(--atom); color: #fff; border-color: var(--atom); }
+
+  .stage-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; box-shadow: 0 2px 10px rgba(41,38,31,.04); }
+  .stage-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip-btn, .action-btn { min-height: 38px; padding: 7px 13px; border-radius: 10px; border: 1px solid var(--line-strong); background: var(--surface-2); color: var(--text); font-family: inherit; font-size: .84rem; font-weight: 600; cursor: pointer; }
+  .chip-btn.active { background: var(--atom); color: #fff; border-color: var(--atom); }
+  .action-btn.reset { background: var(--surface); }
+
+  .canvas-wrap { width: 100%; aspect-ratio: 16 / 7.8; background: var(--canvas-bg); border-radius: 12px; overflow: hidden; }
+  canvas { display: block; width: 100%; height: 100%; }
+
+  .dynamic-insight { margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: var(--atom-soft); border-left: 4px solid var(--atom); font-size: .9rem; line-height: 1.5; }
+  .dynamic-insight strong { color: #0F766E; }
+
+  .table-wrap { margin-top: 16px; overflow-x: auto; border-radius: 14px; border: 1px solid var(--line); }
+  table.compare { width: 100%; border-collapse: collapse; background: var(--surface); min-width: 480px; }
+  table.compare th, table.compare td { padding: 11px 14px; text-align: left; border-bottom: 1px solid var(--line); font-size: .9rem; }
+  table.compare th { background: var(--surface-2); font-weight: 700; color: var(--text); }
+  table.compare tr:last-child td { border-bottom: none; }
+
+  .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin: 24px 0 42px; }
+  .info-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
+  .info-card h3 { margin: 0 0 8px; font-size: 1rem; }
+  .info-card p, .info-card li { margin: 0; color: var(--muted); font-size: .91rem; line-height: 1.55; }
+  .info-card ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 6px; }
+
+  footer { padding: 24px 0 40px; border-top: 1px solid var(--line); color: var(--muted); font-size: .86rem; text-align: center; }
+  @media (max-width: 720px) {
+    .selector-grid { grid-template-columns: 1fr; }
+    .canvas-wrap { aspect-ratio: 4 / 3; }
+    .container { width: calc(100% - 24px); }
+  }
+</style>
+</head>
+<body>
+
+<nav class="topbar" aria-label="Primary navigation">
+  <div class="container nav-inner">
+    <div class="nav-left">
+      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span>Shanmukhan</a>
+      <a class="back-link" href="category-atoms.html" id="backLink">← Atoms &amp; Matter</a>
+    </div>
+    <button type="button" class="lang-toggle" id="langToggle">తెలుగు</button>
+  </div>
+</nav>
+
+<main class="container">
+  <header class="hero">
+    <div class="meta-row">
+      <span class="pill" id="topicPill">Explore Different Atoms</span>
+      <span class="pill" id="levelPill">Beginner</span>
+    </div>
+    <h1 id="pageTitle">⚖️ Compare Atoms Studio</h1>
+    <p class="subtitle" id="pageSubtitle">Place Hydrogen, Helium, Carbon, Oxygen, Sodium, Chlorine, and Iron side by side to see how electron shells and atomic radii drive chemical behavior.</p>
+  </header>
+
+  <section class="learn-box" aria-labelledby="learnHeading">
+    <h2 id="learnHeading">🎯 What will you learn?</h2>
+    <ul class="learn-list" id="learnList"></ul>
+  </section>
+
+  <div class="accuracy-banner" role="note">
+    <span aria-hidden="true">🔬</span>
+    <span id="accuracyNote"></span>
+  </div>
+
+  <section class="selector-grid" aria-label="Select two atoms to compare">
+    <div class="picker-card">
+      <h2 id="pickLeftLbl">Atom A (Left)</h2>
+      <div class="el-pills" id="leftPills"></div>
+    </div>
+    <div class="picker-card">
+      <h2 id="pickRightLbl">Atom B (Right)</h2>
+      <div class="el-pills" id="rightPills"></div>
+    </div>
+  </section>
+
+  <section class="stage-card" aria-label="Side-by-side atom comparison stage">
+    <div class="stage-header">
+      <div class="btn-row">
+        <button type="button" class="chip-btn active" id="modeShells">Shell Structure View</button>
+        <button type="button" class="chip-btn" id="modeRadius">Relative Atomic Radius (pm)</button>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="action-btn" id="pauseBtn">⏸ Pause</button>
+        <button type="button" class="action-btn reset" id="resetBtn">↺ Reset</button>
+      </div>
+    </div>
+    <div class="canvas-wrap">
+      <canvas id="scene" aria-label="Side by side atomic comparison canvas"></canvas>
+    </div>
+    <div class="dynamic-insight" id="insightBox" aria-live="polite"></div>
+
+    <div class="table-wrap">
+      <table class="compare" id="compareTable"></table>
+    </div>
+  </section>
+
+  <section class="info-grid" aria-label="Explanations and facts">
+    <article class="info-card">
+      <h3 id="explainTitle">💡 Scientific Explanation</h3>
+      <p id="explainBody"></p>
+    </article>
+    <article class="info-card">
+      <h3 id="realWorldTitle">🌍 Everyday Roles</h3>
+      <ul id="realWorldList"></ul>
+    </article>
+    <article class="info-card">
+      <h3 id="factsTitle">✨ Interesting Facts</h3>
+      <ul id="factsList"></ul>
+    </article>
+  </section>
+</main>
+
+<footer>
+  <div class="container">© <span id="year"></span> <span id="footerText">Shanmukhan · Lahari Science Lab · </span><a href="category-atoms.html" id="footerBack">Back to Atoms &amp; Matter</a></div>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  const STORAGE_KEY = 'lahari_lang';
+  let LANG = 'en';
+  try {
+    const u = new URLSearchParams(window.location.search).get('lang');
+    const s = localStorage.getItem(STORAGE_KEY);
+    if (u === 'en' || u === 'te') LANG = u;
+    else if (s === 'en' || s === 'te') LANG = s;
+  } catch (_) {}
+
+  // Scientifically accurate profiles for H, He, C, O, Na, Cl, Fe
+  const ATOMS = {
+    H:  { z:1,  n:0,  iso:'¹H',  shells:[1],        val:1, rad:31,  col:'#38BDF8', en:'Hydrogen', te:'హైడ్రోజన్',
+          phase:{en:'Gas',te:'వాయువు'}, react:{en:'High (shares 1 e⁻)',te:'ఎక్కువ (1 e⁻ పంచుకుంటుంది)'},
+          role:{en:'Fuel of stars; combines with oxygen to form water (H₂O).', te:'నక్షత్రాల ఇంధనం; ఆక్సిజన్‌తో కలిసి నీరు (H₂O) ఏర్పరుస్తుంది.'} },
+    He: { z:2,  n:2,  iso:'⁴He', shells:[2],        val:2, rad:28,  col:'#A78BFA', en:'Helium',   te:'హీలియం',
+          phase:{en:'Gas',te:'వాయువు'}, react:{en:'Inert (full outer shell)',te:'జడ వాయువు (నిండిన కక్ష్య)'},
+          role:{en:'Cools MRI superconducting magnets and lifts weather balloons.', te:'MRI అయస్కాంతాలను చల్లబరుస్తుంది, బెలూన్లను పైకి ఎగురవేస్తుంది.'} },
+    C:  { z:6,  n:6,  iso:'¹²C', shells:[2,4],      val:4, rad:76,  col:'#94A3B8', en:'Carbon',   te:'కార్బన్',
+          phase:{en:'Solid',te:'ఘనము'}, react:{en:'Versatile (forms 4 covalent bonds)',te:'బహుముఖం (4 సమయోజనీయ బంధాలు)'},
+          role:{en:'Backbone of DNA, proteins, graphite pencils, and diamonds.', te:'DNA, ప్రోటీన్లు, పెన్సిల్ గ్రాఫైట్, వజ్రాలకు మూల ఆధారం.'} },
+    O:  { z:8,  n:8,  iso:'¹⁶O', shells:[2,6],      val:6, rad:66,  col:'#F87171', en:'Oxygen',   te:'ఆక్సిజన్',
+          phase:{en:'Gas',te:'వాయువు'}, react:{en:'Very high (needs 2 e⁻)',te:'చాలా ఎక్కువ (2 e⁻ అవసరం)'},
+          role:{en:'Essential for breathing (~21% of air) and cellular respiration.', te:'శ్వాసక్రియకు (గాలిలో ~21%) మరియు జీవశక్తికి అత్యవసరం.'} },
+    Na: { z:11, n:12, iso:'²³Na',shells:[2,8,1],    val:1, rad:166, col:'#FBBF24', en:'Sodium',   te:'సోడియం',
+          phase:{en:'Solid (soft metal)',te:'ఘనము (మృదు లోహం)'}, react:{en:'Explosive in water (loses 1 e⁻)',te:'నీటిలో తీవ్ర చర్య (1 e⁻ ఇస్తుంది)'},
+          role:{en:'Pairs with chlorine to form table salt (NaCl) and powers nerve signals.', te:'క్లోరిన్‌తో కలిసి ఉప్పు (NaCl) అవుతుంది, నాడీ సంకేతాలకు కీలకం.'} },
+    Cl: { z:17, n:18, iso:'³⁵Cl',shells:[2,8,7],    val:7, rad:102, col:'#34D399', en:'Chlorine', te:'క్లోరిన్',
+          phase:{en:'Gas',te:'వాయువు'}, react:{en:'Very high (gains 1 e⁻)',te:'చాలా ఎక్కువ (1 e⁻ తీసుకుంటుంది)'},
+          role:{en:'Disinfects drinking water and pairs with sodium in table salt.', te:'తాగునీటిని శుద్ధి చేస్తుంది, సోడియంతో కలిసి ఉప్పు ఏర్పరుస్తుంది.'} },
+    Fe: { z:26, n:30, iso:'⁵⁶Fe',shells:[2,8,14,2], val:2, rad:132, col:'#FB923C', en:'Iron',     te:'ఇనుము',
+          phase:{en:'Solid (magnetic metal)',te:'ఘనము (అయస్కాంత లోహం)'}, react:{en:'Moderate (rusts with O₂ + H₂O)',te:'మధ్యస్థం (ఆక్సిజన్+నీటితో తుప్పు)'},
+          role:{en:'Carries oxygen in blood hemoglobin and builds bridges, steel, and Earth\'s core.', te:'రక్తంలోని హిమోగ్లోబిన్‌లో ఆక్సిజన్ మోస్తుంది, ఉక్కు & భూమి కేంద్రానికి మూలం.'} }
+  };
+  const KEYS = ['H','He','C','O','Na','Cl','Fe'];
+
+  const I18N = {
+    en: {
+      langBtn: 'తెలుగు', backLink: '← Atoms & Matter',
+      topicPill: 'Explore Different Atoms', levelPill: 'Beginner',
+      pageTitle: '⚖️ Compare Atoms Studio',
+      pageSubtitle: 'Place Hydrogen, Helium, Carbon, Oxygen, Sodium, Chlorine, and Iron side by side to see how electron shells and atomic radii drive chemical behavior.',
+      learnHeading: '🎯 What will you learn?',
+      learnItems: [
+        'How shell counts (1 to 4 shells) change from tiny Helium (28 pm) to large Sodium (166 pm).',
+        'Why outer (valence) electrons decide whether an atom is inert (He), shares (C, O), or transfers electrons (Na, Cl).',
+        'Why Iron has 14 electrons in its 3rd shell (3d⁶ 4s²) rather than filling the 4th shell first.'
+      ],
+      accuracyNote: 'Scientific Note: Shell diagrams show accurate ground-state electron populations (including Iron\'s 2, 8, 14, 2 d-orbital filling) for the most abundant stable isotope of each element. Toggle "Relative Atomic Radius" to compare true empirical covalent radii in picometers (1 pm = 10⁻¹² m).',
+      pickLeft: 'Atom A (Left)', pickRight: 'Atom B (Right)',
+      modeShells: 'Shell Structure View', modeRadius: 'Relative Atomic Radius (pm)',
+      pause: '⏸ Pause', play: '▶ Play', resetBtn: '↺ Reset',
+      rows: { prop:'Property', iso:'Common Isotope', pne:'Protons / Neutrons / Electrons', shells:'Electron Shells', val:'Outer-Shell Electrons', rad:'Covalent Radius', phase:'Room Temp (20 °C)', react:'Chemical Reactivity', role:'Everyday Role' },
+      explainTitle: '💡 Scientific Explanation',
+      explainBody: 'Atoms differ in proton count (which sets nuclear pull) and electron shell count. Adding a new shell makes an atom much larger (like going from Oxygen to Sodium), while adding protons within the same shell pulls electrons inward (so Chlorine is actually smaller than Sodium!). Outer-shell electrons dictate reactivity.',
+      realWorldTitle: '🌍 Everyday Roles',
+      realWorld: [
+        'Sodium (1 outer electron) and Chlorine (7 outer electrons) complement each other perfectly to form stable NaCl table salt.',
+        'Carbon\'s 4 valence electrons allow it to link into rings and chains that make up every living cell.'
+      ],
+      factsTitle: '✨ Interesting Facts',
+      facts: [
+        'Despite having 26 protons, Iron (132 pm) has a smaller covalent radius than Sodium (166 pm) because its higher nuclear charge pulls electron clouds inward!',
+        'Iron-56 has one of the most tightly bound nuclei of any element — which is why fusion inside massive stars stops at iron.'
+      ],
+      footerText: 'Shanmukhan · Lahari Science Lab · ', footerBack: 'Back to Atoms & Matter',
+      insight: (a, b) => {
+        const bigger = a.rad > b.rad ? a.en : (b.rad > a.rad ? b.en : null);
+        const sizeNote = bigger ? `<strong>${bigger}</strong> has the larger covalent radius (${Math.max(a.rad,b.rad)} pm vs ${Math.min(a.rad,b.rad)} pm).` : 'Both atoms have the same radius.';
+        const pairHint = ((a.z===11 && b.z===17) || (a.z===17 && b.z===11)) ? ' Notice Sodium\'s 1 outer electron + Chlorine\'s 7 outer electrons = a complete 8-electron shell when they bond!' : '';
+        return `<strong>Comparison (${a.en} vs ${b.en}):</strong> ${a.en} has ${a.shells.length} electron shell(s) (${a.shells.join(', ')}) while ${b.en} has ${b.shells.length} (${b.shells.join(', ')}). ${sizeNote}${pairHint}`;
+      }
+    },
+    te: {
+      langBtn: 'English', backLink: '← పరమాణువులు & పదార్థం',
+      topicPill: 'వివిధ పరమాణువుల పోలిక', levelPill: 'ప్రాథమికం',
+      pageTitle: '⚖️ పరమాణువుల పోలిక స్టూడియో',
+      pageSubtitle: 'హైడ్రోజన్, హీలియం, కార్బన్, ఆక్సిజన్, సోడియం, క్లోరిన్, మరియు ఇనుము పరమాణువులను పక్కపక్కనే పోల్చి ఎలక్ట్రాన్ కక్ష్యలు వాటి ధర్మాలను ఎలా నిర్ణయిస్తాయో చూడండి.',
+      learnHeading: '🎯 మీరు ఏమి నేర్చుకుంటారు?',
+      learnItems: [
+        'చిన్న హీలియం (28 pm) నుండి పెద్ద సోడియం (166 pm) వరకు కక్ష్యల సంఖ్య పరిమాణాన్ని ఎలా మారుస్తుందో చూడటం.',
+        'బయటి (వేలెన్సీ) ఎలక్ట్రాన్లు జడత్వం (He), పంచుకోవడం (C, O), లేదా మార్పిడి (Na, Cl) ను ఎలా నిర్ణయిస్తాయో అర్థం చేసుకోవడం.',
+        'ఇనుము 3వ కక్ష్యలో 14 ఎలక్ట్రాన్లు (2, 8, 14, 2) ఎందుకు ఉంటాయో గమనించడం.'
+      ],
+      accuracyNote: 'శాస్త్రీయ గమనిక: ప్రతి మూలకం యొక్క అత్యంత సాధారణ స్థిర ఐసోటోప్ మరియు ఖచ్చితమైన ఎలక్ట్రాన్ కక్ష్యల సంఖ్యను (ఇనుము: 2, 8, 14, 2) చూపుతుంది. నిజమైన సమయోజనీయ వ్యాసార్థాలను (pm లో) పోల్చడానికి "సాపేక్ష పరమాణు వ్యాసార్థం" మోడ్ చూడండి.',
+      pickLeft: 'పరమాణువు A (ఎడమ)', pickRight: 'పరమాణువు B (కుడి)',
+      modeShells: 'కక్ష్య నిర్మాణ వీక్షణ', modeRadius: 'సాపేక్ష పరమాణు వ్యాసార్థం (pm)',
+      pause: '⏸ పాజ్', play: '▶ ప్లే', resetBtn: '↺ రీసెట్',
+      rows: { prop:'లక్షణం', iso:'సాధారణ ఐసోటోప్', pne:'ప్రోటాన్లు / న్యూట్రాన్లు / ఎలక్ట్రాన్లు', shells:'ఎలక్ట్రాన్ కక్ష్యలు', val:'బయటి కక్ష్య ఎలక్ట్రాన్లు', rad:'సమయోజనీయ వ్యాసార్థం', phase:'గది ఉష్ణోగ్రత (20 °C)', react:'రసాయన చర్యాశీలత', role:'నిత్యజీవిత పాత్ర' },
+      explainTitle: '💡 శాస్త్రీయ వివరణ',
+      explainBody: 'కొత్త ఎలక్ట్రాన్ కక్ష్య చేరినప్పుడు పరమాణువు పెద్దదవుతుంది (ఆక్సిజన్ నుండి సోడియంకు). కానీ ఒకే కక్ష్యలో ప్రోటాన్లు పెరిగినప్పుడు కేంద్రక ఆకర్షణ పెరిగి పరమాణువు కుంచించుకుపోతుంది (అందుకే క్లోరిన్ సోడియం కంటే చిన్నది!). బయటి కక్ష్య ఎలక్ట్రాన్లు రసాయన చర్యలను నిర్ణయిస్తాయి.',
+      realWorldTitle: '🌍 నిత్యజీవిత పాత్రలు',
+      realWorld: [
+        'సోడియం (1 బయటి e⁻) మరియు క్లోరిన్ (7 బయటి e⁻) కలిసి స్థిరమైన వంట ఉప్పు (NaCl) ఏర్పరుస్తాయి.',
+        'కార్బన్ యొక్క 4 బయటి ఎలక్ట్రాన్లు జీవకణాలన్నింటికీ ఆధారమైన గొలుసులు, వలయాలను నిర్మిస్తాయి.'
+      ],
+      factsTitle: '✨ ఆసక్తికరమైన విషయాలు',
+      facts: [
+        '26 ప్రోటాన్లు ఉన్నప్పటికీ, ఇనుము (132 pm) వ్యాసార్థం సోడియం (166 pm) కంటే చిన్నది — ఎక్కువ కేంద్రక ఆవేశం ఎలక్ట్రాన్లను లోపలికి లాగుతుంది!',
+        'ఇనుము-56 అత్యంత దృఢంగా బంధింపబడిన కేంద్రకాలలో ఒకటి — అందుకే భారీ నక్షత్రాలలో సంలీనం ఇనుము వద్ద ఆగిపోతుంది.'
+      ],
+      footerText: 'శన్ముఖన్ · లహరి సైన్స్ ల్యాబ్ · ', footerBack: 'పరమాణువులు & పదార్థం కు తిరిగి',
+      insight: (a, b) => {
+        const bigger = a.rad > b.rad ? a.te : (b.rad > a.rad ? b.te : null);
+        const sizeNote = bigger ? `<strong>${bigger}</strong> పెద్ద సమయోజనీయ వ్యాసార్థాన్ని కలిగి ఉంది (${Math.max(a.rad,b.rad)} pm vs ${Math.min(a.rad,b.rad)} pm).` : 'రెండింటి వ్యాసార్థం సమానం.';
+        const pairHint = ((a.z===11 && b.z===17) || (a.z===17 && b.z===11)) ? ' సోడియం 1 బయటి ఎలక్ట్రాన్ + క్లోరిన్ 7 = కలిసి 8-ఎలక్ట్రాన్ల స్థిర కక్ష్య!' : '';
+        return `<strong>పోలిక (${a.te} vs ${b.te}):</strong> ${a.te} కు ${a.shells.length} కక్ష్యలు (${a.shells.join(', ')}), ${b.te} కు ${b.shells.length} కక్ష్యలు (${b.shells.join(', ')}). ${sizeNote}${pairHint}`;
+      }
+    }
+  };
+  function tr() { return I18N[LANG]; }
+
+  const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const state = { left: 'Na', right: 'Cl', mode: 'shells', running: !prefersReduced, angle: 0 };
+
+  const canvas = document.getElementById('scene');
+  const ctx = canvas.getContext('2d');
+  let W = 900, H = 420, dpr = 1;
+
+  function resizeCanvas() {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = Math.max(300, Math.round(rect.width));
+    H = Math.max(220, Math.round(rect.height));
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    draw();
+  }
+
+  function drawOneAtom(cx, cy, maxR, atom) {
+    if (state.mode === 'radius') {
+      const rPx = (atom.rad / 180) * maxR * 0.92;
+      const grad = ctx.createRadialGradient(cx - rPx * 0.25, cy - rPx * 0.25, rPx * 0.08, cx, cy, rPx);
+      grad.addColorStop(0, atom.col + 'CC');
+      grad.addColorStop(0.7, atom.col + '55');
+      grad.addColorStop(1, atom.col + '18');
+      ctx.fillStyle = grad;
+      ctx.strokeStyle = atom.col; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(cx, cy, rPx, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+      // Radius ruler line
+      ctx.strokeStyle = '#F8FAFC'; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + rPx, cy); ctx.stroke();
+      ctx.fillStyle = '#F8FAFC'; ctx.beginPath(); ctx.arc(cx, cy, 3.5, 0, Math.PI * 2); ctx.fill();
+      ctx.font = '700 13px "Space Grotesk", sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(`${atom.rad} pm`, cx + rPx / 2, cy - 8);
+    } else {
+      const nShells = atom.shells.length;
+      const step = (maxR * 0.86) / Math.max(2, nShells);
+      atom.shells.forEach((cnt, sIdx) => {
+        const r = Math.max(26, (sIdx + 1) * step);
+        const isOuter = sIdx === nShells - 1;
+        ctx.strokeStyle = isOuter ? atom.col : 'rgba(148,163,184,.36)';
+        ctx.lineWidth = isOuter ? 2 : 1.3;
+        ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+        for (let i = 0; i < cnt; i++) {
+          const dir = sIdx % 2 === 0 ? 1 : -0.75;
+          const a = (i / cnt) * Math.PI * 2 + state.angle * dir;
+          const ex = cx + Math.cos(a) * r, ey = cy + Math.sin(a) * r;
+          ctx.fillStyle = isOuter ? '#FBBF24' : '#38BDF8';
+          ctx.beginPath(); ctx.arc(ex, ey, isOuter ? 5.2 : 4, 0, Math.PI * 2); ctx.fill();
+        }
+      });
+      // Nucleus badge
+      ctx.fillStyle = atom.col;
+      ctx.beginPath(); ctx.arc(cx, cy, 18, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#0F172A'; ctx.font = '800 13px "Space Grotesk", sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(atom.iso, cx, cy);
+    }
+
+    ctx.fillStyle = '#F8FAFC'; ctx.font = '700 15px "Space Grotesk", "Noto Sans Telugu", sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+    ctx.fillText(`${LANG === 'en' ? atom.en : atom.te} (Z=${atom.z})`, cx, H - 18);
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    const a = ATOMS[state.left], b = ATOMS[state.right];
+    const maxR = Math.min(W * 0.22, H * 0.39);
+    // Center divider
+    ctx.strokeStyle = 'rgba(255,255,255,.12)'; ctx.setLineDash([5, 5]); ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(W / 2, 18); ctx.lineTo(W / 2, H - 18); ctx.stroke(); ctx.setLineDash([]);
+
+    drawOneAtom(W * 0.25, H * 0.46, maxR, a);
+    drawOneAtom(W * 0.75, H * 0.46, maxR, b);
+  }
+
+  function renderPills() {
+    const mk = (side, hostId) => {
+      const el = document.getElementById(hostId);
+      el.innerHTML = KEYS.map(k => `<button type="button" class="el-btn ${state[side]===k?'active':''}" data-k="${k}">${k} · ${LANG==='en'?ATOMS[k].en:ATOMS[k].te}</button>`).join('');
+      el.querySelectorAll('.el-btn').forEach(btn => btn.addEventListener('click', () => {
+        state[side] = btn.dataset.k; renderPills(); updateDetails(); draw();
+      }));
+    };
+    mk('left', 'leftPills');
+    mk('right', 'rightPills');
+  }
+
+  function updateDetails() {
+    const t = tr();
+    const a = ATOMS[state.left], b = ATOMS[state.right];
+    const r = t.rows;
+    document.getElementById('insightBox').innerHTML = t.insight(a, b);
+    document.getElementById('compareTable').innerHTML = `
+      <thead><tr><th>${r.prop}</th><th>${state.left} — ${LANG==='en'?a.en:a.te}</th><th>${state.right} — ${LANG==='en'?b.en:b.te}</th></tr></thead>
+      <tbody>
+        <tr><td><strong>${r.iso}</strong></td><td>${a.iso}</td><td>${b.iso}</td></tr>
+        <tr><td><strong>${r.pne}</strong></td><td>${a.z}p · ${a.n}n · ${a.z}e⁻</td><td>${b.z}p · ${b.n}n · ${b.z}e⁻</td></tr>
+        <tr><td><strong>${r.shells}</strong></td><td>${a.shells.join(', ')}</td><td>${b.shells.join(', ')}</td></tr>
+        <tr><td><strong>${r.val}</strong></td><td>${a.val}</td><td>${b.val}</td></tr>
+        <tr><td><strong>${r.rad}</strong></td><td>${a.rad} pm</td><td>${b.rad} pm</td></tr>
+        <tr><td><strong>${r.phase}</strong></td><td>${a.phase[LANG]}</td><td>${b.phase[LANG]}</td></tr>
+        <tr><td><strong>${r.react}</strong></td><td>${a.react[LANG]}</td><td>${b.react[LANG]}</td></tr>
+        <tr><td><strong>${r.role}</strong></td><td>${a.role[LANG]}</td><td>${b.role[LANG]}</td></tr>
+      </tbody>`;
+  }
+
+  function applyLanguage() {
+    const t = tr();
+    document.documentElement.lang = LANG;
+    document.getElementById('langToggle').textContent = t.langBtn;
+    document.getElementById('backLink').textContent = t.backLink;
+    document.getElementById('topicPill').textContent = t.topicPill;
+    document.getElementById('levelPill').textContent = t.levelPill;
+    document.getElementById('pageTitle').textContent = t.pageTitle;
+    document.getElementById('pageSubtitle').textContent = t.pageSubtitle;
+    document.getElementById('learnHeading').textContent = t.learnHeading;
+    document.getElementById('learnList').innerHTML = t.learnItems.map(li => `<li>${li}</li>`).join('');
+    document.getElementById('accuracyNote').textContent = t.accuracyNote;
+    document.getElementById('pickLeftLbl').textContent = t.pickLeft;
+    document.getElementById('pickRightLbl').textContent = t.pickRight;
+    document.getElementById('modeShells').textContent = t.modeShells;
+    document.getElementById('modeRadius').textContent = t.modeRadius;
+    document.getElementById('pauseBtn').textContent = state.running ? t.pause : t.play;
+    document.getElementById('resetBtn').textContent = t.resetBtn;
+    document.getElementById('explainTitle').textContent = t.explainTitle;
+    document.getElementById('explainBody').textContent = t.explainBody;
+    document.getElementById('realWorldTitle').textContent = t.realWorldTitle;
+    document.getElementById('realWorldList').innerHTML = t.realWorld.map(x => `<li>${x}</li>`).join('');
+    document.getElementById('factsTitle').textContent = t.factsTitle;
+    document.getElementById('factsList').innerHTML = t.facts.map(x => `<li>${x}</li>`).join('');
+    document.getElementById('footerText').textContent = t.footerText;
+    document.getElementById('footerBack').textContent = t.footerBack;
+    renderPills(); updateDetails(); draw();
+  }
+
+  document.getElementById('modeShells').addEventListener('click', () => {
+    state.mode = 'shells';
+    document.getElementById('modeShells').classList.add('active');
+    document.getElementById('modeRadius').classList.remove('active');
+    draw();
+  });
+  document.getElementById('modeRadius').addEventListener('click', () => {
+    state.mode = 'radius';
+    document.getElementById('modeRadius').classList.add('active');
+    document.getElementById('modeShells').classList.remove('active');
+    draw();
+  });
+  document.getElementById('pauseBtn').addEventListener('click', () => {
+    state.running = !state.running;
+    document.getElementById('pauseBtn').textContent = state.running ? tr().pause : tr().play;
+  });
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    state.left = 'Na'; state.right = 'Cl'; state.mode = 'shells';
+    document.getElementById('modeShells').classList.add('active');
+    document.getElementById('modeRadius').classList.remove('active');
+    renderPills(); updateDetails(); draw();
+  });
+  document.getElementById('langToggle').addEventListener('click', () => {
+    LANG = LANG === 'en' ? 'te' : 'en';
+    try { localStorage.setItem(STORAGE_KEY, LANG); } catch (_) {}
+    applyLanguage();
+  });
+
+  function tick() {
+    if (state.running && state.mode === 'shells') { state.angle += 0.012; draw(); }
+    requestAnimationFrame(tick);
+  }
+
+  window.addEventListener('resize', resizeCanvas);
+  applyLanguage();
+  resizeCanvas();
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

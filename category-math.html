@@ -3,200 +3,354 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta name="description" content="Math Made Simple — calculus, probability, and other math ideas explained visually." />
-<title>Math Made Simple — Science Lab</title>
+<meta name="description" content="Math Made Simple — interactive geometry, algebra, calculus, probability, statistics, and mathematical curiosities explained visually." />
+<title>Math Made Simple — Lahari Science Lab</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Telugu:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
     --bg: #F5F4ED; --surface: #FFFFFF; --surface-2: #F0EEE5;
-    --text: #29261F; --muted: #7A7565; --line: rgba(41,38,31,.10);
-    --line-strong: rgba(41,38,31,.18);
-    --accent: #DA7756; --accent-2: #BD5D3A; --accent-3: #C2694A;
-    --max: 1100px;
+    --text: #29261F; --muted: #656052; --line: rgba(41,38,31,.11);
+    --line-strong: rgba(41,38,31,.20);
+    --accent: #DA7756; --accent-2: #BD5D3A;
+    --math: #3B5BDB; --math-soft: rgba(59,91,219,.10);
+    --max: 1120px;
   }
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
   body {
-    margin: 0; font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+    margin: 0;
+    font-family: Inter, "Noto Sans Telugu", ui-sans-serif, system-ui, sans-serif;
     background:
-      radial-gradient(circle at 10% -5%, rgba(218,119,86,.10), transparent 32%),
-      radial-gradient(circle at 95% 5%, rgba(218,119,86,.07), transparent 32%),
+      radial-gradient(circle at 10% -5%, rgba(59,91,219,.09), transparent 34%),
+      radial-gradient(circle at 95% 5%, rgba(218,119,86,.09), transparent 34%),
       var(--bg);
     color: var(--text); line-height: 1.6;
   }
   a { color: var(--accent-2); text-decoration: none; }
-  .container { width: min(calc(100% - 40px), var(--max)); margin: 0 auto; }
-  nav { position: sticky; top: 0; z-index: 30; backdrop-filter: blur(18px);
-    background: rgba(245,244,237,.88);
-    border-bottom: 1px solid var(--line); }
-  .nav-inner { height: 66px; display: flex; align-items: center; justify-content: space-between; }
-  .brand { display: flex; align-items: center; gap: 9px; font-family: "Space Grotesk", Inter, sans-serif;
-    font-weight: 700; letter-spacing: -.02em; font-size: 1.05rem; color: var(--text); }
-  .brand-mark { width: 20px; height: 20px; border-radius: 6px;
-    background: var(--accent);
-    box-shadow: 0 0 14px rgba(218,119,86,.45); flex: none; }
-  .nav-links { display: flex; align-items: center; gap: 22px; }
-  .nav-links a:not(.nav-cta) { color: var(--muted); font-size: .9rem; }
-  .nav-links a:not(.nav-cta):hover { color: var(--text); }
-  .nav-cta { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px;
-    border-radius: 999px; border: 1px solid var(--line-strong); color: var(--text) !important;
-    font-size: .82rem; font-weight: 600; }
-  .lang-toggle { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px;
-    border-radius: 999px; border: 1px solid var(--line-strong); background: transparent;
-    color: var(--text); font-size: .82rem; font-weight: 600; font-family: inherit;
-    cursor: pointer; transition: border-color .2s ease, background .2s ease; }
-  .lang-toggle:hover { border-color: var(--accent); background: rgba(218,119,86,.10); }
-  header.hero { padding: 22px 0 10px; text-align: center; }
-  h1 { font-family: "Space Grotesk", Inter, sans-serif; font-size: clamp(1.5rem, 3.6vw, 2.1rem);
-    margin: 0 0 6px; letter-spacing: -.03em; color: var(--accent); }
-  header.hero p { color: var(--muted); max-width: 620px; margin: 0 auto; font-size: .95rem; }
-  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; padding: 16px 0 60px; }
-  .card {
-    display: block; padding: 22px; border-radius: 20px; background: var(--surface);
-    border: 1px solid var(--line); transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+  :focus-visible { outline: 3px solid var(--math); outline-offset: 2px; border-radius: 8px; }
+  .container { width: min(calc(100% - 32px), var(--max)); margin: 0 auto; }
+
+  nav {
+    position: sticky; top: 0; z-index: 30;
+    backdrop-filter: blur(18px);
+    background: rgba(245,244,237,.90);
+    border-bottom: 1px solid var(--line);
   }
-  .card:hover { transform: translateY(-4px); border-color: var(--accent); box-shadow: 0 16px 34px -14px rgba(218,119,86,.30); }
-  .card .icon { width: 46px; height: 46px; display: grid; place-items: center; border-radius: 12px;
-    background: var(--surface-2); font-size: 1.5rem; margin-bottom: 14px; }
-  .card h3 { margin: 0 0 6px; font-size: 1.08rem; color: var(--text); }
-  .card p { margin: 0; color: var(--muted); font-size: .88rem; line-height: 1.5; }
-  .tag { display: inline-block; margin-top: 12px; font-size: .74rem; color: var(--accent-2);
-    font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }
-  .empty { max-width: 480px; margin: 40px auto 60px; text-align: center; padding: 34px 26px;
-    border-radius: 20px; background: var(--surface); border: 1px dashed var(--line-strong); }
-  .empty .icon { font-size: 2.4rem; margin-bottom: 10px; }
-  .empty h2 { margin: 0 0 8px; font-size: 1.15rem; }
-  .empty p { margin: 0; color: var(--muted); font-size: .92rem; line-height: 1.55; }
-  footer { padding: 30px 0 50px; border-top: 1px solid var(--line); color: var(--muted); font-size: .88rem; text-align: center; }
-  @media (max-width: 900px) { .grid { grid-template-columns: repeat(2, 1fr); } }
-  @media (max-width: 700px) { .nav-links a:not(.nav-cta) { display: none; } }
-  @media (max-width: 600px) { .grid { grid-template-columns: 1fr; } }
+  .nav-inner {
+    min-height: 66px; display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; flex-wrap: wrap; padding: 8px 0;
+  }
+  .nav-brand-group { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .brand {
+    display: inline-flex; align-items: center; gap: 9px;
+    font-family: "Space Grotesk", Inter, sans-serif;
+    font-weight: 700; letter-spacing: -.02em; font-size: 1.05rem; color: var(--text);
+  }
+  .brand-mark {
+    width: 20px; height: 20px; border-radius: 6px; background: var(--accent);
+    box-shadow: 0 0 14px rgba(218,119,86,.45); flex: none;
+  }
+  .nav-back-pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 6px 12px; border-radius: 999px; font-size: .85rem; font-weight: 600;
+    color: var(--muted); background: var(--surface-2); border: 1px solid var(--line);
+  }
+  .nav-back-pill:hover { color: var(--text); border-color: var(--line-strong); }
+  .nav-links { display: flex; align-items: center; gap: 14px; }
+  .nav-links a:not(.nav-cta) { color: var(--muted); font-size: .9rem; font-weight: 500; }
+  .nav-links a:not(.nav-cta):hover { color: var(--text); }
+  .nav-cta {
+    display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px;
+    border-radius: 999px; border: 1px solid var(--line-strong); color: var(--text) !important;
+    font-size: .82rem; font-weight: 600;
+  }
+  .lang-toggle {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 40px; padding: 8px 15px; border-radius: 999px;
+    border: 1px solid var(--line-strong); background: var(--surface);
+    color: var(--text); font-size: .84rem; font-weight: 600; font-family: inherit;
+    cursor: pointer; transition: border-color .2s ease, background .2s ease;
+  }
+  .lang-toggle:hover { border-color: var(--accent); background: rgba(218,119,86,.10); }
+
+  header.hero { padding: 30px 0 16px; text-align: center; }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 13px; border-radius: 999px; font-size: .78rem; font-weight: 700;
+    background: var(--math-soft); color: var(--math); margin-bottom: 10px;
+  }
+  h1 {
+    font-family: "Space Grotesk", "Noto Sans Telugu", Inter, sans-serif;
+    font-size: clamp(1.7rem, 1.15rem + 2.4vw, 2.55rem);
+    margin: 0 0 8px; letter-spacing: -.03em; color: var(--text);
+  }
+  header.hero p { color: var(--muted); max-width: 660px; margin: 0 auto; font-size: clamp(.94rem, .88rem + .25vw, 1.04rem); }
+
+  .filter-bar {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 8px;
+    margin: 22px 0 8px;
+  }
+  .filter-btn {
+    min-height: 40px; padding: 8px 16px; border-radius: 999px;
+    border: 1px solid var(--line-strong); background: var(--surface);
+    color: var(--muted); font-family: inherit; font-size: .86rem; font-weight: 600;
+    cursor: pointer; transition: background .2s, color .2s, border-color .2s;
+  }
+  .filter-btn:hover { color: var(--text); border-color: var(--math); }
+  .filter-btn[aria-pressed="true"] {
+    background: var(--math); color: #FFFFFF; border-color: var(--math);
+  }
+
+  .grid {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px; padding: 18px 0 60px;
+  }
+  .card {
+    display: flex; flex-direction: column; overflow: hidden;
+    border-radius: 20px; background: var(--surface);
+    border: 1px solid var(--line);
+    box-shadow: 0 2px 8px rgba(41,38,31,.04);
+    transition: border-color .2s ease, box-shadow .2s ease;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .card { transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease; }
+    .card:hover { transform: translateY(-4px); }
+  }
+  .card:hover {
+    border-color: var(--math);
+    box-shadow: 0 18px 36px -16px rgba(59,91,219,.26);
+  }
+  .card-preview {
+    height: 124px; background: #111827;
+    display: grid; place-items: center; position: relative; overflow: hidden;
+    border-bottom: 1px solid var(--line);
+  }
+  .card-preview svg { width: 100%; height: 100%; display: block; }
+  .card-body { padding: 18px 20px 20px; display: flex; flex-direction: column; flex: 1; }
+  .card-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+  .topic-tag {
+    font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em;
+    color: var(--math); background: var(--math-soft); padding: 3px 9px; border-radius: 999px;
+  }
+  .lvl-tag { font-size: .72rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; }
+  .lvl-beg { background: rgba(13,148,136,.12); color: #0F766E; }
+  .lvl-int { background: rgba(217,119,6,.13); color: #B45309; }
+  .lvl-adv { background: rgba(185,28,28,.11); color: #991B1B; }
+  .card h2 { margin: 0 0 6px; font-family: "Space Grotesk", "Noto Sans Telugu", Inter, sans-serif; font-size: 1.1rem; color: var(--text); line-height: 1.3; }
+  .card p { margin: 0; color: var(--muted); font-size: .88rem; line-height: 1.5; flex: 1; }
+  .card-cta {
+    display: inline-flex; align-items: center; gap: 6px; margin-top: 14px;
+    font-size: .8rem; color: var(--accent-2); font-weight: 700;
+    text-transform: uppercase; letter-spacing: .04em;
+  }
+
+  footer {
+    padding: 30px 0 50px; border-top: 1px solid var(--line);
+    color: var(--muted); font-size: .88rem; text-align: center;
+  }
+  @media (max-width: 960px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 700px) { .nav-links a { display: none; } }
+  @media (max-width: 600px) {
+    .grid { grid-template-columns: 1fr; }
+    .container { width: calc(100% - 24px); }
+  }
 </style>
 </head>
 <body>
 
-<nav>
+<nav aria-label="Primary navigation">
   <div class="container nav-inner">
-    <a class="brand" href="index.html"><span class="brand-mark"></span>Shanmukhan</a>
+    <div class="nav-brand-group">
+      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span>Shanmukhan</a>
+      <a class="nav-back-pill" href="index.html" id="navHome">← Science Lab</a>
+    </div>
     <div class="nav-links">
-      <a href="index.html" id="navHome">&larr; Science Lab</a>
       <a href="play.html" id="navPlay">Play</a>
       <a class="nav-cta" href="https://lahari.org/" id="navCta">See my products →</a>
-      <button class="lang-toggle" id="langToggle">తెలుగు</button>
+      <button type="button" class="lang-toggle" id="langToggle">తెలుగు</button>
     </div>
   </div>
 </nav>
 
-<header class="hero">
-  <div class="container">
+<main class="container">
+  <header class="hero">
+    <div class="hero-badge" id="heroBadge">Interactive Mathematics Lab · 8 Experiments</div>
     <h1 id="heroTitle">➗ Math Made Simple</h1>
-    <p id="heroDesc">The math ideas behind the science — calculus, probability, and more, explained visually.</p>
-  </div>
-</header>
+    <p id="heroDesc">Learn mathematics by experimenting — bend curves, prove theorems visually, simulate probability, and uncover hidden patterns in nature.</p>
+    <div class="filter-bar" role="group" aria-label="Filter math experiments by topic" id="filterBar"></div>
+  </header>
 
-<div class="container">
-  <div class="grid" id="grid"></div>
-  <div class="empty" id="emptyState" hidden>
-    <div class="icon">📐</div>
-    <h2 id="emptyH2">Experiments coming soon</h2>
-    <p id="emptyP">Calculus, probability, and more are on the way — check back soon, or explore the other categories in the meantime.</p>
-  </div>
-</div>
+  <section aria-label="Mathematics experiments">
+    <div class="grid" id="grid"></div>
+  </section>
+</main>
 
 <footer>
   <div class="container">© <span id="year"></span> <span id="footerText">Shanmukhan · Hosted at home on a Raspberry Pi · </span><a href="index.html" id="footerBackLink">Back to Science Lab</a></div>
 </footer>
 
 <script>
-document.getElementById('year').textContent = new Date().getFullYear();
+(function () {
+  'use strict';
+  document.getElementById('year').textContent = new Date().getFullYear();
 
-let LANG = 'en';
+  const STORAGE_KEY = 'lahari_lang';
+  let LANG = 'en';
+  try {
+    const u = new URLSearchParams(window.location.search).get('lang');
+    const s = localStorage.getItem(STORAGE_KEY);
+    if (u === 'en' || u === 'te') LANG = u;
+    else if (s === 'en' || s === 'te') LANG = s;
+  } catch (_) {}
 
-const T = {
-  en: {
-    navHome: '← Science Lab',
-    navPlay: 'Play',
-    navCta: 'See my products →',
-    heroTitle: '➗ Math Made Simple',
-    heroDesc: 'The math ideas behind the science — calculus, probability, and more, explained visually.',
-    emptyH2: 'Experiments coming soon',
-    emptyP: 'Calculus, probability, and more are on the way — check back soon, or explore the other categories in the meantime.',
-    footerText: 'Shanmukhan · Hosted at home on a Raspberry Pi · ',
-    footerBackLink: 'Back to Science Lab',
-    openExperiment: 'Open experiment →',
-  },
-  te: {
-    navHome: '← సైన్స్ ల్యాబ్',
-    navPlay: 'ఆటలు',
-    navCta: 'నా ఉత్పత్తులు చూడండి →',
-    heroTitle: '➗ సులభమైన గణితం',
-    heroDesc: 'సైన్స్ వెనుక ఉన్న గణిత ఆలోచనలు — కలన గణితం, సంభావ్యత, మరిన్ని — చిత్రాల ద్వారా వివరణ.',
-    emptyH2: 'ప్రయోగాలు త్వరలో వస్తున్నాయి',
-    emptyP: 'కలన గణితం, సంభావ్యత, మరిన్ని రాబోతున్నాయి — త్వరలో మళ్ళీ చూడండి, లేదా ఈలోగా ఇతర విభాగాలను అన్వేషించండి.',
-    footerText: 'శన్ముఖన్ · ఇంటి వద్ద Raspberry Pi పై హోస్ట్ చేయబడింది · ',
-    footerBackLink: 'సైన్స్ ల్యాబ్‌కు తిరిగి వెళ్ళండి',
-    openExperiment: 'ప్రయోగం తెరవండి →',
+  let activeFilter = 'all';
+
+  const T = {
+    en: {
+      navHome: '← Science Lab', navPlay: 'Play', navCta: 'See my products →',
+      heroBadge: 'Interactive Mathematics Lab · 8 Experiments',
+      heroTitle: '➗ Math Made Simple',
+      heroDesc: 'Learn mathematics by experimenting — bend curves, prove theorems visually, simulate probability, and uncover hidden patterns in nature.',
+      footerText: 'Shanmukhan · Hosted at home on a Raspberry Pi · ',
+      footerBackLink: 'Back to Science Lab',
+      openExperiment: 'Launch experiment →',
+      filters: { all: 'All (8)', geometry: 'Geometry', algebra: 'Algebra', calculus: 'Calculus', probability: 'Probability & Stats', curiosities: 'Curiosities' },
+      levels: { beg: 'Beginner', int: 'Intermediate', adv: 'Advanced' }
+    },
+    te: {
+      navHome: '← సైన్స్ ల్యాబ్', navPlay: 'ఆటలు', navCta: 'నా ఉత్పత్తులు చూడండి →',
+      heroBadge: 'ఇంటరాక్టివ్ గణిత ప్రయోగశాల · 8 ప్రయోగాలు',
+      heroTitle: '➗ సులభమైన గణితం',
+      heroDesc: 'ప్రయోగాల ద్వారా గణితాన్ని నేర్చుకోండి — వక్రరేఖలను వంచండి, సిద్ధాంతాలను దృశ్యమానంగా నిరూపించండి, సంభావ్యతను పరీక్షించండి, ప్రకృతిలోని గణిత నమూనాలను చూడండి.',
+      footerText: 'శన్ముఖన్ · ఇంటి వద్ద Raspberry Pi పై హోస్ట్ చేయబడింది · ',
+      footerBackLink: 'సైన్స్ ల్యాబ్‌కు తిరిగి వెళ్ళండి',
+      openExperiment: 'ప్రయోగం తెరవండి →',
+      filters: { all: 'అన్నీ (8)', geometry: 'రేఖాగణితం', algebra: 'బీజగణితం', calculus: 'కలన గణితం', probability: 'సంభావ్యత & గణాంకాలు', curiosities: 'గణిత వింతలు' },
+      levels: { beg: 'ప్రాథమికం', int: 'మధ్యస్థం', adv: 'ఉన్నతం' }
+    }
+  };
+  function tr() { return T[LANG]; }
+
+  const SVGS = {
+    geometry: `<svg viewBox="0 0 320 124" aria-hidden="true"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1E293B"/><stop offset="100%" stop-color="#0F172A"/></linearGradient></defs><rect width="320" height="124" fill="url(#g1)"/><rect x="82" y="72" width="44" height="44" fill="rgba(59,130,246,.35)" stroke="#60A5FA" stroke-width="2"/><rect x="46" y="36" width="36" height="36" fill="rgba(16,185,129,.35)" stroke="#34D399" stroke-width="2"/><polygon points="82,36 126,72 162,28 118,-8" fill="rgba(251,191,36,.28)" stroke="#FBBF24" stroke-width="2"/><polygon points="82,72 126,72 82,36" fill="rgba(255,255,255,.16)" stroke="#FFF" stroke-width="2.2"/><circle cx="242" cy="62" r="34" fill="rgba(56,189,248,.16)" stroke="#38BDF8" stroke-width="2"/><line x1="242" y1="62" x2="276" y2="62" stroke="#FBBF24" stroke-width="2"/><text x="255" y="55" fill="#FDE68A" font-size="11" font-family="Space Grotesk,sans-serif" font-weight="700">r</text></svg>`,
+    algebra: `<svg viewBox="0 0 320 124" aria-hidden="true"><rect width="320" height="124" fill="#0F172A"/><line x1="24" y1="78" x2="296" y2="78" stroke="rgba(255,255,255,.28)" stroke-width="1.5"/><line x1="160" y1="10" x2="160" y2="114" stroke="rgba(255,255,255,.28)" stroke-width="1.5"/><path d="M 60 16 Q 160 144 260 16" fill="none" stroke="#38BDF8" stroke-width="3"/><line x1="40" y1="104" x2="280" y2="24" stroke="#F59E0B" stroke-width="2.2" stroke-dasharray="5 4"/><circle cx="116" cy="78" r="5" fill="#34D399"/><circle cx="204" cy="78" r="5" fill="#34D399"/><circle cx="160" cy="80" r="5" fill="#A78BFA"/></svg>`,
+    calculusLab: `<svg viewBox="0 0 320 124" aria-hidden="true"><rect width="320" height="124" fill="#0F172A"/><rect x="74" y="64" width="22" height="42" fill="rgba(52,211,153,.35)" stroke="#34D399"/><rect x="96" y="48" width="22" height="58" fill="rgba(52,211,153,.35)" stroke="#34D399"/><rect x="118" y="36" width="22" height="70" fill="rgba(52,211,153,.35)" stroke="#34D399"/><rect x="140" y="34" width="22" height="72" fill="rgba(52,211,153,.35)" stroke="#34D399"/><rect x="162" y="42" width="22" height="64" fill="rgba(52,211,153,.35)" stroke="#34D399"/><path d="M 32 96 C 100 18, 185 18, 286 92" fill="none" stroke="#38BDF8" stroke-width="3"/><line x1="150" y1="18" x2="275" y2="78" stroke="#FBBF24" stroke-width="2.2"/><circle cx="205" cy="44" r="5.5" fill="#FBBF24"/></svg>`,
+    probLab: `<svg viewBox="0 0 320 124" aria-hidden="true"><rect width="320" height="124" fill="#0F172A"/><rect x="56" y="88" width="22" height="20" fill="rgba(56,189,248,.6)"/><rect x="84" y="72" width="22" height="36" fill="rgba(56,189,248,.65)"/><rect x="112" y="48" width="22" height="60" fill="rgba(56,189,248,.75)"/><rect x="140" y="28" width="22" height="80" fill="rgba(56,189,248,.85)"/><rect x="168" y="46" width="22" height="62" fill="rgba(56,189,248,.75)"/><rect x="196" y="70" width="22" height="38" fill="rgba(56,189,248,.65)"/><rect x="224" y="90" width="22" height="18" fill="rgba(56,189,248,.6)"/><path d="M 30 106 C 95 104, 118 24, 151 24 C 184 24, 207 104, 290 106" fill="none" stroke="#FBBF24" stroke-width="2.8"/></svg>`,
+    curiosities: `<svg viewBox="0 0 320 124" aria-hidden="true"><rect width="320" height="124" fill="#0F172A"/><g transform="translate(96,62)"><circle r="4" fill="#FDE047"/><circle cx="11" cy="-6" r="4" fill="#FACC15"/><circle cx="-9" cy="-10" r="4" fill="#F59E0B"/><circle cx="-4" cy="14" r="4" fill="#34D399"/><circle cx="18" cy="10" r="4" fill="#38BDF8"/><circle cx="-22" cy="4" r="4" fill="#60A5FA"/><circle cx="6" cy="-23" r="4" fill="#A78BFA"/><circle cx="24" cy="-16" r="4" fill="#34D399"/><circle cx="-18" cy="-21" r="4" fill="#FBBF24"/><circle cx="-16" cy="24" r="4" fill="#38BDF8"/><circle cx="15" cy="26" r="4" fill="#4ADE80"/></g><polygon points="236,16 186,106 286,106" fill="none" stroke="#38BDF8" stroke-width="2"/><polygon points="236,106 211,61 261,61" fill="#0F172A" stroke="#38BDF8" stroke-width="1.5"/><polygon points="236,61 223,38 249,38" fill="#38BDF8" opacity=".45"/><polygon points="211,106 198,83 224,83" fill="#38BDF8" opacity=".45"/><polygon points="261,106 248,83 274,83" fill="#38BDF8" opacity=".45"/></svg>`,
+    calcStory: `<svg viewBox="0 0 320 124" aria-hidden="true"><rect width="320" height="124" fill="#0F172A"/><path d="M 38 96 C 110 96, 175 24, 282 24" fill="none" stroke="#4FD3FF" stroke-width="3"/><line x1="110" y1="86" x2="210" y2="30" stroke="#FFD23F" stroke-width="2.4"/><circle cx="160" cy="58" r="6" fill="#FFD23F"/></svg>`,
+    derivStory: `<svg viewBox="0 0 320 124" aria-hidden="true"><rect width="320" height="124" fill="#0F172A"/><path d="M 36 102 Q 160 100 284 22" fill="none" stroke="#4FD3FF" stroke-width="2.8"/><line x1="36" y1="98" x2="284" y2="48" stroke="#34D399" stroke-width="2.4"/><line x1="36" y1="78" x2="284" y2="78" stroke="#F59E0B" stroke-width="2" stroke-dasharray="5 4"/></svg>`,
+    coinStory: `<svg viewBox="0 0 320 124" aria-hidden="true"><rect width="320" height="124" fill="#0F172A"/><rect x="92" y="42" width="52" height="62" rx="6" fill="#4FD3FF"/><rect x="176" y="46" width="52" height="58" rx="6" fill="#FF9D5A"/><line x1="60" y1="54" x2="260" y2="54" stroke="rgba(255,255,255,.45)" stroke-dasharray="4 4" stroke-width="1.6"/></svg>`
+  };
+
+  const TOPICS = [
+    {
+      href: 'geometry-explorer-experiment.html', cat: 'geometry', level: 'beg', svg: SVGS.geometry,
+      title: { en: 'Geometry & Shapes Explorer', te: 'రేఖాగణితం & ఆకారాల అన్వేషణ' },
+      desc: { en: 'Interactive Pythagorean theorem proof, unrolling circles to discover π, and rotatable 3D volume solids.', te: 'పైథాగరస్ దృశ్య నిరూపణ, వృత్తాన్ని విప్పి π కనుగొనడం, మరియు తిప్పగల 3D ఆకారాల ఘనపరిమాణ ప్రయోగం.' }
+    },
+    {
+      href: 'algebra-grapher-experiment.html', cat: 'algebra', level: 'int', svg: SVGS.algebra,
+      title: { en: 'Algebra & Equations Lab', te: 'బీజగణితం & సమీకరణాల ప్రయోగశాల' },
+      desc: { en: 'Graph linear equations with a step-by-step solver, morph quadratic parabolas, and compare sequences.', te: 'సరళరేఖల దశలవారీ సాధన, వర్గ సమీకరణ పారాబొలాలు, మరియు అంక-గుణ శ్రేఢుల పోలిక.' }
+    },
+    {
+      href: 'calculus-lab-experiment.html', cat: 'calculus', level: 'adv', svg: SVGS.calculusLab,
+      title: { en: 'Interactive Calculus Lab', te: 'ఇంటరాక్టివ్ కలన గణిత ప్రయోగశాల' },
+      desc: { en: 'Zoom into limits at a hole, shrink secant lines into moving tangents, and compute Riemann sum integrals.', te: 'రంధ్రం వద్ద అవధులు, కదిలే స్పర్శరేఖ అవకలనాలు, మరియు రీమన్ దీర్ఘచతురస్ర సమాకలనాలు.' }
+    },
+    {
+      href: 'probability-stats-lab-experiment.html', cat: 'probability', level: 'int', svg: SVGS.probLab,
+      title: { en: 'Probability & Statistics Simulator', te: 'సంభావ్యత & గణాంకాల సిమ్యులేటర్' },
+      desc: { en: 'Simulate 1–3 dice distributions, test Mean vs Median with outliers, and explore the Normal bell curve.', te: '1–3 పాచికల విభాజనం, అసాధారణ విలువలతో సగటు vs మధ్యగతం, మరియు సాధారణ గంట వక్రరేఖ.' }
+    },
+    {
+      href: 'math-curiosities-experiment.html', cat: 'curiosities', level: 'beg', svg: SVGS.curiosities,
+      title: { en: 'Mathematical Curiosities', te: 'గణిత వింతలు & నమూనాలు' },
+      desc: { en: 'Fibonacci spirals, sunflower golden angles, Sierpinski & Koch fractals, prime sieves, and Pascal\'s Triangle.', te: 'ఫిబొనాచీ స్పైరల్, పొద్దుతిరుగుడు బంగారు కోణం, ఫ్రాక్టల్స్, ప్రధాన సంఖ్యల జల్లెడ, పాస్కల్ త్రిభుజం.' }
+    },
+    {
+      href: 'calculus-experiment.html', cat: 'calculus', level: 'beg', svg: SVGS.calcStory,
+      title: { en: 'Calculus, Explained Simply', te: 'కలన గణితం, సులభంగా వివరణ' },
+      desc: { en: 'Guided animated story of slope and area under a curve — used everywhere from rockets to GPS.', te: 'వక్రరేఖ వాలు మరియు దాని కింద వైశాల్యం — రాకెట్ల నుండి GPS వరకు ప్రతిచోటా వాడే ఆలోచన.' }
+    },
+    {
+      href: 'derivatives-integrals-experiment.html', cat: 'calculus', level: 'int', svg: SVGS.derivStory,
+      title: { en: 'Derivatives & Integrals, Visualized', te: 'అవకలనాలు & సమాకలనాలు, చిత్రాలతో' },
+      desc: { en: 'Position, velocity, and acceleration — chaining the slope-and-area relationship visually.', te: 'స్థానం, వేగం, త్వరణం — వాలు మరియు వైశాల్య సంబంధాన్ని గొలుసుగా అనుసంధానించడం.' }
+    },
+    {
+      href: 'probability-experiment.html', cat: 'probability', level: 'beg', svg: SVGS.coinStory,
+      title: { en: 'Coin Flip & Law of Large Numbers', te: 'నాణెం ఎగరవేత & పెద్ద సంఖ్యల నియమం' },
+      desc: { en: 'Why a few coin flips look uneven, while a thousand flips reliably settle toward 50/50.', te: 'కొన్ని నాణెం విసిరిన్లు అసమానంగా కనిపించినా, వేయి విసిరిన్లు 50/50కి ఎందుకు చేరుకుంటాయి.' }
+    }
+  ];
+
+  function renderFilters() {
+    const bar = document.getElementById('filterBar');
+    const f = tr().filters;
+    bar.innerHTML = Object.entries(f).map(([key, label]) =>
+      `<button type="button" class="filter-btn" data-cat="${key}" aria-pressed="${activeFilter === key}">${label}</button>`
+    ).join('');
+    bar.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeFilter = btn.dataset.cat;
+        renderFilters();
+        renderGrid();
+      });
+    });
   }
-};
 
-function tr() { return T[LANG]; }
-
-const TOPICS = [
-  {href:'calculus-experiment.html', icon:'➗',
-    title:{en:'Calculus, Explained Simply', te:'కలన గణితం, సులభంగా వివరణ'},
-    desc:{en:'The slope of a curve and the area under it — used everywhere from rockets to GPS.', te:'ఒక వక్రరేఖ వాలు మరియు దాని కింద వైశాల్యం — రాకెట్ల నుండి GPS వరకు ప్రతిచోటా వాడతారు.'}},
-  {href:'derivatives-integrals-experiment.html', icon:'📉',
-    title:{en:'Derivatives & Integrals, Visualized', te:'అవకలనాలు & సమాకలనాలు, చిత్రాలతో'},
-    desc:{en:'Position, velocity, and acceleration — chaining the slope-and-area trick.', te:'స్థానం, వేగం, త్వరణం — వాలు మరియు వైశాల్య ట్రిక్‌ను గొలుసుగా అనుసంధానించడం.'}},
-  {href:'probability-experiment.html', icon:'🎲',
-    title:{en:'Probability & Statistics Basics', te:'సంభావ్యత & గణాంకాల ప్రాథమికాలు'},
-    desc:{en:'Why a few coin flips look uneven, but a thousand settle toward 50/50.', te:'కొన్ని నాణెం విసిరిన్లు అసమానంగా కనిపించినా, వేయి విసిరిన్లు 50/50కి ఎందుకు చేరుకుంటాయి.'}},
-];
-
-const grid = document.getElementById('grid');
-
-function renderGrid() {
-  const t = tr();
-  if (TOPICS.length === 0) {
-    grid.hidden = true;
-    document.getElementById('emptyState').hidden = false;
-  } else {
-    grid.hidden = false;
-    document.getElementById('emptyState').hidden = true;
+  function renderGrid() {
+    const t = tr();
+    const grid = document.getElementById('grid');
     grid.innerHTML = '';
-    TOPICS.forEach(topic => {
+    const items = activeFilter === 'all' ? TOPICS : TOPICS.filter(x => x.cat === activeFilter);
+    items.forEach(topic => {
       const a = document.createElement('a');
       a.className = 'card';
       a.href = topic.href;
-      a.innerHTML = `<div class="icon">${topic.icon}</div><h3>${topic.title[LANG]}</h3><p>${topic.desc[LANG]}</p><span class="tag">${t.openExperiment}</span>`;
+      const lvlClass = topic.level === 'beg' ? 'lvl-beg' : (topic.level === 'int' ? 'lvl-int' : 'lvl-adv');
+      a.innerHTML = `
+        <div class="card-preview">${topic.svg}</div>
+        <div class="card-body">
+          <div class="card-meta">
+            <span class="topic-tag">${t.filters[topic.cat]}</span>
+            <span class="lvl-tag ${lvlClass}">${t.levels[topic.level]}</span>
+          </div>
+          <h2>${topic.title[LANG]}</h2>
+          <p>${topic.desc[LANG]}</p>
+          <span class="card-cta">${t.openExperiment}</span>
+        </div>`;
       grid.appendChild(a);
     });
   }
-}
 
-function applyStaticText() {
-  const t = tr();
-  document.getElementById('navHome').textContent = t.navHome;
-  document.getElementById('navPlay').textContent = t.navPlay;
-  document.getElementById('navCta').textContent = t.navCta;
-  document.getElementById('heroTitle').textContent = t.heroTitle;
-  document.getElementById('heroDesc').textContent = t.heroDesc;
-  document.getElementById('emptyH2').textContent = t.emptyH2;
-  document.getElementById('emptyP').textContent = t.emptyP;
-  document.getElementById('footerText').textContent = t.footerText;
-  document.getElementById('footerBackLink').textContent = t.footerBackLink;
-  document.getElementById('langToggle').textContent = LANG === 'en' ? 'తెలుగు' : 'English';
-  renderGrid();
-}
+  function applyStaticText() {
+    const t = tr();
+    document.documentElement.lang = LANG;
+    document.getElementById('navHome').textContent = t.navHome;
+    document.getElementById('navPlay').textContent = t.navPlay;
+    document.getElementById('navCta').textContent = t.navCta;
+    document.getElementById('heroBadge').textContent = t.heroBadge;
+    document.getElementById('heroTitle').textContent = t.heroTitle;
+    document.getElementById('heroDesc').textContent = t.heroDesc;
+    document.getElementById('footerText').textContent = t.footerText;
+    document.getElementById('footerBackLink').textContent = t.footerBackLink;
+    document.getElementById('langToggle').textContent = LANG === 'en' ? 'తెలుగు' : 'English';
+    renderFilters();
+    renderGrid();
+  }
 
-document.getElementById('langToggle').addEventListener('click', () => {
-  LANG = LANG === 'en' ? 'te' : 'en';
+  document.getElementById('langToggle').addEventListener('click', () => {
+    LANG = LANG === 'en' ? 'te' : 'en';
+    try { localStorage.setItem(STORAGE_KEY, LANG); } catch (_) {}
+    applyStaticText();
+  });
+
   applyStaticText();
-});
-
-applyStaticText();
+})();
 </script>
 </body>
 </html>

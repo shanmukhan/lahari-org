@@ -3,188 +3,350 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta name="description" content="Atoms & Matter — what's inside an atom, hydrogen vs helium, and the periodic table." />
-<title>Atoms & Matter — Science Lab</title>
+<meta name="description" content="Atoms & Matter — build atoms, compare elements, explore phase transitions, molecular bonding, nuclear fusion, and the periodic table." />
+<title>Atoms &amp; Matter — Lahari Science Lab</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Telugu:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
     --bg: #F5F4ED; --surface: #FFFFFF; --surface-2: #F0EEE5;
-    --text: #29261F; --muted: #7A7565; --line: rgba(41,38,31,.10);
-    --line-strong: rgba(41,38,31,.18);
-    --accent: #DA7756; --accent-2: #BD5D3A; --accent-3: #C2694A;
-    --max: 1100px;
+    --text: #29261F; --muted: #656052; --line: rgba(41,38,31,.11);
+    --line-strong: rgba(41,38,31,.20);
+    --accent: #DA7756; --accent-2: #BD5D3A;
+    --atom: #0D9488; --atom-soft: rgba(13,148,136,.11);
+    --max: 1120px;
   }
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
   body {
-    margin: 0; font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+    margin: 0;
+    font-family: Inter, "Noto Sans Telugu", ui-sans-serif, system-ui, sans-serif;
     background:
-      radial-gradient(circle at 10% -5%, rgba(218,119,86,.10), transparent 32%),
-      radial-gradient(circle at 95% 5%, rgba(218,119,86,.07), transparent 32%),
+      radial-gradient(circle at 10% -5%, rgba(13,148,136,.09), transparent 34%),
+      radial-gradient(circle at 95% 5%, rgba(218,119,86,.09), transparent 34%),
       var(--bg);
     color: var(--text); line-height: 1.6;
   }
   a { color: var(--accent-2); text-decoration: none; }
-  .container { width: min(calc(100% - 40px), var(--max)); margin: 0 auto; }
-  nav { position: sticky; top: 0; z-index: 30; backdrop-filter: blur(18px);
-    background: rgba(245,244,237,.88);
-    border-bottom: 1px solid var(--line); }
-  .nav-inner { height: 66px; display: flex; align-items: center; justify-content: space-between; }
-  .brand { display: flex; align-items: center; gap: 9px; font-family: "Space Grotesk", Inter, sans-serif;
-    font-weight: 700; letter-spacing: -.02em; font-size: 1.05rem; color: var(--text); }
-  .brand-mark { width: 20px; height: 20px; border-radius: 6px;
-    background: var(--accent);
-    box-shadow: 0 0 14px rgba(218,119,86,.45); flex: none; }
-  .nav-links { display: flex; align-items: center; gap: 22px; }
-  .nav-links a:not(.nav-cta) { color: var(--muted); font-size: .9rem; }
-  .nav-links a:not(.nav-cta):hover { color: var(--text); }
-  .nav-cta { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px;
-    border-radius: 999px; border: 1px solid var(--line-strong); color: var(--text) !important;
-    font-size: .82rem; font-weight: 600; }
-  .lang-toggle { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px;
-    border-radius: 999px; border: 1px solid var(--line-strong); background: transparent;
-    color: var(--text); font-size: .82rem; font-weight: 600; font-family: inherit;
-    cursor: pointer; transition: border-color .2s ease, background .2s ease; }
-  .lang-toggle:hover { border-color: var(--accent); background: rgba(218,119,86,.10); }
-  header.hero { padding: 22px 0 10px; text-align: center; }
-  h1 { font-family: "Space Grotesk", Inter, sans-serif; font-size: clamp(1.5rem, 3.6vw, 2.1rem);
-    margin: 0 0 6px; letter-spacing: -.03em; color: var(--accent); }
-  header.hero p { color: var(--muted); max-width: 620px; margin: 0 auto; font-size: .95rem; }
-  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; padding: 16px 0 60px; }
-  .card {
-    display: block; padding: 22px; border-radius: 20px; background: var(--surface);
-    border: 1px solid var(--line); transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+  :focus-visible { outline: 3px solid var(--atom); outline-offset: 2px; border-radius: 8px; }
+  .container { width: min(calc(100% - 32px), var(--max)); margin: 0 auto; }
+
+  nav {
+    position: sticky; top: 0; z-index: 30;
+    backdrop-filter: blur(18px);
+    background: rgba(245,244,237,.90);
+    border-bottom: 1px solid var(--line);
   }
-  .card:hover { transform: translateY(-4px); border-color: var(--accent); box-shadow: 0 16px 34px -14px rgba(218,119,86,.30); }
-  .card .icon { width: 46px; height: 46px; display: grid; place-items: center; border-radius: 12px;
-    background: var(--surface-2); font-size: 1.5rem; margin-bottom: 14px; }
-  .card h3 { margin: 0 0 6px; font-size: 1.08rem; color: var(--text); }
-  .card p { margin: 0; color: var(--muted); font-size: .88rem; line-height: 1.5; }
-  .tag { display: inline-block; margin-top: 12px; font-size: .74rem; color: var(--accent-2);
-    font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }
+  .nav-inner {
+    min-height: 66px; display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; flex-wrap: wrap; padding: 8px 0;
+  }
+  .nav-brand-group { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .brand {
+    display: inline-flex; align-items: center; gap: 9px;
+    font-family: "Space Grotesk", Inter, sans-serif;
+    font-weight: 700; letter-spacing: -.02em; font-size: 1.05rem; color: var(--text);
+  }
+  .brand-mark {
+    width: 20px; height: 20px; border-radius: 6px; background: var(--accent);
+    box-shadow: 0 0 14px rgba(218,119,86,.45); flex: none;
+  }
+  .nav-back-pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 6px 12px; border-radius: 999px; font-size: .85rem; font-weight: 600;
+    color: var(--muted); background: var(--surface-2); border: 1px solid var(--line);
+  }
+  .nav-back-pill:hover { color: var(--text); border-color: var(--line-strong); }
+  .nav-links { display: flex; align-items: center; gap: 14px; }
+  .nav-links a:not(.nav-cta) { color: var(--muted); font-size: .9rem; font-weight: 500; }
+  .nav-links a:not(.nav-cta):hover { color: var(--text); }
+  .nav-cta {
+    display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px;
+    border-radius: 999px; border: 1px solid var(--line-strong); color: var(--text) !important;
+    font-size: .82rem; font-weight: 600;
+  }
+  .lang-toggle {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 40px; padding: 8px 15px; border-radius: 999px;
+    border: 1px solid var(--line-strong); background: var(--surface);
+    color: var(--text); font-size: .84rem; font-weight: 600; font-family: inherit;
+    cursor: pointer; transition: border-color .2s ease, background .2s ease;
+  }
+  .lang-toggle:hover { border-color: var(--accent); background: rgba(218,119,86,.10); }
+
+  header.hero { padding: 30px 0 16px; text-align: center; }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 13px; border-radius: 999px; font-size: .78rem; font-weight: 700;
+    background: var(--atom-soft); color: #0F766E; margin-bottom: 10px;
+  }
+  h1 {
+    font-family: "Space Grotesk", "Noto Sans Telugu", Inter, sans-serif;
+    font-size: clamp(1.7rem, 1.15rem + 2.4vw, 2.55rem);
+    margin: 0 0 8px; letter-spacing: -.03em; color: var(--text);
+  }
+  header.hero p { color: var(--muted); max-width: 680px; margin: 0 auto; font-size: clamp(.94rem, .88rem + .25vw, 1.04rem); }
+
+  .filter-bar { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 22px 0 8px; }
+  .filter-btn {
+    min-height: 40px; padding: 8px 16px; border-radius: 999px;
+    border: 1px solid var(--line-strong); background: var(--surface);
+    color: var(--muted); font-family: inherit; font-size: .86rem; font-weight: 600;
+    cursor: pointer; transition: background .2s, color .2s, border-color .2s;
+  }
+  .filter-btn:hover { color: var(--text); border-color: var(--atom); }
+  .filter-btn[aria-pressed="true"] { background: var(--atom); color: #FFFFFF; border-color: var(--atom); }
+
+  .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; padding: 18px 0 60px; }
+  .card {
+    display: flex; flex-direction: column; overflow: hidden;
+    border-radius: 20px; background: var(--surface);
+    border: 1px solid var(--line);
+    box-shadow: 0 2px 8px rgba(41,38,31,.04);
+    transition: border-color .2s ease, box-shadow .2s ease;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .card { transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease; }
+    .card:hover { transform: translateY(-4px); }
+  }
+  .card:hover { border-color: var(--atom); box-shadow: 0 18px 36px -16px rgba(13,148,136,.26); }
+  .card-preview { height: 124px; background: #0F172A; display: grid; place-items: center; overflow: hidden; border-bottom: 1px solid var(--line); }
+  .card-preview svg { width: 100%; height: 100%; display: block; }
+  .card-body { padding: 18px 20px 20px; display: flex; flex-direction: column; flex: 1; }
+  .card-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+  .topic-tag { font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: #0F766E; background: var(--atom-soft); padding: 3px 9px; border-radius: 999px; }
+  .lvl-tag { font-size: .72rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; }
+  .lvl-beg { background: rgba(13,148,136,.12); color: #0F766E; }
+  .lvl-int { background: rgba(217,119,6,.13); color: #B45309; }
+  .lvl-adv { background: rgba(185,28,28,.11); color: #991B1B; }
+  .card h2 { margin: 0 0 6px; font-family: "Space Grotesk", "Noto Sans Telugu", Inter, sans-serif; font-size: 1.1rem; color: var(--text); line-height: 1.3; }
+  .card p { margin: 0; color: var(--muted); font-size: .88rem; line-height: 1.5; flex: 1; }
+  .card-cta { display: inline-flex; align-items: center; gap: 6px; margin-top: 14px; font-size: .8rem; color: var(--accent-2); font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+
   footer { padding: 30px 0 50px; border-top: 1px solid var(--line); color: var(--muted); font-size: .88rem; text-align: center; }
-  @media (max-width: 900px) { .grid { grid-template-columns: repeat(2, 1fr); } }
-  @media (max-width: 700px) { .nav-links a:not(.nav-cta) { display: none; } }
-  @media (max-width: 600px) { .grid { grid-template-columns: 1fr; } }
+  @media (max-width: 960px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 700px) { .nav-links a { display: none; } }
+  @media (max-width: 600px) { .grid { grid-template-columns: 1fr; } .container { width: calc(100% - 24px); } }
 </style>
 </head>
 <body>
 
-<nav>
+<nav aria-label="Primary navigation">
   <div class="container nav-inner">
-    <a class="brand" href="index.html"><span class="brand-mark"></span>Shanmukhan</a>
+    <div class="nav-brand-group">
+      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span>Shanmukhan</a>
+      <a class="nav-back-pill" href="index.html" id="navHome">← Science Lab</a>
+    </div>
     <div class="nav-links">
-      <a href="index.html" id="navHome">&larr; Science Lab</a>
       <a href="play.html" id="navPlay">Play</a>
       <a class="nav-cta" href="https://lahari.org/" id="navCta">See my products →</a>
-      <button class="lang-toggle" id="langToggle">తెలుగు</button>
+      <button type="button" class="lang-toggle" id="langToggle">తెలుగు</button>
     </div>
   </div>
 </nav>
 
-<header class="hero">
-  <div class="container">
-    <h1 id="heroTitle">⚛️ Atoms & Matter</h1>
-    <p id="heroDesc">What's really inside an atom, how hydrogen and helium compare, and every element there is.</p>
-  </div>
-</header>
+<main class="container">
+  <header class="hero">
+    <div class="hero-badge" id="heroBadge">Interactive Chemistry &amp; Matter Lab · 12 Experiments</div>
+    <h1 id="heroTitle">⚛️ Atoms &amp; Matter</h1>
+    <p id="heroDesc">Build atoms and isotopes, compare elements, simulate phase transitions, form covalent and ionic bonds, and explore the Periodic Table.</p>
+    <div class="filter-bar" role="group" aria-label="Filter atoms experiments by topic" id="filterBar"></div>
+  </header>
 
-<div class="container">
-  <div class="grid" id="grid"></div>
-</div>
+  <section aria-label="Atoms and Matter experiments">
+    <div class="grid" id="grid"></div>
+  </section>
+</main>
 
 <footer>
   <div class="container">© <span id="year"></span> <span id="footerText">Shanmukhan · Hosted at home on a Raspberry Pi · </span><a href="index.html" id="footerBackLink">Back to Science Lab</a></div>
 </footer>
 
 <script>
-document.getElementById('year').textContent = new Date().getFullYear();
+(function () {
+  'use strict';
+  document.getElementById('year').textContent = new Date().getFullYear();
 
-let LANG = 'en';
+  const STORAGE_KEY = 'lahari_lang';
+  let LANG = 'en';
+  try {
+    const u = new URLSearchParams(window.location.search).get('lang');
+    const s = localStorage.getItem(STORAGE_KEY);
+    if (u === 'en' || u === 'te') LANG = u;
+    else if (s === 'en' || s === 'te') LANG = s;
+  } catch (_) {}
 
-const T = {
-  en: {
-    navHome: '← Science Lab',
-    navPlay: 'Play',
-    navCta: 'See my products →',
-    heroTitle: '⚛️ Atoms & Matter',
-    heroDesc: "What's really inside an atom, how hydrogen and helium compare, and every element there is.",
-    footerText: 'Shanmukhan · Hosted at home on a Raspberry Pi · ',
-    footerBackLink: 'Back to Science Lab',
-    openExperiment: 'Open experiment →',
-  },
-  te: {
-    navHome: '← సైన్స్ ల్యాబ్',
-    navPlay: 'ఆటలు',
-    navCta: 'నా ఉత్పత్తులు చూడండి →',
-    heroTitle: '⚛️ పరమాణువులు & పదార్థం',
-    heroDesc: 'పరమాణువు లోపల నిజంగా ఏముందో, హైడ్రోజన్ మరియు హీలియం ఎలా పోలి ఉంటాయో, మరియు ఉన్న ప్రతి మూలకాన్ని తెలుసుకోండి.',
-    footerText: 'శన్ముఖన్ · ఇంటి వద్ద Raspberry Pi పై హోస్ట్ చేయబడింది · ',
-    footerBackLink: 'సైన్స్ ల్యాబ్‌కు తిరిగి వెళ్ళండి',
-    openExperiment: 'ప్రయోగం తెరవండి →',
+  let activeFilter = 'all';
+
+  const T = {
+    en: {
+      navHome: '← Science Lab', navPlay: 'Play', navCta: 'See my products →',
+      heroBadge: 'Interactive Chemistry & Matter Lab · 12 Experiments',
+      heroTitle: '⚛️ Atoms & Matter',
+      heroDesc: 'Build atoms and isotopes, compare elements, simulate phase transitions, form covalent and ionic bonds, and explore the Periodic Table.',
+      footerText: 'Shanmukhan · Hosted at home on a Raspberry Pi · ',
+      footerBackLink: 'Back to Science Lab',
+      openExperiment: 'Launch experiment →',
+      filters: { all:'All (12)', structure:'Atomic Structure', elements:'Elements & Periodic', matter:'Matter & Reactions', bonding:'Bonding', curiosities:'Curiosities' },
+      levels: { beg:'Beginner', int:'Intermediate', adv:'Advanced' }
+    },
+    te: {
+      navHome: '← సైన్స్ ల్యాబ్', navPlay: 'ఆటలు', navCta: 'నా ఉత్పత్తులు చూడండి →',
+      heroBadge: 'ఇంటరాక్టివ్ రసాయనశాస్త్ర ప్రయోగశాల · 12 ప్రయోగాలు',
+      heroTitle: '⚛️ పరమాణువులు & పదార్థం',
+      heroDesc: 'పరమాణువులు & ఐసోటోపులను నిర్మించండి, మూలకాలను పోల్చండి, స్థితి మార్పులు, అణు బంధాలు, కేంద్రక సంలీనం మరియు ఆవర్తన పట్టికను అన్వేషించండి.',
+      footerText: 'శన్ముఖన్ · ఇంటి వద్ద Raspberry Pi పై హోస్ట్ చేయబడింది · ',
+      footerBackLink: 'సైన్స్ ల్యాబ్‌కు తిరిగి వెళ్ళండి',
+      openExperiment: 'ప్రయోగం తెరవండి →',
+      filters: { all:'అన్నీ (12)', structure:'పరమాణు నిర్మాణం', elements:'మూలకాలు & ఆవర్తన', matter:'పదార్థం & చర్యలు', bonding:'అణు బంధాలు', curiosities:'విశేషాలు' },
+      levels: { beg:'ప్రాథమికం', int:'మధ్యస్థం', adv:'ఉన్నతం' }
+    }
+  };
+  function tr() { return T[LANG]; }
+
+  const SVGS = {
+    builder: `<svg viewBox="0 0 320 124" aria-hidden="true"><rect width="320" height="124" fill="#0F172A"/><circle cx="160" cy="62" r="46" fill="none" stroke="rgba(56,189,248,.4)" stroke-width="1.8"/><circle cx="160" cy="62" r="28" fill="none" stroke="rgba(56,189,248,.55)" stroke-width="1.8"/><circle cx="155" cy="58" r="6" fill="#EF4444"/><circle cx="165" cy="59" r="6" fill="#94A3B8"/><circle cx="160" cy="67" r="6" fill="#EF4444"/><circle cx="188" cy="62" r="5" fill="#38BDF8"/><circle cx="132" cy="62" r="5" fill="#38BDF8"/><circle cx="160" cy="16" r="5" fill="#38BDF8"/><circle cx="160" cy="108" r="5" fill="#38BDF8"/><circle cx="206" cy="62" r="5" fill="#38BDF8"/><circle cx="114" cy="62" r="5" fill="#38BDF8"/></svg>`,
+    compare: `<svg viewBox="0 0 320 124" aria-hidden="true"><rect width="320" height="124" fill="#0F172A"/><line x1="160" y1="14" x2="160" y2="110" stroke="rgba(255,255,255,.15)" stroke-dasharray="4 4"/><circle cx="88" cy="62" r="38" fill="rgba(251,191,36,.15)" stroke="#FBBF24" stroke-width="2"/><circle cx="88" cy="62" r="14" fill="#FBBF24"/><text x="88" y="66" text-anchor="middle" fill="#0F172A" font-size="11" font-weight="800" font-family="Space Grotesk,sans-serif">Na</text><circle cx="232" cy="62" r="28" fill="rgba(52,211,153,.15)" stroke="#34D399" stroke-width="2"/><circle cx="232" cy="62" r="14" fill="#34D399"/><text x="232" y="66" text-anchor="middle" fill="#0F172A" font-size="11" font-weight="800" font-family="Space Grotesk,sans-serif">Cl</text></svg>`,
+    phase: `<svg viewBox="0 0 320 124" aria-hidden="true"><rect width="320" height="124" fill="#0F172A"/><rect x="24" y="20" width="120" height="84" rx="6" fill="#0B1224" stroke="rgba(148,163,184,.35)"/><circle cx="52" cy="72" r="5" fill="#38BDF8"/><circle cx="72" cy="78" r="5" fill="#38BDF8"/><circle cx="94" cy="68" r="5" fill="#38BDF8"/><circle cx="116" cy="76" r="5" fill="#38BDF8"/><circle cx="62" cy="40" r="5" fill="#38BDF8"/><circle cx="110" cy="34" r="5" fill="#38BDF8"/><polyline points="174,98 202,74 224,74 256,42 280,42 302,22" fill="none" stroke="#38BDF8" stroke-width="2.8"/><circle cx="268" cy="42" r="5" fill="#F97316"/></svg>`,
+    bonding: `<svg viewBox="0 0 320 124" aria-hidden="true"><rect width="320" height="124" fill="#0F172A"/><circle cx="160" cy="46" r="22" fill="#F87171"/><text x="160" y="51" text-anchor="middle" fill="#0F172A" font-size="14" font-weight="800" font-family="Space Grotesk,sans-serif">O</text><line x1="142" y1="60" x2="112" y2="88" stroke="#FDE047" stroke-width="3"/><line x1="178" y1="60" x2="208" y2="88" stroke="#FDE047" stroke-width="3"/><circle cx="106" cy="92" r="14" fill="#38BDF8"/><text x="106" y="96" text-anchor="middle" fill="#0F172A" font-size="11" font-weight="800">H</text><circle cx="214" cy="92" r="14" fill="#38BDF8"/><text x="214" y="96" text-anchor="middle" fill="#0F172A" font-size="11" font-weight="800">H</text><text x="160" y="96" text-anchor="middle" fill="#FDE68A" font-size="11" font-weight="700">104.5°</text></svg>`,
+    curios: `<svg viewBox="0 0 320 124" aria-hidden="true"><rect width="320" height="124" fill="#0F172A"/><circle cx="160" cy="62" r="44" fill="rgba(253,224,71,.18)"/><circle cx="160" cy="62" r="24" fill="rgba(249,115,22,.35)"/><circle cx="110" cy="62" r="9" fill="#EF4444"/><circle cx="122" cy="62" r="9" fill="#94A3B8"/><circle cx="206" cy="56" r="9" fill="#EF4444"/><circle cx="216" cy="68" r="9" fill="#94A3B8"/><text x="160" y="24" text-anchor="middle" fill="#FEF08A" font-size="11" font-weight="800" font-family="Space Grotesk,sans-serif">²H + ³H → ⁴He + n</text></svg>`,
+    ptable: `<svg viewBox="0 0 320 124" aria-hidden="true"><rect width="320" height="124" fill="#0F172A"/><g transform="translate(36,20)"><rect x="0" y="0" width="22" height="22" rx="3" fill="#38BDF8"/><rect x="226" y="0" width="22" height="22" rx="3" fill="#A78BFA"/><rect x="0" y="26" width="22" height="22" rx="3" fill="#F59E0B"/><rect x="26" y="26" width="22" height="22" rx="3" fill="#FBBF24"/><rect x="148" y="26" width="22" height="22" rx="3" fill="#34D399"/><rect x="174" y="26" width="22" height="22" rx="3" fill="#34D399"/><rect x="200" y="26" width="22" height="22" rx="3" fill="#F87171"/><rect x="226" y="26" width="22" height="22" rx="3" fill="#A78BFA"/><rect x="0" y="52" width="22" height="22" rx="3" fill="#F59E0B"/><rect x="26" y="52" width="22" height="22" rx="3" fill="#FBBF24"/><rect x="52" y="52" width="92" height="22" rx="3" fill="#60A5FA" opacity=".6"/><rect x="148" y="52" width="22" height="22" rx="3" fill="#34D399"/><rect x="174" y="52" width="22" height="22" rx="3" fill="#34D399"/><rect x="200" y="52" width="22" height="22" rx="3" fill="#F87171"/><rect x="226" y="52" width="22" height="22" rx="3" fill="#A78BFA"/></g></svg>`,
+    dissect: `<svg viewBox="0 0 320 124" aria-hidden="true"><rect width="320" height="124" fill="#0F172A"/><ellipse cx="160" cy="62" rx="74" ry="28" fill="none" stroke="#4FD3FF" stroke-width="1.8" transform="rotate(-24 160 62)"/><ellipse cx="160" cy="62" rx="74" ry="28" fill="none" stroke="#4FD3FF" stroke-width="1.8" transform="rotate(24 160 62)"/><circle cx="160" cy="62" r="14" fill="#FF8F8F"/></svg>`,
+    hhe: `<svg viewBox="0 0 320 124" aria-hidden="true"><rect width="320" height="124" fill="#0F172A"/><circle cx="100" cy="62" r="30" fill="none" stroke="#4FD3FF" stroke-width="2"/><circle cx="100" cy="62" r="10" fill="#FF8F8F"/><circle cx="130" cy="62" r="5" fill="#4FD3FF"/><circle cx="220" cy="62" r="30" fill="none" stroke="#FFD23F" stroke-width="2"/><circle cx="216" cy="62" r="8" fill="#FF8F8F"/><circle cx="224" cy="62" r="8" fill="#CBD5E1"/><circle cx="190" cy="62" r="5" fill="#FFD23F"/><circle cx="250" cy="62" r="5" fill="#FFD23F"/></svg>`,
+    som: `<svg viewBox="0 0 320 124" aria-hidden="true"><rect width="320" height="124" fill="#0F172A"/><rect x="44" y="42" width="44" height="44" rx="4" fill="rgba(79,211,255,.3)" stroke="#4FD3FF" stroke-width="2"/><path d="M 134 74 Q 158 58 182 74 T 192 86 L 134 86 Z" fill="#4FD3FF"/><circle cx="242" cy="40" r="6" fill="#4FD3FF"/><circle cx="268" cy="58" r="6" fill="#4FD3FF"/><circle cx="248" cy="80" r="6" fill="#4FD3FF"/></svg>`,
+    ph: `<svg viewBox="0 0 320 124" aria-hidden="true"><defs><linearGradient id="phg" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#EF4444"/><stop offset="50%" stop-color="#22C55E"/><stop offset="100%" stop-color="#6366F1"/></linearGradient></defs><rect width="320" height="124" fill="#0F172A"/><rect x="34" y="52" width="252" height="20" rx="10" fill="url(#phg)"/><circle cx="160" cy="62" r="12" fill="#FFF" stroke="#0F172A" stroke-width="3"/></svg>`,
+    trends: `<svg viewBox="0 0 320 124" aria-hidden="true"><rect width="320" height="124" fill="#0F172A"/><circle cx="64" cy="62" r="24" fill="rgba(79,211,255,.55)"/><circle cx="128" cy="62" r="19" fill="rgba(79,211,255,.65)"/><circle cx="184" cy="62" r="15" fill="rgba(79,211,255,.75)"/><circle cx="232" cy="62" r="12" fill="rgba(79,211,255,.85)"/><circle cx="272" cy="62" r="9" fill="#FFD23F"/></svg>`,
+    foam: `<svg viewBox="0 0 320 124" aria-hidden="true"><rect width="320" height="124" fill="#0F172A"/><polygon points="140,104 180,104 170,64 150,64" fill="#38BDF8" opacity=".6"/><circle cx="160" cy="52" r="20" fill="#FDE047"/><circle cx="144" cy="40" r="14" fill="#FF8FD0"/><circle cx="176" cy="42" r="15" fill="#FF8FD0"/><circle cx="160" cy="28" r="13" fill="#FDE047"/></svg>`
+  };
+
+  const TOPICS = [
+    {
+      href: 'atom-builder-experiment.html', cat: 'structure', level: 'beg', svg: SVGS.builder,
+      title: { en: 'Interactive Atom Builder', te: 'ఇంటరాక్టివ్ పరమాణు నిర్మాణశాల' },
+      desc: { en: 'Change protons, neutrons, and electrons to explore elements, isotopes, ions, stability, and quantum clouds.', te: 'ప్రోటాన్లు, న్యూట్రాన్లు, ఎలక్ట్రాన్లను మార్చి మూలకాలు, ఐసోటోపులు, అయాన్లు, క్వాంటం మేఘాలను చూడండి.' }
+    },
+    {
+      href: 'compare-atoms-experiment.html', cat: 'elements', level: 'beg', svg: SVGS.compare,
+      title: { en: 'Compare Atoms Studio (H to Fe)', te: 'పరమాణువుల పోలిక స్టూడియో (H–Fe)' },
+      desc: { en: 'Compare Hydrogen, Helium, Carbon, Oxygen, Sodium, Chlorine, and Iron shells and covalent radii side by side.', te: 'హైడ్రోజన్, హీలియం, కార్బన్, ఆక్సిజన్, సోడియం, క్లోరిన్, ఇనుము కక్ష్యలు మరియు పరిమాణాల పోలిక.' }
+    },
+    {
+      href: 'phase-transitions-experiment.html', cat: 'matter', level: 'int', svg: SVGS.phase,
+      title: { en: 'Phase Transitions & Thermal Energy', te: 'స్థితి మార్పులు & ఉష్ణ శక్తి' },
+      desc: { en: 'Live particle physics + heating curve showing melting, freezing, evaporation, condensation, and latent heat plateaus.', te: 'కణాల చలనం + తాపన వక్రరేఖ: ద్రవీభవనం, ఘనీభవనం, బాష్పీభవనం, గుప్తోష్ణ పీఠభూములు.' }
+    },
+    {
+      href: 'molecular-bonding-experiment.html', cat: 'bonding', level: 'int', svg: SVGS.bonding,
+      title: { en: 'Atomic & Molecular Bonding Lab', te: 'పరమాణు & అణు బంధాల ప్రయోగశాల' },
+      desc: { en: 'Form covalent H₂, O₂, and bent 104.5° polar H₂O molecules, plus ionic NaCl electron transfer and crystal lattices.', te: 'సమయోజనీయ H₂, O₂, వంపు H₂O అణువులు మరియు అయానిక NaCl ఎలక్ట్రాన్ బదిలీ & స్ఫటిక జాలకం.' }
+    },
+    {
+      href: 'atomic-curiosities-experiment.html', cat: 'curiosities', level: 'adv', svg: SVGS.curios,
+      title: { en: 'Atomic Scale, Nucleus & Fusion', te: 'పరమాణు పరిమాణం, కేంద్రకం & సంలీనం' },
+      desc: { en: 'Powers-of-10 zoom from human to quark, empty space stadium analogy, graphite vs diamond, and D–T nuclear fusion.', te: 'మనిషి నుండి క్వార్క్ వరకు జూమ్, స్టేడియం ఖాళీ స్థలం, గ్రాఫైట్ vs వజ్రం, మరియు కేంద్రక సంలీనం.' }
+    },
+    {
+      href: 'periodic-table-experiment.html', cat: 'elements', level: 'beg', svg: SVGS.ptable,
+      title: { en: 'The Periodic Table (All 118 Elements)', te: 'ఆవర్తన పట్టిక (అన్ని 118 మూలకాలు)' },
+      desc: { en: 'Interactive, print-ready Periodic Table — tap any of the 118 elements for atomic shells, isotopes, and origins.', te: 'అన్ని 118 మూలకాలు — పరమాణు కక్ష్యలు, ఐసోటోపులు, ఆసక్తికరమైన వివరాల కోసం ఏదైనా మూలకాన్ని తాకండి.' }
+    },
+    {
+      href: 'atom-dissection-experiment.html', cat: 'structure', level: 'beg', svg: SVGS.dissect,
+      title: { en: 'Dissecting an Atom', te: 'పరమాణువును విడదీయడం' },
+      desc: { en: 'Click through the layers of a carbon atom — electrons, nucleus, protons, neutrons, and quarks.', te: 'పరమాణువు పొరల గుండా క్లిక్ చేయండి — ఎలక్ట్రాన్లు, కేంద్రకం, ప్రోటాన్లు, క్వార్క్‌లు.' }
+    },
+    {
+      href: 'hydrogen-helium-experiment.html', cat: 'elements', level: 'beg', svg: SVGS.hhe,
+      title: { en: 'Hydrogen vs Helium', te: 'హైడ్రోజన్ vs హీలియం' },
+      desc: { en: 'A side-by-side look inside the two simplest atoms formed right after the Big Bang.', te: 'విశ్వంలోని రెండు అతి సరళమైన పరమాణువుల లోపలి పోలిక.' }
+    },
+    {
+      href: 'states-of-matter-experiment.html', cat: 'matter', level: 'beg', svg: SVGS.som,
+      title: { en: 'States of Matter Basics', te: 'పదార్థ స్థితుల ప్రాథమికాలు' },
+      desc: { en: 'Ice, water, and steam are the same substance — explore how molecule energy shifts between states.', te: 'మంచు, నీరు, ఆవిరి ఒకే పదార్థం — అణువుల శక్తి మాత్రమే భిన్నంగా ఉంటుంది.' }
+    },
+    {
+      href: 'ph-scale-experiment.html', cat: 'matter', level: 'beg', svg: SVGS.ph,
+      title: { en: 'The pH Scale — Acids & Bases', te: 'pH స్కేల్ — ఆమ్లాలు & క్షారాలు' },
+      desc: { en: 'What makes lemon juice sour and soap slippery — measured on a scale of 0 to 14.', te: 'నిమ్మరసం పులుపుగా, సబ్బు జారుడుగా ఎందుకు ఉంటాయి — 0 నుండి 14 స్కేల్‌పై కొలుస్తారు.' }
+    },
+    {
+      href: 'periodic-trends-experiment.html', cat: 'elements', level: 'int', svg: SVGS.trends,
+      title: { en: 'Periodic Trends', te: 'ఆవర్తన ధోరణులు' },
+      desc: { en: 'Why atoms shrink rightward and grow downward across the periodic table.', te: 'ఆవర్తన పట్టికలో కుడివైపు పరమాణువులు ఎందుకు కుంచించుకుపోతాయో, కిందికి ఎందుకు పెరుగుతాయో.' }
+    },
+    {
+      href: 'elephant-toothpaste-experiment.html', cat: 'matter', level: 'beg', svg: SVGS.foam,
+      title: { en: 'Elephant Toothpaste', te: 'ఏనుగు టూత్‌పేస్ట్' },
+      desc: { en: 'A catalyst, rapid decomposition, and a giant exothermic foam explosion — chemistry in action.', te: 'ఒక ఉత్ప్రేరకం, బుడగలు, మరియు భారీ నురుగు పేలుడు — రసాయనశాస్త్రం చేతల్లో.' }
+    }
+  ];
+
+  function renderFilters() {
+    const bar = document.getElementById('filterBar');
+    const f = tr().filters;
+    bar.innerHTML = Object.entries(f).map(([key, label]) =>
+      `<button type="button" class="filter-btn" data-cat="${key}" aria-pressed="${activeFilter === key}">${label}</button>`
+    ).join('');
+    bar.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeFilter = btn.dataset.cat;
+        renderFilters();
+        renderGrid();
+      });
+    });
   }
-};
 
-function tr() { return T[LANG]; }
+  function renderGrid() {
+    const t = tr();
+    const grid = document.getElementById('grid');
+    grid.innerHTML = '';
+    const items = activeFilter === 'all' ? TOPICS : TOPICS.filter(x => x.cat === activeFilter);
+    items.forEach(topic => {
+      const a = document.createElement('a');
+      a.className = 'card';
+      a.href = topic.href;
+      const lvlClass = topic.level === 'beg' ? 'lvl-beg' : (topic.level === 'int' ? 'lvl-int' : 'lvl-adv');
+      a.innerHTML = `
+        <div class="card-preview">${topic.svg}</div>
+        <div class="card-body">
+          <div class="card-meta">
+            <span class="topic-tag">${t.filters[topic.cat]}</span>
+            <span class="lvl-tag ${lvlClass}">${t.levels[topic.level]}</span>
+          </div>
+          <h2>${topic.title[LANG]}</h2>
+          <p>${topic.desc[LANG]}</p>
+          <span class="card-cta">${t.openExperiment}</span>
+        </div>`;
+      grid.appendChild(a);
+    });
+  }
 
-const TOPICS = [
-  {href:'atom-dissection-experiment.html', icon:'🔬',
-    title:{en:'Dissecting an Atom', te:'పరమాణువును విడదీయడం'},
-    desc:{en:'Click through the layers of an atom — electrons, nucleus, protons, quarks.', te:'పరమాణువు పొరల గుండా క్లిక్ చేయండి — ఎలక్ట్రాన్లు, కేంద్రకం, ప్రోటాన్లు, క్వార్క్‌లు.'}},
-  {href:'hydrogen-helium-experiment.html', icon:'🧪',
-    title:{en:'Hydrogen vs Helium', te:'హైడ్రోజన్ vs హీలియం'},
-    desc:{en:'A side-by-side look inside the two simplest atoms in the universe.', te:'విశ్వంలోని రెండు అతి సరళమైన పరమాణువుల లోపలి పోలిక.'}},
-  {href:'periodic-table-experiment.html', icon:'🧬',
-    title:{en:'The Periodic Table', te:'ఆవర్తన పట్టిక'},
-    desc:{en:'All 118 elements — tap any tile for atomic number, mass, and fun facts.', te:'అన్ని 118 మూలకాలు — పరమాణు సంఖ్య, ద్రవ్యరాశి, ఆసక్తికరమైన విషయాల కోసం ఏదైనా టైల్‌ను తాకండి.'}},
-  {href:'elephant-toothpaste-experiment.html', icon:'🧪',
-    title:{en:'Elephant Toothpaste', te:'ఏనుగు టూత్‌పేస్ట్'},
-    desc:{en:'A catalyst, a fizz, and a giant foam explosion — chemistry in action.', te:'ఒక ఉత్ప్రేరకం, బుడగలు, మరియు భారీ నురుగు పేలుడు — రసాయనశాస్త్రం చేతల్లో.'}},
-  {href:'states-of-matter-experiment.html', icon:'🧊',
-    title:{en:'States of Matter', te:'పదార్థ స్థితులు'},
-    desc:{en:'Ice, water, and steam are the same substance — only molecule energy differs.', te:'మంచు, నీరు, ఆవిరి ఒకే పదార్థం — అణువుల శక్తి మాత్రమే భిన్నంగా ఉంటుంది.'}},
-  {href:'ph-scale-experiment.html', icon:'🧪',
-    title:{en:'The pH Scale — Acids & Bases', te:'pH స్కేల్ — ఆమ్లాలు & క్షారాలు'},
-    desc:{en:'What makes lemon juice sour and soap slippery — measured on a scale of 0 to 14.', te:'నిమ్మరసం పులుపుగా, సబ్బు జారుడుగా ఎందుకు ఉంటాయి — 0 నుండి 14 స్కేల్‌పై కొలుస్తారు.'}},
-  {href:'periodic-trends-experiment.html', icon:'📊',
-    title:{en:'Periodic Trends', te:'ఆవర్తన ధోరణులు'},
-    desc:{en:'Why atoms shrink rightward and grow downward across the periodic table.', te:'ఆవర్తన పట్టికలో కుడివైపు పరమాణువులు ఎందుకు కుంచించుకుపోతాయో, కిందికి ఎందుకు పెరుగుతాయో.'}},
-];
+  function applyStaticText() {
+    const t = tr();
+    document.documentElement.lang = LANG;
+    document.getElementById('navHome').textContent = t.navHome;
+    document.getElementById('navPlay').textContent = t.navPlay;
+    document.getElementById('navCta').textContent = t.navCta;
+    document.getElementById('heroBadge').textContent = t.heroBadge;
+    document.getElementById('heroTitle').textContent = t.heroTitle;
+    document.getElementById('heroDesc').textContent = t.heroDesc;
+    document.getElementById('footerText').textContent = t.footerText;
+    document.getElementById('footerBackLink').textContent = t.footerBackLink;
+    document.getElementById('langToggle').textContent = LANG === 'en' ? 'తెలుగు' : 'English';
+    renderFilters();
+    renderGrid();
+  }
 
-const grid = document.getElementById('grid');
-
-function renderGrid() {
-  grid.innerHTML = '';
-  TOPICS.forEach(t => {
-    const a = document.createElement('a');
-    a.className = 'card';
-    a.href = t.href;
-    a.innerHTML = `<div class="icon">${t.icon}</div><h3>${t.title[LANG]}</h3><p>${t.desc[LANG]}</p><span class="tag">${tr().openExperiment}</span>`;
-    grid.appendChild(a);
+  document.getElementById('langToggle').addEventListener('click', () => {
+    LANG = LANG === 'en' ? 'te' : 'en';
+    try { localStorage.setItem(STORAGE_KEY, LANG); } catch (_) {}
+    applyStaticText();
   });
-}
 
-function applyStaticText() {
-  const t = tr();
-  document.getElementById('navHome').textContent = t.navHome;
-  document.getElementById('navPlay').textContent = t.navPlay;
-  document.getElementById('navCta').textContent = t.navCta;
-  document.getElementById('heroTitle').textContent = t.heroTitle;
-  document.getElementById('heroDesc').textContent = t.heroDesc;
-  document.getElementById('footerText').textContent = t.footerText;
-  document.getElementById('footerBackLink').textContent = t.footerBackLink;
-  document.getElementById('langToggle').textContent = LANG === 'en' ? 'తెలుగు' : 'English';
-  renderGrid();
-}
-
-document.getElementById('langToggle').addEventListener('click', () => {
-  LANG = LANG === 'en' ? 'te' : 'en';
   applyStaticText();
-});
-
-applyStaticText();
+})();
 </script>
 </body>
 </html>

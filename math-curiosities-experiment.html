@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="Mathematical Curiosities — Fibonacci golden spiral, sunflower phyllotaxis, fractals (Sierpinski, Koch, Tree), prime sieve, and Pascal's triangle." />
+<title>Mathematical Curiosities — Lahari Science Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Telugu:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F5F4ED; --surface: #FFFFFF; --surface-2: #F0EEE5;
+    --text: #29261F; --muted: #656052; --line: rgba(41,38,31,.11); --line-strong: rgba(41,38,31,.20);
+    --accent: #DA7756; --accent-2: #BD5D3A; --math: #3B5BDB; --math-soft: rgba(59,91,219,.10);
+    --canvas-bg: #111827; --radius: 18px; --max: 1080px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; font-family: Inter, "Noto Sans Telugu", ui-sans-serif, system-ui, sans-serif;
+    background: radial-gradient(circle at 8% -4%, rgba(59,91,219,.08), transparent 34%), radial-gradient(circle at 92% 4%, rgba(218,119,86,.09), transparent 34%), var(--bg);
+    color: var(--text); line-height: 1.6; }
+  a { color: var(--accent-2); text-decoration: none; }
+  :focus-visible { outline: 3px solid var(--math); outline-offset: 2px; border-radius: 6px; }
+  .container { width: min(calc(100% - 32px), var(--max)); margin: 0 auto; }
+  nav.topbar { position: sticky; top: 0; z-index: 30; backdrop-filter: blur(16px); background: rgba(245,244,237,.92); border-bottom: 1px solid var(--line); }
+  .nav-inner { min-height: 62px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 8px 0; }
+  .nav-left { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .brand { display: inline-flex; align-items: center; gap: 8px; font-family: "Space Grotesk", Inter, sans-serif; font-weight: 700; font-size: 1rem; color: var(--text); }
+  .brand-mark { width: 18px; height: 18px; border-radius: 5px; background: var(--accent); flex: none; }
+  .back-link { display: inline-flex; align-items: center; gap: 6px; font-size: .88rem; font-weight: 600; color: var(--muted); padding: 6px 12px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line); }
+  .back-link:hover { color: var(--text); border-color: var(--line-strong); }
+  .lang-toggle { min-height: 40px; padding: 8px 16px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--text); font-size: .85rem; font-weight: 600; font-family: inherit; cursor: pointer; }
+  .lang-toggle:hover { border-color: var(--accent); background: rgba(218,119,86,.08); }
+
+  header.hero { padding: 28px 0 18px; }
+  .meta-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+  .pill { display: inline-flex; align-items: center; font-size: .78rem; font-weight: 700; padding: 4px 11px; border-radius: 999px; background: var(--math-soft); color: var(--math); }
+  .pill.level { background: rgba(13,148,136,.12); color: #0F766E; }
+  h1 { font-family: "Space Grotesk", "Noto Sans Telugu", Inter, sans-serif; font-size: clamp(1.55rem, 1.1rem + 2vw, 2.3rem); line-height: 1.2; margin: 0 0 8px; letter-spacing: -.03em; }
+  .subtitle { color: var(--muted); font-size: clamp(.95rem, .9rem + .25vw, 1.08rem); margin: 0; max-width: 760px; }
+
+  .learn-box { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; margin: 16px 0 22px; }
+  .learn-box h2 { margin: 0 0 10px; font-size: 1rem; color: var(--math); }
+  .learn-list { margin: 0; padding-left: 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 6px 20px; font-size: .92rem; }
+
+  .mode-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .tab-btn { min-height: 44px; padding: 10px 18px; border-radius: 12px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--text); font-family: inherit; font-size: .92rem; font-weight: 600; cursor: pointer; }
+  .tab-btn:hover { border-color: var(--math); }
+  .tab-btn[aria-selected="true"] { background: var(--math); color: #fff; border-color: var(--math); box-shadow: 0 6px 18px -6px rgba(59,91,219,.5); }
+
+  .lab-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(280px, 1fr); gap: 18px; align-items: start; }
+  .stage-card, .control-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; box-shadow: 0 2px 10px rgba(41,38,31,.04); }
+  .stage-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+  .instruction-bar { font-size: .86rem; color: var(--muted); }
+  .canvas-wrap { position: relative; width: 100%; aspect-ratio: 16 / 10; background: var(--canvas-bg); border-radius: 12px; overflow: hidden; }
+  canvas { display: block; width: 100%; height: 100%; }
+
+  .readout-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(115px, 1fr)); gap: 10px; margin-top: 12px; }
+  .metric { background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+  .metric .k { font-size: .74rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .metric .v { font-family: "Space Grotesk", monospace; font-size: 1.02rem; font-weight: 700; color: var(--text); margin-top: 2px; }
+
+  .control-card h2 { margin: 0 0 12px; font-size: 1.02rem; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .ctrl-group { margin-bottom: 14px; }
+  .ctrl-label { display: flex; justify-content: space-between; align-items: center; font-size: .88rem; font-weight: 600; margin-bottom: 6px; gap: 8px; }
+  .ctrl-val { font-family: "Space Grotesk", monospace; color: var(--math); font-weight: 700; }
+  input[type="range"] { width: 100%; height: 8px; accent-color: var(--math); cursor: pointer; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+  .chip-btn, .action-btn { min-height: 40px; padding: 8px 13px; border-radius: 10px; border: 1px solid var(--line-strong); background: var(--surface-2); color: var(--text); font-family: inherit; font-size: .85rem; font-weight: 600; cursor: pointer; }
+  .chip-btn.active { background: var(--math); color: #fff; border-color: var(--math); }
+  .action-btn.reset { background: var(--surface); }
+  .action-btn.reset:hover { border-color: var(--accent); }
+
+  .tip-btn { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--line-strong); background: var(--surface-2); color: var(--muted); font-size: .78rem; font-weight: 800; cursor: pointer; padding: 0; }
+  [popover].tip-pop { max-width: min(300px, calc(100vw - 32px)); padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line-strong); background: var(--text); color: #F9FAFB; font-size: .84rem; line-height: 1.5; box-shadow: 0 12px 28px rgba(0,0,0,.25); }
+  @supports (position-area: block-end) { [popover].tip-pop { inset: auto; margin: 6px 0 0; position-area: block-end; position-try-fallbacks: flip-block, flip-inline; } }
+
+  .dynamic-insight { margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: rgba(59,91,219,.08); border-left: 4px solid var(--math); font-size: .89rem; line-height: 1.5; }
+  .dynamic-insight strong { color: var(--math); }
+
+  .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin: 24px 0 42px; }
+  .info-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
+  .info-card h3 { margin: 0 0 8px; font-size: 1rem; }
+  .info-card p, .info-card li { margin: 0; color: var(--muted); font-size: .91rem; line-height: 1.55; }
+  .info-card ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 6px; }
+  .formula-box { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: var(--surface-2); font-family: "Space Grotesk", monospace; font-size: .88rem; font-weight: 600; color: var(--text); }
+
+  footer { padding: 24px 0 40px; border-top: 1px solid var(--line); color: var(--muted); font-size: .86rem; text-align: center; }
+  @media (max-width: 860px) { .lab-grid { grid-template-columns: 1fr; } }
+  @media (max-width: 520px) { .canvas-wrap { aspect-ratio: 4 / 3; } .container { width: calc(100% - 24px); } }
+</style>
+</head>
+<body>
+
+<nav class="topbar" aria-label="Primary navigation">
+  <div class="container nav-inner">
+    <div class="nav-left">
+      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span>Shanmukhan</a>
+      <a class="back-link" href="category-math.html" id="backLink">← Math Made Simple</a>
+    </div>
+    <button type="button" class="lang-toggle" id="langToggle">తెలుగు</button>
+  </div>
+</nav>
+
+<main class="container">
+  <header class="hero">
+    <div class="meta-row">
+      <span class="pill" id="topicPill">Mathematical Curiosities</span>
+      <span class="pill level" id="levelPill">Beginner</span>
+    </div>
+    <h1 id="pageTitle">🌀 Mathematical Curiosities</h1>
+    <p class="subtitle" id="pageSubtitle">Discover hidden patterns across nature and numbers: the Golden Ratio in sunflowers, self-similar fractals, prime sieves, and Pascal's Triangle.</p>
+  </header>
+
+  <section class="learn-box" aria-labelledby="learnHeading">
+    <h2 id="learnHeading">🎯 What will you learn?</h2>
+    <ul class="learn-list" id="learnList"></ul>
+  </section>
+
+  <div class="mode-tabs" role="tablist" aria-label="Curiosities modes">
+    <button type="button" class="tab-btn" role="tab" id="tab-fib" aria-selected="true" data-mode="fib">Fibonacci &amp; Golden Ratio</button>
+    <button type="button" class="tab-btn" role="tab" id="tab-frac" aria-selected="false" data-mode="frac">Fractals Lab</button>
+    <button type="button" class="tab-btn" role="tab" id="tab-prime" aria-selected="false" data-mode="prime">Primes &amp; Pascal's Triangle</button>
+  </div>
+
+  <section class="lab-grid" aria-label="Interactive math curiosities workspace">
+    <div class="stage-card">
+      <div class="stage-header">
+        <div class="instruction-bar" id="stageHint"></div>
+        <button type="button" class="action-btn reset" id="resetBtn">↺ Reset</button>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="scene" aria-label="Interactive mathematical patterns canvas"></canvas>
+      </div>
+      <div class="readout-strip" id="readouts" aria-live="polite"></div>
+    </div>
+
+    <aside class="control-card" aria-labelledby="ctrlHeading">
+      <h2>
+        <span id="ctrlHeading">Controls</span>
+        <button type="button" class="tip-btn" popovertarget="ctrlTip" popovertargetaction="show" aria-label="How to use controls">?</button>
+      </h2>
+      <div id="ctrlTip" popover="hint" class="tip-pop" role="tooltip"></div>
+      <div id="controlsHost"></div>
+      <div class="dynamic-insight" id="insightBox" aria-live="polite"></div>
+    </aside>
+  </section>
+
+  <section class="info-grid" aria-label="Explanations and applications">
+    <article class="info-card">
+      <h3 id="explainTitle">💡 Mathematical Explanation</h3>
+      <p id="explainBody"></p>
+      <div class="formula-box" id="formulaBox"></div>
+    </article>
+    <article class="info-card">
+      <h3 id="realWorldTitle">🌍 Real-World Applications</h3>
+      <ul id="realWorldList"></ul>
+    </article>
+    <article class="info-card">
+      <h3 id="factsTitle">✨ Interesting Facts</h3>
+      <ul id="factsList"></ul>
+    </article>
+  </section>
+</main>
+
+<footer>
+  <div class="container">© <span id="year"></span> <span id="footerText">Shanmukhan · Lahari Science Lab · </span><a href="category-math.html" id="footerBack">Back to Math Made Simple</a></div>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+  try {
+    const probe = document.createElement('div');
+    if ('popover' in probe) {
+      probe.popover = 'hint';
+      if (probe.popover !== 'hint') {
+        document.addEventListener('beforetoggle', function (e) {
+          if (e.target && e.target.getAttribute && e.target.getAttribute('popover') === 'hint' && e.newState === 'open') e.target.popover = 'auto';
+        }, true);
+      }
+    }
+  } catch (_) {}
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  const STORAGE_KEY = 'lahari_lang';
+  let LANG = 'en';
+  try {
+    const u = new URLSearchParams(window.location.search).get('lang');
+    const s = localStorage.getItem(STORAGE_KEY);
+    if (u === 'en' || u === 'te') LANG = u;
+    else if (s === 'en' || s === 'te') LANG = s;
+  } catch (_) {}
+
+  const I18N = {
+    en: {
+      langBtn: 'తెలుగు', backLink: '← Math Made Simple',
+      topicPill: 'Mathematical Curiosities', levelPill: 'Beginner',
+      pageTitle: '🌀 Mathematical Curiosities',
+      pageSubtitle: 'Discover hidden patterns across nature and numbers: the Golden Ratio in sunflowers, self-similar fractals, prime sieves, and Pascal\'s Triangle.',
+      learnHeading: '🎯 What will you learn?',
+      learnItems: [
+        'How Fibonacci numbers converge to the Golden Ratio φ ≈ 1.618 and pack sunflower seeds optimally.',
+        'How simple recursive rules generate infinitely detailed self-similar fractals.',
+        'How the Sieve of Eratosthenes filters prime numbers and how Pascal\'s Triangle hides fractals inside odd numbers!'
+      ],
+      tabs: { fib: 'Fibonacci & Golden Ratio', frac: 'Fractals Lab', prime: "Primes & Pascal's Triangle" },
+      resetBtn: '↺ Reset', ctrlHeading: 'Controls',
+      tipText: 'Try nudging the sunflower angle even 0.5° away from 137.5° — notice how the dense seed packing immediately breaks into spokes!',
+      explainTitle: '💡 Mathematical Explanation', realWorldTitle: '🌍 Real-World Applications', factsTitle: '✨ Interesting Facts',
+      footerText: 'Shanmukhan · Lahari Science Lab · ', footerBack: 'Back to Math Made Simple',
+      modes: {
+        fib: {
+          hint: 'Switch between the Fibonacci Spiral and Sunflower Seed Packing (137.5° golden angle).',
+          explain: 'Each Fibonacci number is the sum of the two before it (1, 1, 2, 3, 5, 8, 13, 21…). Dividing consecutive terms approaches the Golden Ratio φ = (1 + √5)/2 ≈ 1.61803. Turning each new seed by the golden angle 360°/φ² ≈ 137.51° avoids overlapping spokes, packing maximum seeds into a flower head.',
+          formula: 'F(n) = F(n−1) + F(n−2)   |   φ = (1 + √5)/2 ≈ 1.61803',
+          realWorld: [
+            'Sunflowers, pinecones, and pineapples pack seeds and scales near the 137.5° golden angle for optimal sunlight and space.',
+            'Fibonacci search and heap data structures are used in computer science optimization.'
+          ],
+          facts: [
+            'Indian prosodist Pingala (~300 BCE) and poet-mathematician Hemachandra (1150 CE) described this sequence in Sanskrit rhythms centuries before Fibonacci (1202 CE)!',
+            'Even a 0.3° change from 137.5° turns a lush sunflower into sparse radial spokes.'
+          ],
+          viewLbl: 'Visualization', vSpiral: 'Golden Spiral', vFlower: 'Sunflower Seeds',
+          lblN: 'Fibonacci Terms (n)', lblAngle: 'Turn Angle (°)', lblSeeds: 'Seed Count',
+          btnGold: 'Snap to Golden Angle (137.51°)',
+          mFn: 'F(n)', mRatio: 'F(n) / F(n−1)', mPhi: 'Exact φ', mDiff: 'Error from φ',
+          insight: (view, n, fn, ratio, angle) =>
+            view === 'spiral'
+              ? `<strong>What changed:</strong> At n = ${n}, F(${n}) = ${fn}, and ratio F(${n})/F(${n-1}) = <strong>${ratio.toFixed(5)}</strong> (exact φ = 1.61803).`
+              : `<strong>What changed:</strong> At turn angle <strong>${angle.toFixed(2)}°</strong>, ` + (Math.abs(angle - 137.51) < 0.4 ? 'seeds pack evenly with zero wasted gaps — nature\'s optimal golden angle!' : 'notice straight spokes opening empty gaps between seeds!')
+        },
+        frac: {
+          hint: 'Pick Sierpinski Triangle, Koch Snowflake, or Fractal Tree and increase recursion depth to watch complexity explode.',
+          explain: 'A fractal is a shape built by repeating the exact same rule at smaller and smaller scales (self-similarity). Remarkably, the Koch Snowflake has a finite enclosed area yet its perimeter grows by ×4/3 at every step — approaching infinite length!',
+          formula: 'Sierpinski triangles = 3ᵈ   |   Koch perimeter = (4/3)ᵈ × P₀',
+          realWorld: [
+            'Compact smartphone antennas use fractal shapes to receive multiple radio frequencies in tiny spaces.',
+            'Lungs, blood vessels, coastlines, river deltas, and lightning bolts all exhibit fractal branching.'
+          ],
+          facts: [
+            'The Hausdorff dimension of the Sierpinski Triangle is not 1 or 2 — it is fractional: log(3)/log(2) ≈ 1.585!',
+            'Computer graphics artists generate realistic mountains, clouds, and trees using simple fractal recursion.'
+          ],
+          typeLbl: 'Fractal Type',
+          types: { sierp: 'Sierpinski Triangle', koch: 'Koch Snowflake', tree: 'Fractal Tree' },
+          lblDepth: 'Recursion Depth (d)', lblAngle: 'Branch Angle (°)',
+          mDepth: 'Depth', mElems: 'Sub-elements', mDim: 'Fractal Dim', mScale: 'Perimeter / Tips',
+          insight: (type, d, count) =>
+            type === 'sierp' ? `<strong>What changed:</strong> Depth ${d} draws <strong>${count}</strong> self-similar triangles while removing area at every step.`
+            : (type === 'koch' ? `<strong>What changed:</strong> Depth ${d} splits the snowflake into <strong>${count}</strong> segments — perimeter is already ${(Math.pow(4/3, d)).toFixed(2)}× the original triangle!`
+            : `<strong>What changed:</strong> Depth ${d} creates <strong>${count}</strong> branches from one simple recursive fork rule.`)
+        },
+        prime: {
+          hint: 'Explore the Sieve of Eratosthenes (1–100) to isolate primes, or switch to Pascal\'s Triangle to uncover hidden patterns!',
+          explain: 'A prime number (> 1) is divisible only by 1 and itself. The Sieve of Eratosthenes removes multiples of 2, 3, 5, and 7 — every remaining number up to 100 is guaranteed prime! In Pascal\'s Triangle, each entry equals the sum of the two entries directly above it, and shading odd numbers magically reveals the Sierpinski fractal!',
+          formula: 'C(n, k) = C(n−1, k−1) + C(n−1, k)   |   Row n sum = 2ⁿ',
+          realWorld: [
+            'RSA internet encryption secures HTTPS websites and banking by multiplying huge prime numbers.',
+            'Pascal\'s Triangle gives binomial coefficients used in probability and combinatorics.'
+          ],
+          facts: [
+            'Ancient Indian scholars called Pascal\'s Triangle "Meru Prastara" (Staircase of Mount Meru) over 1,500 years before Pascal!',
+            'There are infinitely many prime numbers (proved by Euclid around 300 BCE), and 25 primes exist between 1 and 100.'
+          ],
+          subLbl: 'Choose Explorer', subSieve: 'Prime Sieve (1–100)', subPascal: "Pascal's Triangle",
+          sieveLbl: 'Filter Multiples up to:', pModeLbl: 'Highlight Pattern:',
+          pModes: { odd: 'Odd Numbers (Fractal!)', sum: 'Row Sums (2ⁿ)', fib: 'Fibonacci Diagonals' },
+          lblRows: 'Rows',
+          mPrimes: 'Primes Left', mComp: 'Filtered Out', mLargest: 'Largest Prime', mDensity: 'Prime %',
+          mRows: 'Rows', mRowSum: 'Last Row Sum', mOddCount: 'Odd Entries',
+          insight: (sub, step, primesLeft, rows, pMode) =>
+            sub === 'sieve'
+              ? `<strong>What changed:</strong> Filtering multiples up to <strong>${step === 1 ? 'none yet' : step}</strong> leaves <strong>${primesLeft}</strong> numbers highlighted. ` + (step >= 7 ? 'Since 7² = 49 and 11² > 100, every remaining number is guaranteed prime (25 primes)!' : 'Increase the filter to 7 to eliminate every composite number up to 100.')
+              : `<strong>What changed:</strong> Showing ${rows} rows of Pascal's Triangle. ` + (pMode === 'odd' ? 'Notice how odd numbers form the exact Sierpinski fractal!' : (pMode === 'sum' ? `Row ${rows-1} sums to 2^${rows-1} = ${Math.pow(2, rows-1)}.` : 'Shallow diagonal sums produce the Fibonacci numbers 1, 1, 2, 3, 5, 8, 13…!'))
+        }
+      }
+    },
+    te: {
+      langBtn: 'English', backLink: '← సులభమైన గణితం',
+      topicPill: 'గణిత వింతలు', levelPill: 'ప్రాథమికం',
+      pageTitle: '🌀 గణిత వింతలు & నమూనాలు',
+      pageSubtitle: 'ప్రకృతిలో, సంఖ్యలలో దాగిన అద్భుత నమూనాలు: పొద్దుతిరుగుడు పువ్వులో గోల్డెన్ రేషియో, ఫ్రాక్టల్స్, ప్రధాన సంఖ్యల జల్లెడ, మరియు పాస్కల్ త్రిభుజం.',
+      learnHeading: '🎯 మీరు ఏమి నేర్చుకుంటారు?',
+      learnItems: [
+        'ఫిబొనాచీ సంఖ్యలు గోల్డెన్ రేషియో φ ≈ 1.618 కు ఎలా చేరుతాయో మరియు పువ్వులో గింజలు ఎలా అమరతాయో చూడటం.',
+        'సరళ పునరావృత నియమాలతో అనంత వివరాలు గల ఫ్రాక్టల్స్ ఎలా రూపొందుతాయో గమనించడం.',
+        'ఎరటోస్తనీస్ జల్లెడతో ప్రధాన సంఖ్యలను వేరు చేయడం మరియు పాస్కల్ త్రిభుజంలో దాగిన ఫ్రాక్టల్ చూడటం.'
+      ],
+      tabs: { fib: 'ఫిబొనాచీ & గోల్డెన్ రేషియో', frac: 'ఫ్రాక్టల్స్ ప్రయోగం', prime: 'ప్రధాన సంఖ్యలు & పాస్కల్ త్రిభుజం' },
+      resetBtn: '↺ రీసెట్', ctrlHeading: 'నియంత్రణలు',
+      tipText: 'పొద్దుతిరుగుడు కోణాన్ని 137.5° నుండి కేవలం 0.5° మార్చి చూడండి — గింజల అమరిక వెంటనే చీలిపోతుంది!',
+      explainTitle: '💡 గణిత వివరణ', realWorldTitle: '🌍 నిజ జీవిత ఉపయోగాలు', factsTitle: '✨ ఆసక్తికరమైన విషయాలు',
+      footerText: 'శన్ముఖన్ · లహరి సైన్స్ ల్యాబ్ · ', footerBack: 'సులభమైన గణితం కు తిరిగి',
+      modes: {
+        fib: {
+          hint: 'ఫిబొనాచీ స్పైరల్ మరియు పొద్దుతిరుగుడు గింజల అమరిక (137.5° బంగారు కోణం) మధ్య మారండి.',
+          explain: 'ప్రతి ఫిబొనాచీ సంఖ్య దాని ముందు రెండు సంఖ్యల మొత్తం (1, 1, 2, 3, 5, 8, 13…). వరుస సంఖ్యల నిష్పత్తి గోల్డెన్ రేషియో φ ≈ 1.61803 కు చేరుతుంది. ప్రతి గింజను 137.51° తిప్పడం వల్ల ఖాళీలు లేకుండా గరిష్ట గింజలు అమరుతాయి.',
+          formula: 'F(n) = F(n−1) + F(n−2)   |   φ = (1 + √5)/2 ≈ 1.61803',
+          realWorld: [
+            'పొద్దుతిరుగుడు పువ్వులు, పైన్ కోన్లు, అనాసపండు గింజలు 137.5° కోణంలో అమరి గరిష్ట సూర్యరశ్మిని పొందుతాయి.',
+            'కంప్యూటర్ సైన్స్‌లో ఫిబొనాచీ శోధన మరియు హీప్ డేటా స్ట్రక్చర్లు వాడతారు.'
+          ],
+          facts: [
+            'భారతీయ పండితులు పింగళుడు (క్రీ.పూ. 300) మరియు హేమచంద్రుడు (1150) ఫిబొనాచీ కంటే శతాబ్దాల ముందే ఈ సంఖ్యలను సంస్కృత ఛందస్సులో వివరించారు!',
+            '137.5° నుండి 0.3° మారినా పొద్దుతిరుగుడు గింజల మధ్య ఖాళీలు ఏర్పడతాయి.'
+          ],
+          viewLbl: 'దృశ్య రూపం', vSpiral: 'బంగారు స్పైరల్', vFlower: 'పొద్దుతిరుగుడు గింజలు',
+          lblN: 'ఫిబొనాచీ పదాలు (n)', lblAngle: 'తిరిగే కోణం (°)', lblSeeds: 'గింజల సంఖ్య',
+          btnGold: 'బంగారు కోణానికి సెట్ చేయి (137.51°)',
+          mFn: 'F(n)', mRatio: 'F(n) / F(n−1)', mPhi: 'ఖచ్చితమైన φ', mDiff: 'φ తో తేడా',
+          insight: (view, n, fn, ratio, angle) =>
+            view === 'spiral'
+              ? `<strong>మార్పు ఫలితం:</strong> n = ${n} వద్ద F(${n}) = ${fn}, నిష్పత్తి F(${n})/F(${n-1}) = <strong>${ratio.toFixed(5)}</strong> (ఖచ్చితమైన φ = 1.61803).`
+              : `<strong>మార్పు ఫలితం:</strong> <strong>${angle.toFixed(2)}°</strong> కోణం వద్ద ` + (Math.abs(angle - 137.51) < 0.4 ? 'గింజలు ఖాళీలు లేకుండా అద్భుతంగా అమరుతున్నాయి!' : 'గింజల మధ్య ఖాళీ గీతలు ఏర్పడటాన్ని గమనించండి!')
+        },
+        frac: {
+          hint: 'సియెర్పిన్స్కీ త్రిభుజం, కోచ్ మంచుపువ్వు, లేదా ఫ్రాక్టల్ చెట్టు ఎంచుకొని లోతు (depth) పెంచండి.',
+          explain: 'ఒకే నియమాన్ని చిన్న చిన్న స్థాయిలలో పునరావృతం చేస్తూ నిర్మించే ఆకారమే ఫ్రాక్టల్. కోచ్ మంచుపువ్వు వైశాల్యం పరిమితమే అయినా, ప్రతి దశలో దాని చుట్టుకొలత ×4/3 పెరుగుతూ అనంతానికి చేరుతుంది!',
+          formula: 'సియెర్పిన్స్కీ త్రిభుజాలు = 3ᵈ   |   కోచ్ చుట్టుకొలత = (4/3)ᵈ × P₀',
+          realWorld: [
+            'స్మార్ట్‌ఫోన్ యాంటెనాలు చిన్న స్థలంలో అనేక ఫ్రీక్వెన్సీలు అందుకోవడానికి ఫ్రాక్టల్ ఆకారాలను వాడతాయి.',
+            'ఊపిరితిత్తులు, రక్తనాళాలు, నదీ డెల్టాలు, మెరుపులు ఫ్రాక్టల్ శాఖలను కలిగి ఉంటాయి.'
+          ],
+          facts: [
+            'సియెర్పిన్స్కీ త్రిభుజం పరిమాణం 1 లేదా 2 కాదు — అది భిన్న పరిమాణం: log(3)/log(2) ≈ 1.585!',
+            'సినిమా గ్రాఫిక్స్‌లో పర్వతాలు, మేఘాలు, చెట్లను ఫ్రాక్టల్స్‌తో సృష్టిస్తారు.'
+          ],
+          typeLbl: 'ఫ్రాక్టల్ రకం',
+          types: { sierp: 'సియెర్పిన్స్కీ త్రిభుజం', koch: 'కోచ్ మంచుపువ్వు', tree: 'ఫ్రాక్టల్ చెట్టు' },
+          lblDepth: 'పునరావృత లోతు (d)', lblAngle: 'కొమ్మ కోణం (°)',
+          mDepth: 'లోతు', mElems: 'ఉప భాగాలు', mDim: 'ఫ్రాక్టల్ పరిమాణం', mScale: 'చుట్టుకొలత / చివర్లు',
+          insight: (type, d, count) =>
+            type === 'sierp' ? `<strong>మార్పు ఫలితం:</strong> లోతు ${d} లో <strong>${count}</strong> స్వయం-సదృశ త్రిభుజాలు ఏర్పడ్డాయి.`
+            : (type === 'koch' ? `<strong>మార్పు ఫలితం:</strong> లోతు ${d} లో <strong>${count}</strong> రేఖాఖండాలు — చుట్టుకొలత మొదటి త్రిభుజానికి ${(Math.pow(4/3, d)).toFixed(2)}× పెరిగింది!`
+            : `<strong>మార్పు ఫలితం:</strong> లోతు ${d} లో ఒకే సరళ నియమంతో <strong>${count}</strong> కొమ్మలు ఏర్పడ్డాయి.`)
+        },
+        prime: {
+          hint: '1–100 ప్రధాన సంఖ్యలను ఎరటోస్తనీస్ జల్లెడతో వేరు చేయండి, లేదా పాస్కల్ త్రిభుజంలోని నమూనాలను చూడండి!',
+          explain: '1 మరియు తనతో మాత్రమే భాగించబడే సంఖ్య (> 1) ప్రధాన సంఖ్య. 2, 3, 5, 7 గుణిజాలను తొలగిస్తే 100 లోపు మిగిలినవన్నీ ప్రధాన సంఖ్యలే! పాస్కల్ త్రిభుజంలో బేసి సంఖ్యలను రంగు వేస్తే సియెర్పిన్స్కీ ఫ్రాక్టల్ కనిపిస్తుంది!',
+          formula: 'C(n, k) = C(n−1, k−1) + C(n−1, k)   |   వరుస మొత్తం = 2ⁿ',
+          realWorld: [
+            'ఇంటర్నెట్ భద్రత (HTTPS / RSA ఎన్క్రిప్షన్) భారీ ప్రధాన సంఖ్యల గుణకారంపై ఆధారపడి ఉంటుంది.',
+            'సంభావ్యత మరియు కాంబినేటరిక్స్‌లో పాస్కల్ త్రిభుజం విస్తృతంగా ఉపయోగపడుతుంది.'
+          ],
+          facts: [
+            'ప్రాచీన భారతీయ పండితులు పాస్కల్ కంటే 1,500 ఏళ్ళ ముందే దీనిని "మేరు ప్రస్తారం" అని పిలిచారు!',
+            '1 నుండి 100 మధ్య ఖచ్చితంగా 25 ప్రధాన సంఖ్యలు ఉన్నాయి.'
+          ],
+          subLbl: 'అన్వేషణ ఎంచుకోండి', subSieve: 'ప్రధాన సంఖ్యల జల్లెడ (1–100)', subPascal: 'పాస్కల్ త్రిభుజం',
+          sieveLbl: 'గుణిజాలను తొలగించు:', pModeLbl: 'నమూనా హైలైట్:',
+          pModes: { odd: 'బేసి సంఖ్యలు (ఫ్రాక్టల్!)', sum: 'వరుస మొత్తాలు (2ⁿ)', fib: 'ఫిబొనాచీ కర్ణాలు' },
+          lblRows: 'వరుసలు',
+          mPrimes: 'మిగిలిన సంఖ్యలు', mComp: 'తొలగించినవి', mLargest: 'పెద్ద ప్రధాన సంఖ్య', mDensity: 'ప్రధాన %',
+          mRows: 'వరుసలు', mRowSum: 'చివరి వరుస మొత్తం', mOddCount: 'బేసి సంఖ్యలు',
+          insight: (sub, step, primesLeft, rows, pMode) =>
+            sub === 'sieve'
+              ? `<strong>మార్పు ఫలితం:</strong> ${step === 1 ? 'ఇంకా ఏవీ తొలగించలేదు' : step + ' వరకు గుణిజాలను తొలగించగా'} <strong>${primesLeft}</strong> సంఖ్యలు మిగిలాయి. ` + (step >= 7 ? '7 వరకు జల్లెడ పట్టిన తర్వాత మిగిలిన 25 సంఖ్యలూ ఖచ్చితంగా ప్రధాన సంఖ్యలే!' : '7 వరకు ఎంచుకొని అన్ని సంయుక్త సంఖ్యలను తొలగించండి.')
+              : `<strong>మార్పు ఫలితం:</strong> పాస్కల్ త్రిభుజం ${rows} వరుసలు. ` + (pMode === 'odd' ? 'బేసి సంఖ్యలు సియెర్పిన్స్కీ ఫ్రాక్టల్‌ను ఏర్పరచడం గమనించండి!' : (pMode === 'sum' ? `వరుస ${rows-1} మొత్తం = 2^${rows-1} = ${Math.pow(2, rows-1)}.` : 'కర్ణాల మొత్తాలు ఫిబొనాచీ సంఖ్యలు 1, 1, 2, 3, 5, 8, 13… ఇస్తాయి!'))
+        }
+      }
+    }
+  };
+  function tr() { return I18N[LANG]; }
+
+  const state = {
+    mode: 'fib',
+    fib: { view: 'flower', n: 9, angle: 137.51, seeds: 260 },
+    frac: { type: 'sierp', depth: 4, angle: 26 },
+    prime: { sub: 'sieve', step: 7, rows: 12, pMode: 'odd' }
+  };
+
+  const canvas = document.getElementById('scene');
+  const ctx = canvas.getContext('2d');
+  let W = 800, H = 500, dpr = 1;
+
+  function resizeCanvas() {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = Math.max(300, Math.round(rect.width));
+    H = Math.max(220, Math.round(rect.height));
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    draw();
+  }
+
+  function fibList(n) {
+    const a = [1, 1];
+    for (let i = 2; i < n; i++) a.push(a[i - 1] + a[i - 2]);
+    return a.slice(0, n);
+  }
+
+  function drawFib() {
+    const { view, n, angle, seeds } = state.fib;
+    ctx.clearRect(0, 0, W, H);
+    if (view === 'flower') {
+      const cx = W / 2, cy = H / 2;
+      const maxR = Math.min(W, H) * 0.44;
+      const radStep = (angle * Math.PI) / 180;
+      for (let i = 0; i < seeds; i++) {
+        const r = maxR * Math.sqrt(i / seeds);
+        const th = i * radStep;
+        const x = cx + Math.cos(th) * r;
+        const y = cy + Math.sin(th) * r;
+        const hue = 36 + (i / seeds) * 145;
+        ctx.fillStyle = `hsl(${hue}, 82%, 62%)`;
+        ctx.beginPath(); ctx.arc(x, y, 2.5 + (i / seeds) * 2.5, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.fillStyle = '#FDE68A'; ctx.font = '700 12px "Space Grotesk", sans-serif'; ctx.textAlign = 'left';
+      ctx.fillText(`θ = ${angle.toFixed(2)}°  (φ-angle = 137.51°)`, 14, 24);
+    } else {
+      // Fibonacci tiling squares + spiral
+      const F = fibList(n);
+      let boxes = [{ x: 0, y: 0, s: 1, dir: 0 }];
+      let minX = 0, minY = 0, maxX = 1, maxY = 1;
+      for (let i = 1; i < F.length; i++) {
+        const s = F[i], dir = i % 4;
+        let x = 0, y = 0;
+        if (dir === 1) { x = maxX; y = minY; maxX += s; }
+        else if (dir === 2) { x = minX; y = minY - s; minY -= s; }
+        else if (dir === 3) { x = minX - s; y = minY; minX -= s; }
+        else { x = minX; y = maxY; maxY += s; }
+        boxes.push({ x, y, s, dir });
+      }
+      const bw = maxX - minX, bh = maxY - minY;
+      const sc = Math.min((W - 48) / bw, (H - 48) / bh);
+      const ox = (W - bw * sc) / 2 - minX * sc;
+      const oy = (H - bh * sc) / 2 - minY * sc;
+      const cols = ['#3B82F6','#10B981','#F59E0B','#EC4899','#8B5CF6','#06B6D4'];
+      boxes.forEach((b, idx) => {
+        const px = ox + b.x * sc, py = oy + b.y * sc, ps = b.s * sc;
+        ctx.fillStyle = cols[idx % cols.length] + '38';
+        ctx.strokeStyle = cols[idx % cols.length]; ctx.lineWidth = 1.8;
+        ctx.fillRect(px, py, ps, ps); ctx.strokeRect(px, py, ps, ps);
+        if (ps > 20) {
+          ctx.fillStyle = '#E2E8F0'; ctx.font = `700 ${Math.min(18, ps * 0.35)}px "Space Grotesk", sans-serif`;
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(String(b.s), px + ps / 2, py + ps / 2);
+        }
+        // Quarter arc for golden spiral
+        ctx.strokeStyle = '#FBBF24'; ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        if (b.dir === 0) ctx.arc(px + ps, py, ps, Math.PI / 2, Math.PI);
+        else if (b.dir === 1) ctx.arc(px, py, ps, 0, Math.PI / 2);
+        else if (b.dir === 2) ctx.arc(px, py + ps, ps, -Math.PI / 2, 0);
+        else ctx.arc(px + ps, py + ps, ps, Math.PI, Math.PI * 1.5);
+        ctx.stroke();
+      });
+    }
+  }
+
+  function drawFractals() {
+    const { type, depth, angle } = state.frac;
+    ctx.clearRect(0, 0, W, H);
+    if (type === 'sierp') {
+      const size = Math.min(W * 0.72, H * 0.86);
+      const h = size * Math.sqrt(3) / 2;
+      const top = [W / 2, (H - h) / 2];
+      const left = [W / 2 - size / 2, (H + h) / 2];
+      const right = [W / 2 + size / 2, (H + h) / 2];
+      function rec(a, b, c, d) {
+        if (d === 0) {
+          ctx.fillStyle = '#38BDF8';
+          ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.lineTo(c[0], c[1]); ctx.closePath(); ctx.fill();
+          return;
+        }
+        const ab = [(a[0]+b[0])/2, (a[1]+b[1])/2];
+        const bc = [(b[0]+c[0])/2, (b[1]+c[1])/2];
+        const ca = [(c[0]+a[0])/2, (c[1]+a[1])/2];
+        rec(a, ab, ca, d - 1); rec(ab, b, bc, d - 1); rec(ca, bc, c, d - 1);
+      }
+      rec(top, left, right, Math.min(depth, 6));
+    } else if (type === 'koch') {
+      const r = Math.min(W, H) * 0.39;
+      const cx = W / 2, cy = H / 2 + 8;
+      let pts = [];
+      for (let i = 0; i < 3; i++) {
+        const a = -Math.PI / 2 + (i * Math.PI * 2) / 3;
+        pts.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]);
+      }
+      const steps = Math.min(depth, 4);
+      for (let s = 0; s < steps; s++) {
+        const next = [];
+        for (let i = 0; i < pts.length; i++) {
+          const p1 = pts[i], p2 = pts[(i + 1) % pts.length];
+          const dx = p2[0] - p1[0], dy = p2[1] - p1[1];
+          const a = [p1[0] + dx / 3, p1[1] + dy / 3];
+          const b = [p1[0] + (2 * dx) / 3, p1[1] + (2 * dy) / 3];
+          const cos60 = 0.5, sin60 = Math.sqrt(3) / 2;
+          const vx = dx / 3, vy = dy / 3;
+          const peak = [a[0] + vx * cos60 + vy * sin60, a[1] - vx * sin60 + vy * cos60];
+          next.push(p1, a, peak, b);
+        }
+        pts = next;
+      }
+      ctx.fillStyle = 'rgba(56, 189, 248, .22)';
+      ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 2;
+      ctx.beginPath();
+      pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]));
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+    } else {
+      const len = Math.min(W, H) * 0.27;
+      const maxD = Math.min(depth + 3, 10);
+      const rad = (angle * Math.PI) / 180;
+      function branch(x, y, l, th, d) {
+        if (d === 0) return;
+        const x2 = x + Math.cos(th) * l, y2 = y + Math.sin(th) * l;
+        ctx.strokeStyle = d <= 2 ? '#34D399' : '#F59E0B';
+        ctx.lineWidth = Math.max(1, d * 0.9);
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x2, y2); ctx.stroke();
+        branch(x2, y2, l * 0.72, th - rad, d - 1);
+        branch(x2, y2, l * 0.72, th + rad, d - 1);
+      }
+      branch(W / 2, H - 22, len, -Math.PI / 2, maxD);
+    }
+  }
+
+  function sieveState(step) {
+    const eliminated = new Array(101).fill(false);
+    eliminated[1] = true;
+    const primes = [2, 3, 5, 7];
+    primes.forEach(p => {
+      if (step >= p) {
+        for (let m = p * p; m <= 100; m += p) eliminated[m] = true;
+      }
+    });
+    return eliminated;
+  }
+
+  function drawPrimeOrPascal() {
+    const { sub, step, rows, pMode } = state.prime;
+    ctx.clearRect(0, 0, W, H);
+    if (sub === 'sieve') {
+      const elim = sieveState(step);
+      const pad = 20;
+      const cellW = (W - pad * 2) / 10;
+      const cellH = (H - pad * 2) / 10;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      for (let n = 1; n <= 100; n++) {
+        const r = Math.floor((n - 1) / 10), c = (n - 1) % 10;
+        const x = pad + c * cellW, y = pad + r * cellH;
+        const isOut = elim[n];
+        ctx.fillStyle = n === 1 ? 'rgba(148,163,184,.12)' : (isOut ? 'rgba(239,68,68,.12)' : 'rgba(52,211,153,.32)');
+        ctx.strokeStyle = isOut ? 'rgba(255,255,255,.08)' : '#34D399';
+        ctx.lineWidth = 1.2;
+        ctx.fillRect(x + 2, y + 2, cellW - 4, cellH - 4);
+        ctx.strokeRect(x + 2, y + 2, cellW - 4, cellH - 4);
+        ctx.fillStyle = isOut ? '#64748B' : '#ECFDF5';
+        ctx.font = `700 ${Math.min(13, cellH * 0.48)}px "Space Grotesk", sans-serif`;
+        ctx.fillText(String(n), x + cellW / 2, y + cellH / 2);
+      }
+    } else {
+      // Pascal's Triangle
+      const tri = [];
+      for (let r = 0; r < rows; r++) {
+        tri[r] = [];
+        for (let c = 0; c <= r; c++) {
+          tri[r][c] = (c === 0 || c === r) ? 1 : tri[r - 1][c - 1] + tri[r - 1][c];
+        }
+      }
+      const padY = 20;
+      const rowH = (H - padY * 2) / rows;
+      const colW = Math.min(rowH * 1.15, (W - 40) / (rows + 1));
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      for (let r = 0; r < rows; r++) {
+        const rowWidth = (r + 1) * colW;
+        const startX = (W - rowWidth) / 2 + colW / 2;
+        const cy = padY + r * rowH + rowH / 2;
+        for (let c = 0; c <= r; c++) {
+          const val = tri[r][c];
+          const cx = startX + c * colW;
+          let fill = 'rgba(148,163,184,.18)', stroke = 'rgba(148,163,184,.35)', txt = '#CBD5E1';
+          if (pMode === 'odd' && val % 2 === 1) {
+            fill = 'rgba(56,189,248,.62)'; stroke = '#7DD3FC'; txt = '#FFFFFF';
+          } else if (pMode === 'sum' && r === rows - 1) {
+            fill = 'rgba(251,191,36,.45)'; stroke = '#FBBF24'; txt = '#FEF3C7';
+          } else if (pMode === 'fib' && (r + c) === Math.min(rows - 1, 7)) {
+            fill = 'rgba(52,211,153,.55)'; stroke = '#34D399'; txt = '#FFFFFF';
+          }
+          const rad = Math.max(8, Math.min(colW, rowH) * 0.44);
+          ctx.fillStyle = fill; ctx.strokeStyle = stroke; ctx.lineWidth = 1.2;
+          ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          if (rad >= 11) {
+            ctx.fillStyle = txt; ctx.font = `700 ${Math.min(11, rad * 0.72)}px "Space Grotesk", sans-serif`;
+            ctx.fillText(val > 999 ? '•' : String(val), cx, cy);
+          }
+        }
+      }
+    }
+  }
+
+  function updateReadoutsAndInsight() {
+    const readouts = document.getElementById('readouts');
+    const insight = document.getElementById('insightBox');
+    const m = tr().modes[state.mode];
+
+    if (state.mode === 'fib') {
+      const { view, n, angle } = state.fib;
+      const F = fibList(n);
+      const fn = F[n - 1], prev = F[n - 2] || 1, ratio = fn / prev;
+      const phi = (1 + Math.sqrt(5)) / 2;
+      readouts.innerHTML = `
+        <div class="metric"><div class="k">${m.mFn}</div><div class="v">${fn}</div></div>
+        <div class="metric"><div class="k">${m.mRatio}</div><div class="v">${ratio.toFixed(5)}</div></div>
+        <div class="metric"><div class="k">${m.mPhi}</div><div class="v">1.61803</div></div>
+        <div class="metric"><div class="k">${m.mDiff}</div><div class="v">${Math.abs(ratio - phi).toFixed(5)}</div></div>`;
+      insight.innerHTML = m.insight(view, n, fn, ratio, angle);
+    } else if (state.mode === 'frac') {
+      const { type, depth } = state.frac;
+      let count = 0, dim = '1.585', scale = '';
+      if (type === 'sierp') { const d = Math.min(depth, 6); count = Math.pow(3, d); dim = '1.585'; scale = `3^${d}`; }
+      else if (type === 'koch') { const d = Math.min(depth, 4); count = 3 * Math.pow(4, d); dim = '1.262'; scale = Math.pow(4 / 3, d).toFixed(2) + '×'; }
+      else { const d = Math.min(depth + 3, 10); count = Math.pow(2, d) - 1; dim = '~1.4–1.8'; scale = `${Math.pow(2, d - 1)}`; }
+      readouts.innerHTML = `
+        <div class="metric"><div class="k">${m.mDepth}</div><div class="v">${depth}</div></div>
+        <div class="metric"><div class="k">${m.mElems}</div><div class="v">${count}</div></div>
+        <div class="metric"><div class="k">${m.mDim}</div><div class="v">${dim}</div></div>
+        <div class="metric"><div class="k">${m.mScale}</div><div class="v">${scale}</div></div>`;
+      insight.innerHTML = m.insight(type, depth, count);
+    } else {
+      const { sub, step, rows, pMode } = state.prime;
+      if (sub === 'sieve') {
+        const elim = sieveState(step);
+        let left = 0, largest = 2;
+        for (let n = 2; n <= 100; n++) if (!elim[n]) { left++; largest = n; }
+        readouts.innerHTML = `
+          <div class="metric"><div class="k">${m.mPrimes}</div><div class="v">${left}</div></div>
+          <div class="metric"><div class="k">${m.mComp}</div><div class="v">${99 - left}</div></div>
+          <div class="metric"><div class="k">${m.mLargest}</div><div class="v">${largest}</div></div>
+          <div class="metric"><div class="k">${m.mDensity}</div><div class="v">${left}%</div></div>`;
+        insight.innerHTML = m.insight(sub, step, left, rows, pMode);
+      } else {
+        let oddCnt = 0;
+        const tri = [];
+        for (let r = 0; r < rows; r++) {
+          tri[r] = [];
+          for (let c = 0; c <= r; c++) {
+            tri[r][c] = (c === 0 || c === r) ? 1 : tri[r - 1][c - 1] + tri[r - 1][c];
+            if (tri[r][c] % 2 === 1) oddCnt++;
+          }
+        }
+        readouts.innerHTML = `
+          <div class="metric"><div class="k">${m.mRows}</div><div class="v">${rows}</div></div>
+          <div class="metric"><div class="k">${m.mRowSum}</div><div class="v">${Math.pow(2, rows - 1)}</div></div>
+          <div class="metric"><div class="k">${m.mOddCount}</div><div class="v">${oddCnt}</div></div>`;
+        insight.innerHTML = m.insight(sub, step, 0, rows, pMode);
+      }
+    }
+  }
+
+  function renderControls() {
+    const host = document.getElementById('controlsHost');
+    const m = tr().modes[state.mode];
+    if (state.mode === 'fib') {
+      const { view, n, angle, seeds } = state.fib;
+      host.innerHTML = `
+        <div class="ctrl-group"><div class="ctrl-label"><span>${m.viewLbl}</span></div>
+          <div class="btn-row">
+            <button type="button" class="chip-btn ${view==='flower'?'active':''}" id="vFl">${m.vFlower}</button>
+            <button type="button" class="chip-btn ${view==='spiral'?'active':''}" id="vSp">${m.vSpiral}</button>
+          </div>
+        </div>
+        ${view === 'spiral' ? `
+          <div class="ctrl-group"><div class="ctrl-label"><label for="slN">${m.lblN}</label><span class="ctrl-val" id="vN">${n}</span></div>
+            <input type="range" id="slN" min="3" max="12" step="1" value="${n}"></div>` : `
+          <div class="ctrl-group"><div class="ctrl-label"><label for="slAng">${m.lblAngle}</label><span class="ctrl-val" id="vAng">${angle.toFixed(2)}°</span></div>
+            <input type="range" id="slAng" min="130" max="145" step="0.05" value="${angle}"></div>
+          <div class="ctrl-group"><div class="ctrl-label"><label for="slSeeds">${m.lblSeeds}</label><span class="ctrl-val" id="vSeeds">${seeds}</span></div>
+            <input type="range" id="slSeeds" min="50" max="500" step="10" value="${seeds}"></div>
+          <button type="button" class="chip-btn" id="btnGold">${m.btnGold}</button>`}`;
+      host.querySelector('#vFl').addEventListener('click', () => { state.fib.view = 'flower'; renderControls(); draw(); });
+      host.querySelector('#vSp').addEventListener('click', () => { state.fib.view = 'spiral'; renderControls(); draw(); });
+      const slN = host.querySelector('#slN');
+      if (slN) slN.addEventListener('input', e => { state.fib.n = +e.target.value; host.querySelector('#vN').textContent = state.fib.n; draw(); });
+      const slAng = host.querySelector('#slAng');
+      if (slAng) slAng.addEventListener('input', e => { state.fib.angle = +e.target.value; host.querySelector('#vAng').textContent = state.fib.angle.toFixed(2) + '°'; draw(); });
+      const slSeeds = host.querySelector('#slSeeds');
+      if (slSeeds) slSeeds.addEventListener('input', e => { state.fib.seeds = +e.target.value; host.querySelector('#vSeeds').textContent = state.fib.seeds; draw(); });
+      const btnGold = host.querySelector('#btnGold');
+      if (btnGold) btnGold.addEventListener('click', () => { state.fib.angle = 137.51; renderControls(); draw(); });
+    } else if (state.mode === 'frac') {
+      const { type, depth, angle } = state.frac;
+      const maxD = type === 'koch' ? 4 : 6;
+      host.innerHTML = `
+        <div class="ctrl-group"><div class="ctrl-label"><span>${m.typeLbl}</span></div>
+          <div class="btn-row">
+            ${Object.entries(m.types).map(([k, label]) => `<button type="button" class="chip-btn ${type===k?'active':''}" data-ft="${k}">${label}</button>`).join('')}
+          </div>
+        </div>
+        <div class="ctrl-group"><div class="ctrl-label"><label for="slD">${m.lblDepth}</label><span class="ctrl-val" id="vD">${Math.min(depth, maxD)}</span></div>
+          <input type="range" id="slD" min="0" max="${maxD}" step="1" value="${Math.min(depth, maxD)}"></div>
+        ${type === 'tree' ? `<div class="ctrl-group"><div class="ctrl-label"><label for="slTA">${m.lblAngle}</label><span class="ctrl-val" id="vTA">${angle}°</span></div>
+          <input type="range" id="slTA" min="10" max="60" step="2" value="${angle}"></div>` : ''}`;
+      host.querySelectorAll('[data-ft]').forEach(b => b.addEventListener('click', () => { state.frac.type = b.dataset.ft; renderControls(); draw(); }));
+      host.querySelector('#slD').addEventListener('input', e => { state.frac.depth = +e.target.value; host.querySelector('#vD').textContent = state.frac.depth; draw(); });
+      const slTA = host.querySelector('#slTA');
+      if (slTA) slTA.addEventListener('input', e => { state.frac.angle = +e.target.value; host.querySelector('#vTA').textContent = state.frac.angle + '°'; draw(); });
+    } else {
+      const { sub, step, rows, pMode } = state.prime;
+      host.innerHTML = `
+        <div class="ctrl-group"><div class="ctrl-label"><span>${m.subLbl}</span></div>
+          <div class="btn-row">
+            <button type="button" class="chip-btn ${sub==='sieve'?'active':''}" id="bSieve">${m.subSieve}</button>
+            <button type="button" class="chip-btn ${sub==='pascal'?'active':''}" id="bPascal">${m.subPascal}</button>
+          </div>
+        </div>
+        ${sub === 'sieve' ? `
+          <div class="ctrl-group"><div class="ctrl-label"><span>${m.sieveLbl}</span></div>
+            <div class="btn-row">
+              ${[1, 2, 3, 5, 7].map(s => `<button type="button" class="chip-btn ${step===s?'active':''}" data-sv="${s}">${s === 1 ? 'None' : '≤ ' + s}</button>`).join('')}
+            </div>
+          </div>` : `
+          <div class="ctrl-group"><div class="ctrl-label"><label for="slRows">${m.lblRows}</label><span class="ctrl-val" id="vRows">${rows}</span></div>
+            <input type="range" id="slRows" min="5" max="16" step="1" value="${rows}"></div>
+          <div class="ctrl-group"><div class="ctrl-label"><span>${m.pModeLbl}</span></div>
+            <div class="btn-row">
+              ${Object.entries(m.pModes).map(([k, label]) => `<button type="button" class="chip-btn ${pMode===k?'active':''}" data-pm="${k}">${label}</button>`).join('')}
+            </div>
+          </div>`}`;
+      host.querySelector('#bSieve').addEventListener('click', () => { state.prime.sub = 'sieve'; renderControls(); draw(); });
+      host.querySelector('#bPascal').addEventListener('click', () => { state.prime.sub = 'pascal'; renderControls(); draw(); });
+      host.querySelectorAll('[data-sv]').forEach(b => b.addEventListener('click', () => { state.prime.step = +b.dataset.sv; renderControls(); draw(); }));
+      const slRows = host.querySelector('#slRows');
+      if (slRows) slRows.addEventListener('input', e => { state.prime.rows = +e.target.value; host.querySelector('#vRows').textContent = state.prime.rows; draw(); });
+      host.querySelectorAll('[data-pm]').forEach(b => b.addEventListener('click', () => { state.prime.pMode = b.dataset.pm; renderControls(); draw(); }));
+    }
+  }
+
+  function draw() {
+    if (state.mode === 'fib') drawFib();
+    else if (state.mode === 'frac') drawFractals();
+    else drawPrimeOrPascal();
+    updateReadoutsAndInsight();
+  }
+
+  function applyLanguage() {
+    const t = tr();
+    document.documentElement.lang = LANG;
+    document.getElementById('langToggle').textContent = t.langBtn;
+    document.getElementById('backLink').textContent = t.backLink;
+    document.getElementById('topicPill').textContent = t.topicPill;
+    document.getElementById('levelPill').textContent = t.levelPill;
+    document.getElementById('pageTitle').textContent = t.pageTitle;
+    document.getElementById('pageSubtitle').textContent = t.pageSubtitle;
+    document.getElementById('learnHeading').textContent = t.learnHeading;
+    document.getElementById('learnList').innerHTML = t.learnItems.map(li => `<li>${li}</li>`).join('');
+    document.getElementById('tab-fib').textContent = t.tabs.fib;
+    document.getElementById('tab-frac').textContent = t.tabs.frac;
+    document.getElementById('tab-prime').textContent = t.tabs.prime;
+    document.getElementById('resetBtn').textContent = t.resetBtn;
+    document.getElementById('ctrlHeading').textContent = t.ctrlHeading;
+    document.getElementById('ctrlTip').textContent = t.tipText;
+    document.getElementById('explainTitle').textContent = t.explainTitle;
+    document.getElementById('realWorldTitle').textContent = t.realWorldTitle;
+    document.getElementById('factsTitle').textContent = t.factsTitle;
+    document.getElementById('footerText').textContent = t.footerText;
+    document.getElementById('footerBack').textContent = t.footerBack;
+
+    const m = t.modes[state.mode];
+    document.getElementById('stageHint').textContent = m.hint;
+    document.getElementById('explainBody').textContent = m.explain;
+    document.getElementById('formulaBox').textContent = m.formula;
+    document.getElementById('realWorldList').innerHTML = m.realWorld.map(x => `<li>${x}</li>`).join('');
+    document.getElementById('factsList').innerHTML = m.facts.map(x => `<li>${x}</li>`).join('');
+    renderControls();
+    draw();
+  }
+
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.mode = btn.dataset.mode;
+      document.querySelectorAll('.tab-btn').forEach(b => b.setAttribute('aria-selected', String(b === btn)));
+      applyLanguage();
+    });
+  });
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    if (state.mode === 'fib') state.fib = { view: 'flower', n: 9, angle: 137.51, seeds: 260 };
+    else if (state.mode === 'frac') state.frac = { type: 'sierp', depth: 4, angle: 26 };
+    else state.prime = { sub: 'sieve', step: 7, rows: 12, pMode: 'odd' };
+    renderControls(); draw();
+  });
+  document.getElementById('langToggle').addEventListener('click', () => {
+    LANG = LANG === 'en' ? 'te' : 'en';
+    try { localStorage.setItem(STORAGE_KEY, LANG); } catch (_) {}
+    applyLanguage();
+  });
+
+  window.addEventListener('resize', resizeCanvas);
+  applyLanguage();
+  resizeCanvas();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="Atomic Curiosities — powers-of-10 scale from human to quark, why atoms are empty space, inside the nucleus, everyday materials, and conceptual nuclear fusion." />
+<title>Atomic Scale, Nucleus &amp; Fusion — Lahari Science Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Telugu:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F5F4ED; --surface: #FFFFFF; --surface-2: #F0EEE5;
+    --text: #29261F; --muted: #656052; --line: rgba(41,38,31,.11); --line-strong: rgba(41,38,31,.20);
+    --accent: #DA7756; --accent-2: #BD5D3A; --atom: #0D9488; --atom-soft: rgba(13,148,136,.11);
+    --canvas-bg: #0F172A; --radius: 18px; --max: 1080px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; font-family: Inter, "Noto Sans Telugu", ui-sans-serif, system-ui, sans-serif;
+    background: radial-gradient(circle at 8% -4%, rgba(13,148,136,.09), transparent 34%), radial-gradient(circle at 92% 4%, rgba(218,119,86,.09), transparent 34%), var(--bg);
+    color: var(--text); line-height: 1.6; }
+  a { color: var(--accent-2); text-decoration: none; }
+  :focus-visible { outline: 3px solid var(--atom); outline-offset: 2px; border-radius: 6px; }
+  .container { width: min(calc(100% - 32px), var(--max)); margin: 0 auto; }
+  nav.topbar { position: sticky; top: 0; z-index: 30; backdrop-filter: blur(16px); background: rgba(245,244,237,.92); border-bottom: 1px solid var(--line); }
+  .nav-inner { min-height: 62px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 8px 0; }
+  .nav-left { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .brand { display: inline-flex; align-items: center; gap: 8px; font-family: "Space Grotesk", Inter, sans-serif; font-weight: 700; font-size: 1rem; color: var(--text); }
+  .brand-mark { width: 18px; height: 18px; border-radius: 5px; background: var(--accent); flex: none; }
+  .back-link { display: inline-flex; align-items: center; gap: 6px; font-size: .88rem; font-weight: 600; color: var(--muted); padding: 6px 12px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line); }
+  .back-link:hover { color: var(--text); border-color: var(--line-strong); }
+  .lang-toggle { min-height: 40px; padding: 8px 16px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--text); font-size: .85rem; font-weight: 600; font-family: inherit; cursor: pointer; }
+  .lang-toggle:hover { border-color: var(--accent); background: rgba(218,119,86,.08); }
+
+  header.hero { padding: 28px 0 18px; }
+  .meta-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+  .pill { display: inline-flex; align-items: center; font-size: .78rem; font-weight: 700; padding: 4px 11px; border-radius: 999px; background: var(--atom-soft); color: #0F766E; }
+  .pill.level { background: rgba(185,28,28,.11); color: #991B1B; }
+  h1 { font-family: "Space Grotesk", "Noto Sans Telugu", Inter, sans-serif; font-size: clamp(1.55rem, 1.1rem + 2vw, 2.3rem); line-height: 1.2; margin: 0 0 8px; letter-spacing: -.03em; }
+  .subtitle { color: var(--muted); font-size: clamp(.95rem, .9rem + .25vw, 1.08rem); margin: 0; max-width: 780px; }
+
+  .learn-box { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; margin: 16px 0 16px; }
+  .learn-box h2 { margin: 0 0 10px; font-size: 1rem; color: #0F766E; }
+  .learn-list { margin: 0; padding-left: 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 6px 20px; font-size: .92rem; }
+
+  .mode-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .tab-btn { min-height: 44px; padding: 10px 16px; border-radius: 12px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--text); font-family: inherit; font-size: .9rem; font-weight: 700; cursor: pointer; }
+  .tab-btn:hover { border-color: var(--atom); }
+  .tab-btn[aria-selected="true"] { background: var(--atom); color: #fff; border-color: var(--atom); box-shadow: 0 6px 18px -6px rgba(13,148,136,.45); }
+
+  .lab-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(280px, 1fr); gap: 18px; align-items: start; }
+  .stage-card, .control-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; box-shadow: 0 2px 10px rgba(41,38,31,.04); }
+  .stage-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+  .instruction-bar { font-size: .86rem; color: var(--muted); }
+  .canvas-wrap { position: relative; width: 100%; aspect-ratio: 16 / 10; background: var(--canvas-bg); border-radius: 12px; overflow: hidden; }
+  canvas { display: block; width: 100%; height: 100%; }
+
+  .readout-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(115px, 1fr)); gap: 10px; margin-top: 12px; }
+  .metric { background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+  .metric .k { font-size: .73rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .metric .v { font-family: "Space Grotesk", monospace; font-size: .98rem; font-weight: 700; color: var(--text); margin-top: 2px; }
+
+  .control-card h2 { margin: 0 0 12px; font-size: 1.02rem; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .ctrl-group { margin-bottom: 14px; }
+  .ctrl-label { display: flex; justify-content: space-between; align-items: center; font-size: .88rem; font-weight: 600; margin-bottom: 6px; gap: 8px; }
+  .ctrl-val { font-family: "Space Grotesk", monospace; color: var(--atom); font-weight: 700; }
+  input[type="range"] { width: 100%; height: 8px; accent-color: var(--atom); cursor: pointer; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+  .chip-btn, .action-btn { min-height: 38px; padding: 7px 13px; border-radius: 10px; border: 1px solid var(--line-strong); background: var(--surface-2); color: var(--text); font-family: inherit; font-size: .84rem; font-weight: 600; cursor: pointer; }
+  .chip-btn.active { background: var(--atom); color: #fff; border-color: var(--atom); }
+  .action-btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .action-btn.primary:hover { background: var(--accent-2); }
+  .action-btn.reset { background: var(--surface); }
+
+  .tip-btn { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--line-strong); background: var(--surface-2); color: var(--muted); font-size: .78rem; font-weight: 800; cursor: pointer; padding: 0; }
+  [popover].tip-pop { max-width: min(300px, calc(100vw - 32px)); padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line-strong); background: var(--text); color: #F9FAFB; font-size: .84rem; line-height: 1.5; box-shadow: 0 12px 28px rgba(0,0,0,.25); }
+  @supports (position-area: block-end) { [popover].tip-pop { inset: auto; margin: 6px 0 0; position-area: block-end; position-try-fallbacks: flip-block, flip-inline; } }
+
+  .dynamic-insight { margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: var(--atom-soft); border-left: 4px solid var(--atom); font-size: .89rem; line-height: 1.5; }
+  .dynamic-insight strong { color: #0F766E; }
+
+  .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin: 24px 0 42px; }
+  .info-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
+  .info-card h3 { margin: 0 0 8px; font-size: 1rem; }
+  .info-card p, .info-card li { margin: 0; color: var(--muted); font-size: .91rem; line-height: 1.55; }
+  .info-card ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 6px; }
+  .formula-box { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: var(--surface-2); font-family: "Space Grotesk", monospace; font-size: .88rem; font-weight: 600; color: var(--text); }
+
+  footer { padding: 24px 0 40px; border-top: 1px solid var(--line); color: var(--muted); font-size: .86rem; text-align: center; }
+  @media (max-width: 860px) { .lab-grid { grid-template-columns: 1fr; } }
+  @media (max-width: 520px) { .canvas-wrap { aspect-ratio: 4 / 3; } .container { width: calc(100% - 24px); } }
+</style>
+</head>
+<body>
+
+<nav class="topbar" aria-label="Primary navigation">
+  <div class="container nav-inner">
+    <div class="nav-left">
+      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span>Shanmukhan</a>
+      <a class="back-link" href="category-atoms.html" id="backLink">← Atoms &amp; Matter</a>
+    </div>
+    <button type="button" class="lang-toggle" id="langToggle">తెలుగు</button>
+  </div>
+</nav>
+
+<main class="container">
+  <header class="hero">
+    <div class="meta-row">
+      <span class="pill" id="topicPill">Scientific Curiosities</span>
+      <span class="pill level" id="levelPill">Advanced</span>
+    </div>
+    <h1 id="pageTitle">✨ Atomic Scale, Nucleus &amp; Fusion</h1>
+    <p class="subtitle" id="pageSubtitle">Zoom across 18 orders of magnitude from a human down to a quark, see how carbon atoms form both soft graphite and hard diamond, and trigger conceptual nuclear fusion!</p>
+  </header>
+
+  <section class="learn-box" aria-labelledby="learnHeading">
+    <h2 id="learnHeading">🎯 What will you learn?</h2>
+    <ul class="learn-list" id="learnList"></ul>
+  </section>
+
+  <div class="mode-tabs" role="tablist" aria-label="Atomic curiosities modes">
+    <button type="button" class="tab-btn" role="tab" id="tab-scale" aria-selected="true" data-mode="scale">How Small &amp; Empty Space</button>
+    <button type="button" class="tab-btn" role="tab" id="tab-nucleus" aria-selected="false" data-mode="nucleus">Nucleus &amp; Materials</button>
+    <button type="button" class="tab-btn" role="tab" id="tab-fusion" aria-selected="false" data-mode="fusion">Nuclear Fusion Lab</button>
+  </div>
+
+  <section class="lab-grid" aria-label="Atomic curiosities workspace">
+    <div class="stage-card">
+      <div class="stage-header">
+        <div class="instruction-bar" id="stageHint"></div>
+        <button type="button" class="action-btn reset" id="resetBtn">↺ Reset</button>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="scene" aria-label="Interactive atomic scale and fusion canvas"></canvas>
+      </div>
+      <div class="readout-strip" id="readouts" aria-live="polite"></div>
+    </div>
+
+    <aside class="control-card" aria-labelledby="ctrlHeading">
+      <h2>
+        <span id="ctrlHeading">Controls</span>
+        <button type="button" class="tip-btn" popovertarget="ctrlTip" popovertargetaction="show" aria-label="How to explore">?</button>
+      </h2>
+      <div id="ctrlTip" popover="hint" class="tip-pop" role="tooltip"></div>
+      <div id="controlsHost"></div>
+      <div class="dynamic-insight" id="insightBox" aria-live="polite"></div>
+    </aside>
+  </section>
+
+  <section class="info-grid" aria-label="Explanations and facts">
+    <article class="info-card">
+      <h3 id="explainTitle">💡 Scientific Explanation</h3>
+      <p id="explainBody"></p>
+      <div class="formula-box" id="formulaBox"></div>
+    </article>
+    <article class="info-card">
+      <h3 id="realWorldTitle">🌍 Real-World Applications</h3>
+      <ul id="realWorldList"></ul>
+    </article>
+    <article class="info-card">
+      <h3 id="factsTitle">✨ Interesting Facts</h3>
+      <ul id="factsList"></ul>
+    </article>
+  </section>
+</main>
+
+<footer>
+  <div class="container">© <span id="year"></span> <span id="footerText">Shanmukhan · Lahari Science Lab · </span><a href="category-atoms.html" id="footerBack">Back to Atoms &amp; Matter</a></div>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+  try {
+    const probe = document.createElement('div');
+    if ('popover' in probe) {
+      probe.popover = 'hint';
+      if (probe.popover !== 'hint') {
+        document.addEventListener('beforetoggle', function (e) {
+          if (e.target && e.target.getAttribute && e.target.getAttribute('popover') === 'hint' && e.newState === 'open') e.target.popover = 'auto';
+        }, true);
+      }
+    }
+  } catch (_) {}
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  const STORAGE_KEY = 'lahari_lang';
+  let LANG = 'en';
+  try {
+    const u = new URLSearchParams(window.location.search).get('lang');
+    const s = localStorage.getItem(STORAGE_KEY);
+    if (u === 'en' || u === 'te') LANG = u;
+    else if (s === 'en' || s === 'te') LANG = s;
+  } catch (_) {}
+
+  const SCALES = [
+    { exp: 0,   size:'1.7 m',   col:'#38BDF8', en:'Human',          te:'మనిషి',            note:{en:'Our everyday scale — built from ~7 × 10²⁷ atoms.', te:'మన నిత్యజీవిత పరిమాణం — సుమారు 7 × 10²⁷ పరమాణువులతో నిర్మితం.'} },
+    { exp: -3,  size:'0.5 mm',  col:'#FBBF24', en:'Grain of Sand',  te:'ఇసుక రేణువు',       note:{en:'Visible to the naked eye, yet holds ~10¹⁹ silicon & oxygen atoms!', te:'కంటికి కనిపిస్తుంది కానీ ఇందులో ~10¹⁹ సిలికాన్ & ఆక్సిజన్ పరమాణువులు ఉంటాయి!'} },
+    { exp: -4,  size:'70 µm',   col:'#FB923C', en:'Human Hair',     te:'మనిషి వెంట్రుక',     note:{en:'About 500,000 carbon atoms wide across a single strand.', te:'ఒక్క వెంట్రుక వెడల్పులో దాదాపు 5,00,000 కార్బన్ పరమాణువులు పడతాయి.'} },
+    { exp: -5,  size:'7 µm',    col:'#F87171', en:'Red Blood Cell', te:'ఎర్ర రక్త కణం',     note:{en:'Carries ~270 million hemoglobin molecules packed with iron atoms.', te:'ఇనుము పరమాణువులు ఉన్న ~27 కోట్ల హిమోగ్లోబిన్ అణువులను మోస్తుంది.'} },
+    { exp: -7,  size:'100 nm',  col:'#A78BFA', en:'Virus',          te:'వైరస్',             note:{en:'Smaller than visible light wavelengths — needs an electron microscope.', te:'దృశ్య కాంతి తరంగదైర్ఘ్యం కంటే చిన్నది — ఎలక్ట్రాన్ మైక్రోస్కోప్ అవసరం.'} },
+    { exp: -10, size:'0.14 nm', col:'#34D399', en:'Carbon Atom',    te:'కార్బన్ పరమాణువు',  note:{en:'99.999999999999% empty space — yet electromagnetic forces make matter feel solid!', te:'99.999999999999% ఖాళీ స్థలమే — కానీ విద్యుదయస్కాంత వికర్షణ వల్ల పదార్థం గట్టిగా అనిపిస్తుంది!'} },
+    { exp: -14, size:'~5 fm',   col:'#F43F5E', en:'Atomic Nucleus', te:'పరమాణు కేంద్రకం',   note:{en:'If the atom were a 100 m cricket stadium, the nucleus would be a tiny 1 cm marble at the pitch center!', te:'పరమాణువు 100 మీ. క్రికెట్ స్టేడియం అయితే, కేంద్రకం పిచ్ మధ్యలో 1 సెం.మీ గోళీ అంత చిన్నది!'} },
+    { exp: -15, size:'0.84 fm', col:'#EF4444', en:'Single Proton',  te:'ఒక్క ప్రోటాన్',      note:{en:'Made of 2 up quarks + 1 down quark held together by gluons.', te:'గ్లూయాన్లతో బంధించబడిన 2 అప్ క్వార్క్‌లు + 1 డౌన్ క్వార్క్‌తో తయారవుతుంది.'} },
+    { exp: -18, size:'< 10⁻¹⁸ m',col:'#FDE047',en:'Quark / Electron',te:'క్వార్క్ / ఎలక్ట్రాన్',note:{en:'Point-like fundamental particles with no measured internal size yet.', te:'ఇప్పటివరకు లోపలి పరిమాణం కొలవబడని ప్రాథమిక బిందు కణాలు.'} }
+  ];
+
+  const I18N = {
+    en: {
+      langBtn: 'తెలుగు', backLink: '← Atoms & Matter',
+      topicPill: 'Scientific Curiosities', levelPill: 'Advanced',
+      pageTitle: '✨ Atomic Scale, Nucleus & Fusion',
+      pageSubtitle: 'Zoom across 18 orders of magnitude from a human down to a quark, see how carbon atoms form both soft graphite and hard diamond, and trigger conceptual nuclear fusion!',
+      learnHeading: '🎯 What will you learn?',
+      learnItems: [
+        'Just how tiny an atom and its nucleus really are (powers-of-10 & stadium analogy).',
+        'Why the strong nuclear force binds quarks and protons, and how atomic arrangement creates totally different materials (graphite vs diamond).',
+        'How extreme stellar temperatures let Deuterium and Tritium overcome repulsion to fuse and release E = mc² energy.'
+      ],
+      tabs: { scale:'How Small & Empty Space', nucleus:'Nucleus & Materials', fusion:'Nuclear Fusion Lab' },
+      resetBtn: '↺ Reset', ctrlHeading: 'Controls',
+      tipText: 'In Fusion Lab, try launching at 20 Million K (nuclei bounce apart!) vs 120 Million K (they overcome repulsion and fuse into Helium-4 + energy!).',
+      explainTitle: '💡 Scientific Explanation', realWorldTitle: '🌍 Real-World Applications', factsTitle: '✨ Interesting Facts',
+      footerText: 'Shanmukhan · Lahari Science Lab · ', footerBack: 'Back to Atoms & Matter',
+      modes: {
+        scale: {
+          hint: 'Slide through 9 zoom levels from Human (1.7 m) down to Quark (< 10⁻¹⁸ m).',
+          explain: 'Atoms are astonishingly tiny (~0.1 nm), and their nuclei are ~10,000 to 100,000 times smaller still! Even though an atom is almost entirely empty space, you don\'t fall through a chair because the negatively charged electron clouds of your atoms and the chair\'s atoms strongly repel each other (electromagnetism + quantum Pauli exclusion).',
+          formula: 'Atom ≈ 10⁻¹⁰ m   |   Nucleus ≈ 10⁻¹⁴ m   |   Ratio ≈ 1 : 10,000',
+          realWorld: [
+            'Modern microchip transistors are etched just ~2–3 nanometers wide — only about 10–15 silicon atoms across!',
+            'Scanning Tunneling Microscopes (STMs) can image and even move individual atoms on metal surfaces.'
+          ],
+          facts: [
+            'There are more atoms in a single glass of water than glasses of water in all of Earth\'s oceans!',
+            'A neutron star crushes out atomic empty space so tightly that one teaspoon of neutron star matter weighs ~1 billion tons.'
+          ],
+          lblZoom: 'Scale Level', mObj: 'Object', mSize: 'Diameter', mPower: 'Order of Mag', mRatio: 'vs Atom',
+          stadiumLbl: 'Stadium Analogy: Nucleus = 1 cm marble · Electron Cloud = 100 m stadium',
+          insight: sc => `<strong>${sc.en} (${sc.size}):</strong> ${sc.note.en}`
+        },
+        nucleus: {
+          hint: 'Compare what holds the nucleus together (quarks & strong force) OR see how identical Carbon atoms build graphite vs diamond!',
+          explain: 'Inside the nucleus, positively charged protons repel each other electrically — yet the Strong Nuclear Force (carried by gluons between quarks) is ~100× stronger at tiny distances (< 2 fm), binding nucleons together. At the atomic level, how atoms arrange determines material properties: flat sheets of Carbon slide easily (soft pencil graphite), while a rigid 3D tetrahedral network makes Earth\'s hardest natural crystal (diamond)!',
+          formula: 'Proton = uud (+1) · Neutron = udd (0)   |   Graphite vs Diamond = Pure Carbon!',
+          realWorld: [
+            'Particle accelerators like CERN\'s LHC probe quarks and gluons inside protons.',
+            'Materials scientists engineer carbon into graphene, nanotubes, graphite, and synthetic diamonds just by changing bond geometry.'
+          ],
+          facts: [
+            'Most of a proton\'s mass doesn\'t come from the quarks themselves — over 98% comes from the binding energy of the strong force (m = E/c²)!',
+            'Your pencil lead and a diamond ring are made of the exact same chemical element: Carbon.'
+          ],
+          viewLbl: 'Explore Topic', vQuarks: 'Inside the Nucleus (Quarks)', vMat: 'Everyday Materials (Graphite vs Diamond)',
+          matLbl: 'Carbon Structure', mGraph: 'Graphite (Layered Sheets)', mDiam: 'Diamond (3D Tetrahedral)',
+          mFocus: 'Focus', mForce: 'Key Force', mProp: 'Key Property',
+          insight: (sub, mat) => sub === 'quarks'
+            ? '<strong>Inside the Nucleus:</strong> Every proton (uud) and neutron (udd) contains 3 valence quarks glued together by the short-range Strong Nuclear Force.'
+            : (mat === 'graphite' ? '<strong>Graphite (Pencil Lead):</strong> Carbon atoms bond strongly in flat hexagonal sheets, with weak forces between sheets so layers slide off onto paper!'
+              : '<strong>Diamond:</strong> Every Carbon atom forms 4 strong covalent bonds in a rigid 3D tetrahedral lattice — making it transparent and extraordinarily hard!')
+        },
+        fusion: {
+          hint: 'Set Plasma Temperature (Million K) and press Launch Collision to test Deuterium (²H) + Tritium (³H) nuclear fusion!',
+          explain: 'Both Deuterium (1p+1n) and Tritium (1p+2n) nuclei are positively charged, so they repel each other fiercely (Coulomb barrier). At extreme stellar temperatures (> 100 million K), nuclei slam together fast enough (aided by quantum tunneling) for the short-range strong force to snap them into a Helium-4 nucleus plus a free neutron. A tiny sliver of mass converts into massive energy via E = mc²!',
+          formula: '²H + ³H  →  ⁴He + n + 17.6 MeV   (E = mc²)',
+          realWorld: [
+            'Nuclear fusion in the Sun\'s core (~15 million K under immense gravity) powers sunlight and all life on Earth.',
+            'Experimental reactors like ITER and NIF aim to harness clean, carbon-free fusion power on Earth.'
+          ],
+          facts: [
+            'Every second, the Sun fuses ~600 million tons of hydrogen into helium, converting ~4 million tons of mass into pure radiant energy!',
+            'Unlike nuclear fission (splitting heavy uranium), fusion produces no long-lived high-level radioactive waste and cannot melt down.'
+          ],
+          lblTemp: 'Plasma Temperature', launchBtn: '🚀 Launch Collision',
+          mTemp: 'Temperature', mStatus: 'Collision Result', mProd: 'Products', mEnergy: 'Energy Released',
+          stReady: 'Ready to test', stBounce: 'Repelled (Too Cold)', stFused: 'FUSION! (⁴He + n)',
+          insight: (temp, outcome) =>
+            outcome === 'fused'
+              ? `<strong>FUSION ACHIEVED at ${temp} Million K!</strong> The nuclei overcame electrostatic repulsion and fused into <strong>Helium-4 + 1 Neutron + 17.6 MeV</strong> of energy!`
+              : (outcome === 'bounce'
+                ? `<strong>Repelled at ${temp} Million K:</strong> Both nuclei carry positive charge (+1) and deflected apart before reaching strong-force range. Raise temperature above 100 Million K!`
+                : `<strong>Conceptual Model:</strong> Raise temperature to ≥ 100 Million K and press Launch Collision to observe D–T fusion. (In the Sun's core, immense pressure + quantum tunneling allow fusion even at 15 Million K.)`)
+        }
+      }
+    },
+    te: {
+      langBtn: 'English', backLink: '← పరమాణువులు & పదార్థం',
+      topicPill: 'శాస్త్రీయ విశేషాలు', levelPill: 'ఉన్నతం',
+      pageTitle: '✨ పరమాణు పరిమాణం, కేంద్రకం & సంలీనం',
+      pageSubtitle: 'మనిషి నుండి క్వార్క్ వరకు 18 స్థాయుల జూమ్ చేయండి, కార్బన్ గ్రాఫైట్ & వజ్రంగా ఎలా మారుతుందో చూడండి, మరియు కేంద్రక సంలీనాన్ని ప్రయోగించండి!',
+      learnHeading: '🎯 మీరు ఏమి నేర్చుకుంటారు?',
+      learnItems: [
+        'పరమాణువు మరియు దాని కేంద్రకం నిజంగా ఎంత చిన్నవో (స్టేడియం పోలిక).',
+        'బలమైన కేంద్రక బలం క్వార్క్‌లను ఎలా కలుపుతుందో మరియు పరమాణు అమరిక గ్రాఫైట్ vs వజ్రం వంటి పదార్థాలను ఎలా సృష్టిస్తుందో చూడటం.',
+        'నక్షత్రాల అత్యధిక ఉష్ణోగ్రతల వద్ద డ్యుటీరియం + ట్రిటియం కలిసి E = mc² శక్తిని ఎలా విడుదల చేస్తాయో తెలుసుకోవడం.'
+      ],
+      tabs: { scale:'పరిమాణం & ఖాళీ స్థలం', nucleus:'కేంద్రకం & పదార్థాలు', fusion:'కేంద్రక సంలీన ప్రయోగం' },
+      resetBtn: '↺ రీసెట్', ctrlHeading: 'నియంత్రణలు',
+      tipText: 'సంలీన ప్రయోగంలో 20 మిలియన్ K (వికర్షణతో దూరమవుతాయి!) vs 120 మిలియన్ K (హీలియం-4 + శక్తిగా సంలీనం అవుతాయి!) రెండింటినీ పరీక్షించండి.',
+      explainTitle: '💡 శాస్త్రీయ వివరణ', realWorldTitle: '🌍 నిజ జీవిత ఉపయోగాలు', factsTitle: '✨ ఆసక్తికరమైన విషయాలు',
+      footerText: 'శన్ముఖన్ · లహరి సైన్స్ ల్యాబ్ · ', footerBack: 'పరమాణువులు & పదార్థం కు తిరిగి',
+      modes: {
+        scale: {
+          hint: 'మనిషి (1.7 మీ.) నుండి క్వార్క్ (< 10⁻¹⁸ మీ.) వరకు 9 జూమ్ స్థాయిల గుండా స్లైడ్ చేయండి.',
+          explain: 'పరమాణువులు అత్యంత చిన్నవి (~0.1 nm), వాటి కేంద్రకాలు ఇంకా ~10,000 రెట్లు చిన్నవి! పరమాణువు దాదాపు పూర్తిగా ఖాళీ స్థలమే అయినా, ఎలక్ట్రాన్ మేఘాల మధ్య బలమైన విద్యుదయస్కాంత వికర్షణ వల్లే ఘన పదార్థాలు గట్టిగా అనిపిస్తాయి.',
+          formula: 'పరమాణువు ≈ 10⁻¹⁰ మీ.  |  కేంద్రకం ≈ 10⁻¹⁴ మీ.  |  నిష్పత్తి ≈ 1 : 10,000',
+          realWorld: [
+            'ఆధునిక మైక్రోచిప్ ట్రాన్సిస్టర్లు కేవలం ~2–3 నానోమీటర్లు — అంటే 10–15 సిలికాన్ పరమాణువుల వెడల్పు మాత్రమే!',
+            'స్కానింగ్ టన్నెలింగ్ మైక్రోస్కోప్ (STM) విడి పరమాణువులను చిత్రించగలదు.'
+          ],
+          facts: [
+            'భూమిపై ఉన్న అన్ని మహాసముద్రాలలోని నీటి గ్లాసుల కంటే ఒక్క గ్లాసు నీటిలో ఎక్కువ పరమాణువులు ఉన్నాయి!',
+            'న్యూట్రాన్ నక్షత్రంలో ఖాళీ స్థలం నలిగిపోవడం వల్ల ఒక చెంచా పదార్థం బరువు ~100 కోట్ల టన్నులు ఉంటుంది.'
+          ],
+          lblZoom: 'పరిమాణ స్థాయి', mObj: 'వస్తువు', mSize: 'వ్యాసం', mPower: 'ఘాతం', mRatio: 'పరమాణువుతో పోలిక',
+          stadiumLbl: 'స్టేడియం పోలిక: కేంద్రకం = 1 సెం.మీ గోళీ · ఎలక్ట్రాన్ మేఘం = 100 మీ. స్టేడియం',
+          insight: sc => `<strong>${sc.te} (${sc.size}):</strong> ${sc.note.te}`
+        },
+        nucleus: {
+          hint: 'కేంద్రకం లోపల క్వార్క్‌లు & బలమైన బలాన్ని చూడండి, లేదా ఒకే కార్బన్ పరమాణువులు గ్రాఫైట్ vs వజ్రం ఎలా అవుతాయో పోల్చండి!',
+          explain: 'కేంద్రకంలో ధనావేశ ప్రోటాన్లు వికర్షించుకున్నా, అతి తక్కువ దూరంలో (< 2 fm) బలమైన కేంద్రక బలం వాటిని గట్టిగా కలిపి ఉంచుతుంది. పదార్థ స్థాయిలో పరమాణువుల అమరిక ధర్మాలను మారుస్తుంది: పొరలుగా అమరిన కార్బన్ మృదువైన గ్రాఫైట్ అవుతుంది, 3D చతుర్ముఖ జాలకం అత్యంత గట్టి వజ్రం అవుతుంది!',
+          formula: 'ప్రోటాన్ = uud (+1) · న్యూట్రాన్ = udd (0)  |  గ్రాఫైట్ vs వజ్రం = స్వచ్ఛ కార్బన్!',
+          realWorld: [
+            'CERN లోని LHC వంటి కణ త్వరణకాలు ప్రోటాన్ల లోపలి క్వార్క్‌లను అధ్యయనం చేస్తాయి.',
+            'పదార్థ శాస్త్రవేత్తలు కార్బన్ బంధాల ఆకారాన్ని మార్చి గ్రాఫీన్, నానోట్యూబ్స్, కృత్రిమ వజ్రాలు తయారు చేస్తారు.'
+          ],
+          facts: [
+            'ప్రోటాన్ ద్రవ్యరాశిలో 98% పైగా క్వార్క్‌ల నుండి కాదు — బలమైన కేంద్రక బలం యొక్క శక్తి (m = E/c²) నుండి వస్తుంది!',
+            'మీ పెన్సిల్ గ్రాఫైట్ మరియు వజ్రపు ఉంగరం రెండూ ఒకే కార్బన్ మూలకంతో తయారయ్యాయి.'
+          ],
+          viewLbl: 'అంశాన్ని ఎంచుకోండి', vQuarks: 'కేంద్రకం లోపల (క్వార్క్‌లు)', vMat: 'నిత్యజీవిత పదార్థాలు (గ్రాఫైట్ vs వజ్రం)',
+          matLbl: 'కార్బన్ నిర్మాణం', mGraph: 'గ్రాఫైట్ (పొరలు)', mDiam: 'వజ్రం (3D జాలకం)',
+          mFocus: 'అంశం', mForce: 'ప్రధాన బలం', mProp: 'ముఖ్య లక్షణం',
+          insight: (sub, mat) => sub === 'quarks'
+            ? '<strong>కేంద్రకం లోపల:</strong> ప్రతి ప్రోటాన్ (uud), న్యూట్రాన్ (udd) లో 3 క్వార్క్‌లు బలమైన కేంద్రక బలంతో కలిసి ఉంటాయి.'
+            : (mat === 'graphite' ? '<strong>గ్రాఫైట్ (పెన్సిల్):</strong> కార్బన్ పొరల మధ్య బలహీన ఆకర్షణ ఉండటంతో పొరలు సులభంగా జారి కాగితంపై రాస్తాయి!'
+              : '<strong>వజ్రం:</strong> ప్రతి కార్బన్ 4 బలమైన 3D బంధాలను ఏర్పరచడం వల్ల వజ్రం పారదర్శకంగా, అత్యంత గట్టిగా ఉంటుంది!')
+        },
+        fusion: {
+          hint: 'ప్లాస్మా ఉష్ణోగ్రత (మిలియన్ K) సెట్ చేసి "ఢీకొట్టించు" నొక్కి డ్యుటీరియం (²H) + ట్రిటియం (³H) సంలీనాన్ని పరీక్షించండి!',
+          explain: 'ధనావేశం ఉన్న డ్యుటీరియం మరియు ట్రిటియం కేంద్రకాలు ఒకదానినొకటి వికర్షిస్తాయి. అత్యధిక ఉష్ణోగ్రత (> 100 మిలియన్ K) వద్ద అవి వేగంగా ఢీకొని బలమైన కేంద్రక బలంతో కలిసి హీలియం-4 + న్యూట్రాన్‌గా మారతాయి. కొద్ది ద్రవ్యరాశి E = mc² ప్రకారం భారీ శక్తిగా మారుతుంది!',
+          formula: '²H + ³H  →  ⁴He + n + 17.6 MeV   (E = mc²)',
+          realWorld: [
+            'సూర్యుని కేంద్రంలో జరిగే కేంద్రక సంలీనమే భూమిపై సూర్యరశ్మికి, జీవానికి మూలాధారం.',
+            'ITER వంటి ప్రయోగ రియాక్టర్లు భూమిపై స్వచ్ఛమైన సంలీన విద్యుత్ ఉత్పత్తి కోసం కృషి చేస్తున్నాయి.'
+          ],
+          facts: [
+            'ప్రతి సెకనుకు సూర్యుడు ~60 కోట్ల టన్నుల హైడ్రోజన్‌ను హీలియంగా మారుస్తూ ~40 లక్షల టన్నుల ద్రవ్యరాశిని కాంతి శక్తిగా మారుస్తాడు!',
+            'కేంద్రక విచ్ఛిత్తి (fission) లాగా కాకుండా సంలీనం దీర్ఘకాలిక రేడియోధార్మిక వ్యర్థాలను ఉత్పత్తి చేయదు.'
+          ],
+          lblTemp: 'ప్లాస్మా ఉష్ణోగ్రత', launchBtn: '🚀 ఢీకొట్టించు (ప్రయోగం)',
+          mTemp: 'ఉష్ణోగ్రత', mStatus: 'ఫలితం', mProd: 'ఉత్పత్తులు', mEnergy: 'విడుదలైన శక్తి',
+          stReady: 'పరీక్షకు సిద్ధం', stBounce: 'వికర్షణ (తక్కువ వేడి)', stFused: 'సంలీనం! (⁴He + n)',
+          insight: (temp, outcome) =>
+            outcome === 'fused'
+              ? `<strong>${temp} మిలియన్ K వద్ద సంలీనం జరిగింది!</strong> కేంద్రకాలు వికర్షణను దాటి <strong>హీలియం-4 + 1 న్యూట్రాన్ + 17.6 MeV</strong> శక్తిని విడుదల చేశాయి!`
+              : (outcome === 'bounce'
+                ? `<strong>${temp} మిలియన్ K వద్ద వికర్షణ:</strong> ధనావేశ కేంద్రకాలు దగ్గరకు రాకముందే దూరంగా తోసుకున్నాయి. ఉష్ణోగ్రతను 100 మిలియన్ K పైకి పెంచండి!`
+                : `<strong>భావనాత్మక నమూనా:</strong> ఉష్ణోగ్రతను ≥ 100 మిలియన్ K కు పెంచి ఢీకొట్టించు నొక్కండి.`)
+        }
+      }
+    }
+  };
+  function tr() { return I18N[LANG]; }
+
+  const state = {
+    mode: 'scale',
+    scaleIdx: 5,
+    nucSub: 'quarks',
+    mat: 'graphite',
+    fusion: { temp: 120, animT: 0, phase: 'idle', outcome: 'ready' }
+  };
+
+  const canvas = document.getElementById('scene');
+  const ctx = canvas.getContext('2d');
+  let W = 800, H = 500, dpr = 1;
+
+  function resizeCanvas() {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = Math.max(300, Math.round(rect.width));
+    H = Math.max(220, Math.round(rect.height));
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    draw();
+  }
+
+  function drawScale() {
+    const sc = SCALES[state.scaleIdx];
+    const m = tr().modes.scale;
+    ctx.clearRect(0, 0, W, H);
+
+    // Powers of 10 bar at top
+    const padX = 36, barY = 38;
+    ctx.strokeStyle = 'rgba(255,255,255,.22)'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(padX, barY); ctx.lineTo(W - padX, barY); ctx.stroke();
+    SCALES.forEach((item, idx) => {
+      const px = padX + (idx / (SCALES.length - 1)) * (W - padX * 2);
+      const active = idx === state.scaleIdx;
+      ctx.fillStyle = active ? item.col : '#64748B';
+      ctx.beginPath(); ctx.arc(px, barY, active ? 8 : 4.5, 0, Math.PI * 2); ctx.fill();
+      if (active || idx % 2 === 0) {
+        ctx.fillStyle = active ? '#F8FAFC' : '#94A3B8';
+        ctx.font = `${active ? '700' : '500'} 10px "Space Grotesk", sans-serif`; ctx.textAlign = 'center';
+        ctx.fillText(`10^${item.exp}m`, px, barY - 12);
+      }
+    });
+
+    // Main focal visualization
+    const cx = W / 2, cy = H * 0.56;
+    const maxR = Math.min(W, H) * 0.28;
+
+    // Concentric zoom rings
+    for (let k = 3; k >= 1; k--) {
+      ctx.strokeStyle = sc.col + (k === 1 ? '88' : '28');
+      ctx.lineWidth = k === 1 ? 2.5 : 1.2;
+      ctx.beginPath(); ctx.arc(cx, cy, maxR * (k / 2.2), 0, Math.PI * 2); ctx.stroke();
+    }
+
+    if (state.scaleIdx === 5 || state.scaleIdx === 6) {
+      // Stadium empty-space analogy
+      const stadW = Math.min(W * 0.72, 420), stadH = Math.min(H * 0.44, 175);
+      ctx.fillStyle = 'rgba(16, 185, 129, .14)';
+      ctx.strokeStyle = '#34D399'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.ellipse(cx, cy, stadW / 2, stadH / 2, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      // Pitch inner oval
+      ctx.strokeStyle = 'rgba(255,255,255,.25)'; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.ellipse(cx, cy, stadW * 0.34, stadH * 0.34, 0, 0, Math.PI * 2); ctx.stroke();
+      // Tiny marble nucleus at center
+      ctx.fillStyle = '#F43F5E';
+      ctx.beginPath(); ctx.arc(cx, cy, state.scaleIdx === 6 ? 10 : 4.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#FDE68A'; ctx.font = '700 12px Inter, "Noto Sans Telugu", sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(m.stadiumLbl, cx, H - 18);
+    } else {
+      const grad = ctx.createRadialGradient(cx - 18, cy - 18, 6, cx, cy, maxR * 0.65);
+      grad.addColorStop(0, sc.col + 'EE');
+      grad.addColorStop(1, sc.col + '33');
+      ctx.fillStyle = grad;
+      ctx.beginPath(); ctx.arc(cx, cy, maxR * 0.62, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = sc.col; ctx.lineWidth = 2.5; ctx.stroke();
+    }
+
+    ctx.fillStyle = '#F8FAFC'; ctx.font = '800 20px "Space Grotesk", "Noto Sans Telugu", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(`${LANG === 'en' ? sc.en : sc.te}  ·  ${sc.size}`, cx, 84);
+  }
+
+  function drawNucleusOrMat() {
+    ctx.clearRect(0, 0, W, H);
+    const cx = W / 2, cy = H / 2;
+    if (state.nucSub === 'quarks') {
+      // Draw Proton (uud) and Neutron (udd) side by side with gluon springs
+      const drawHadron = (hx, hy, title, quarks, ringCol) => {
+        const R = Math.min(W * 0.17, H * 0.28);
+        ctx.fillStyle = ringCol + '22'; ctx.strokeStyle = ringCol; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.arc(hx, hy, R, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        const pts = [
+          [hx, hy - R * 0.48],
+          [hx - R * 0.44, hy + R * 0.34],
+          [hx + R * 0.44, hy + R * 0.34]
+        ];
+        // Gluon links
+        ctx.strokeStyle = '#FBBF24'; ctx.setLineDash([4, 3]); ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(pts[0][0], pts[0][1]); ctx.lineTo(pts[1][0], pts[1][1]);
+        ctx.lineTo(pts[2][0], pts[2][1]); ctx.closePath(); ctx.stroke(); ctx.setLineDash([]);
+        // Quarks
+        pts.forEach(([qx, qy], i) => {
+          const isUp = quarks[i] === 'u';
+          ctx.fillStyle = isUp ? '#38BDF8' : '#A78BFA';
+          ctx.beginPath(); ctx.arc(qx, qy, 18, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#0F172A'; ctx.font = '800 13px "Space Grotesk", sans-serif';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(isUp ? 'u +⅔' : 'd −⅓', qx, qy);
+        });
+        ctx.fillStyle = '#F8FAFC'; ctx.font = '700 14px "Space Grotesk", "Noto Sans Telugu", sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+        ctx.fillText(title, hx, hy + R + 28);
+      };
+      drawHadron(W * 0.29, cy - 8, LANG === 'en' ? 'Proton (uud → +1)' : 'ప్రోటాన్ (uud → +1)', ['u','u','d'], '#EF4444');
+      drawHadron(W * 0.71, cy - 8, LANG === 'en' ? 'Neutron (udd → 0)' : 'న్యూట్రాన్ (udd → 0)', ['u','d','d'], '#94A3B8');
+    } else if (state.mat === 'graphite') {
+      // Two stacked hexagonal sheets with dashed weak interlayer bonds
+      const drawSheet = (oy, alpha) => {
+        const cols = 5, step = Math.min(64, (W - 100) / cols);
+        const sx = cx - ((cols - 1) * step) / 2;
+        ctx.strokeStyle = `rgba(56,189,248,${alpha})`; ctx.lineWidth = 2.5;
+        const pts = [];
+        for (let i = 0; i < cols; i++) {
+          const x = sx + i * step, y = oy + (i % 2 ? -14 : 14);
+          pts.push([x, y]);
+          if (i > 0) { ctx.beginPath(); ctx.moveTo(pts[i-1][0], pts[i-1][1]); ctx.lineTo(x, y); ctx.stroke(); }
+        }
+        pts.forEach(([x, y]) => {
+          ctx.fillStyle = '#94A3B8'; ctx.beginPath(); ctx.arc(x, y, 11, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#0F172A'; ctx.font = '800 11px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText('C', x, y);
+        });
+        return pts;
+      };
+      const top = drawSheet(cy - 64, 0.9);
+      const bot = drawSheet(cy + 58, 0.9);
+      ctx.strokeStyle = 'rgba(251,191,36,.5)'; ctx.setLineDash([4, 5]); ctx.lineWidth = 1.6;
+      top.forEach((p, i) => { ctx.beginPath(); ctx.moveTo(p[0], p[1] + 12); ctx.lineTo(bot[i][0], bot[i][1] - 12); ctx.stroke(); });
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#FDE68A'; ctx.font = '700 13px Inter, "Noto Sans Telugu", sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(LANG === 'en' ? 'Weak forces between sheets → layers slide smoothly!' : 'పొరల మధ్య బలహీన బలాలు → పొరలు సులభంగా జారతాయి!', cx, H - 18);
+    } else {
+      // Diamond rigid 3D tetrahedral network
+      const nodes = [
+        [cx, cy - 88], [cx - 86, cy - 22], [cx + 86, cy - 22],
+        [cx - 140, cy + 56], [cx - 32, cy + 56], [cx + 32, cy + 56], [cx + 140, cy + 56],
+        [cx, cy - 8], [cx, cy + 94]
+      ];
+      const edges = [[0,1],[0,2],[0,7],[1,3],[1,4],[2,5],[2,6],[7,4],[7,5],[4,8],[5,8]];
+      ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 3;
+      edges.forEach(([a, b]) => {
+        ctx.beginPath(); ctx.moveTo(nodes[a][0], nodes[a][1]); ctx.lineTo(nodes[b][0], nodes[b][1]); ctx.stroke();
+      });
+      nodes.forEach(([x, y]) => {
+        ctx.fillStyle = '#E0F2FE'; ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(x, y, 13, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#0F172A'; ctx.font = '800 11px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('C', x, y);
+      });
+      ctx.fillStyle = '#7DD3FC'; ctx.font = '700 13px Inter, "Noto Sans Telugu", sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(LANG === 'en' ? 'Rigid 3D tetrahedral covalent network → hardest natural crystal!' : 'దృఢమైన 3D చతుర్ముఖ బంధాలు → ప్రకృతిలో అత్యంత గట్టి వజ్రం!', cx, H - 18);
+    }
+  }
+
+  function drawFusion() {
+    const f = state.fusion;
+    ctx.clearRect(0, 0, W, H);
+    const cx = W / 2, cy = H / 2;
+
+    const drawCluster = (x, y, ps, ns, label) => {
+      const items = [...Array(ps).fill('p'), ...Array(ns).fill('n')];
+      items.forEach((k, i) => {
+        const a = (i / items.length) * Math.PI * 2;
+        const r = items.length === 1 ? 0 : 12;
+        ctx.fillStyle = k === 'p' ? '#EF4444' : '#94A3B8';
+        ctx.strokeStyle = '#0F172A'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(x + Math.cos(a) * r, y + Math.sin(a) * r, 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      });
+      ctx.fillStyle = '#F8FAFC'; ctx.font = '700 13px "Space Grotesk", sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(label, x, y + 36);
+    };
+
+    if (f.phase === 'idle') {
+      drawCluster(cx - W * 0.25, cy, 1, 1, '²H (Deuterium)');
+      drawCluster(cx + W * 0.25, cy, 1, 2, '³H (Tritium)');
+      ctx.strokeStyle = '#FBBF24'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(cx - W * 0.14, cy); ctx.lineTo(cx - 28, cy); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx + W * 0.14, cy); ctx.lineTo(cx + 28, cy); ctx.stroke();
+    } else if (f.phase === 'approach') {
+      const p = f.animT;
+      const dist = W * 0.25 * (1 - p * 0.85);
+      drawCluster(cx - dist, cy, 1, 1, '²H');
+      drawCluster(cx + dist, cy, 1, 2, '³H');
+    } else if (f.outcome === 'bounce') {
+      const p = f.animT;
+      const dist = 36 + p * W * 0.22;
+      drawCluster(cx - dist, cy - p * 26, 1, 1, '²H (+1)');
+      drawCluster(cx + dist, cy + p * 26, 1, 2, '³H (+1)');
+      ctx.fillStyle = '#FCA5A5'; ctx.font = '700 14px "Space Grotesk", sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(LANG === 'en' ? '⚡ Coulomb Repulsion! (+ repels +)' : '⚡ కూలంబ్ వికర్షణ! (+ మరియు + వికర్షించుకున్నాయి)', cx, 42);
+    } else if (f.outcome === 'fused') {
+      const p = f.animT;
+      // Energy burst glow
+      const glowR = 30 + p * 120;
+      const grad = ctx.createRadialGradient(cx, cy, 8, cx, cy, glowR);
+      grad.addColorStop(0, `rgba(253, 224, 71, ${Math.max(0, 0.85 - p * 0.65)})`);
+      grad.addColorStop(1, 'rgba(249, 115, 22, 0)');
+      ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(cx, cy, glowR, 0, Math.PI * 2); ctx.fill();
+
+      drawCluster(cx - p * 75, cy, 2, 2, '⁴He (Helium-4)');
+      drawCluster(cx + p * 145, cy - p * 30, 0, 1, 'n (Neutron)');
+      ctx.fillStyle = '#FEF08A'; ctx.font = '800 16px "Space Grotesk", sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('⚡ +17.6 MeV  (E = mc²)', cx, 42);
+    }
+  }
+
+  function updateReadoutsAndInsight() {
+    const readouts = document.getElementById('readouts');
+    const insight = document.getElementById('insightBox');
+    const m = tr().modes[state.mode];
+
+    if (state.mode === 'scale') {
+      const sc = SCALES[state.scaleIdx];
+      const diff = sc.exp - (-10);
+      const ratioTxt = diff === 0 ? '1×' : (diff > 0 ? `10^${diff}×` : `10^${diff}×`);
+      readouts.innerHTML = `
+        <div class="metric"><div class="k">${m.mObj}</div><div class="v">${LANG === 'en' ? sc.en : sc.te}</div></div>
+        <div class="metric"><div class="k">${m.mSize}</div><div class="v">${sc.size}</div></div>
+        <div class="metric"><div class="k">${m.mPower}</div><div class="v">10^${sc.exp} m</div></div>
+        <div class="metric"><div class="k">${m.mRatio}</div><div class="v">${ratioTxt}</div></div>`;
+      insight.innerHTML = m.insight(sc);
+    } else if (state.mode === 'nucleus') {
+      const isQ = state.nucSub === 'quarks';
+      readouts.innerHTML = `
+        <div class="metric"><div class="k">${m.mFocus}</div><div class="v">${isQ ? 'uud / udd' : (state.mat==='graphite'?'Graphite':'Diamond')}</div></div>
+        <div class="metric"><div class="k">${m.mForce}</div><div class="v">${isQ ? 'Strong Force' : 'Covalent C–C'}</div></div>
+        <div class="metric"><div class="k">${m.mProp}</div><div class="v">${isQ ? 'Range < 2 fm' : (state.mat==='graphite'?'Soft Layers':'Hard 3D Crystal')}</div></div>`;
+      insight.innerHTML = m.insight(state.nucSub, state.mat);
+    } else {
+      const f = state.fusion;
+      const stTxt = f.outcome === 'fused' ? m.stFused : (f.outcome === 'bounce' ? m.stBounce : m.stReady);
+      readouts.innerHTML = `
+        <div class="metric"><div class="k">${m.mTemp}</div><div class="v">${f.temp}M K</div></div>
+        <div class="metric"><div class="k">${m.mStatus}</div><div class="v">${stTxt}</div></div>
+        <div class="metric"><div class="k">${m.mProd}</div><div class="v">${f.outcome==='fused' ? '⁴He + n' : '²H + ³H'}</div></div>
+        <div class="metric"><div class="k">${m.mEnergy}</div><div class="v">${f.outcome==='fused' ? '17.6 MeV' : '0 MeV'}</div></div>`;
+      insight.innerHTML = m.insight(f.temp, f.outcome);
+    }
+  }
+
+  function renderControls() {
+    const host = document.getElementById('controlsHost');
+    const m = tr().modes[state.mode];
+    if (state.mode === 'scale') {
+      const sc = SCALES[state.scaleIdx];
+      host.innerHTML = `
+        <div class="ctrl-group"><div class="ctrl-label"><label for="slZoom">${m.lblZoom}</label><span class="ctrl-val" id="vZoom">${sc.size}</span></div>
+          <input type="range" id="slZoom" min="0" max="${SCALES.length - 1}" step="1" value="${state.scaleIdx}"></div>
+        <div class="btn-row">
+          ${SCALES.map((item, i) => `<button type="button" class="chip-btn ${i===state.scaleIdx?'active':''}" data-si="${i}">${LANG==='en'?item.en:item.te}</button>`).join('')}
+        </div>`;
+      host.querySelector('#slZoom').addEventListener('input', e => { state.scaleIdx = +e.target.value; renderControls(); draw(); });
+      host.querySelectorAll('[data-si]').forEach(b => b.addEventListener('click', () => { state.scaleIdx = +b.dataset.si; renderControls(); draw(); }));
+    } else if (state.mode === 'nucleus') {
+      host.innerHTML = `
+        <div class="ctrl-group"><div class="ctrl-label"><span>${m.viewLbl}</span></div>
+          <div class="btn-row">
+            <button type="button" class="chip-btn ${state.nucSub==='quarks'?'active':''}" id="bQ">${m.vQuarks}</button>
+            <button type="button" class="chip-btn ${state.nucSub==='mat'?'active':''}" id="bM">${m.vMat}</button>
+          </div>
+        </div>
+        ${state.nucSub === 'mat' ? `<div class="ctrl-group"><div class="ctrl-label"><span>${m.matLbl}</span></div>
+          <div class="btn-row">
+            <button type="button" class="chip-btn ${state.mat==='graphite'?'active':''}" id="bGr">${m.mGraph}</button>
+            <button type="button" class="chip-btn ${state.mat==='diamond'?'active':''}" id="bDi">${m.mDiam}</button>
+          </div>
+        </div>` : ''}`;
+      host.querySelector('#bQ').addEventListener('click', () => { state.nucSub = 'quarks'; renderControls(); draw(); });
+      host.querySelector('#bM').addEventListener('click', () => { state.nucSub = 'mat'; renderControls(); draw(); });
+      const bGr = host.querySelector('#bGr'); if (bGr) bGr.addEventListener('click', () => { state.mat = 'graphite'; renderControls(); draw(); });
+      const bDi = host.querySelector('#bDi'); if (bDi) bDi.addEventListener('click', () => { state.mat = 'diamond'; renderControls(); draw(); });
+    } else {
+      host.innerHTML = `
+        <div class="ctrl-group"><div class="ctrl-label"><label for="slTemp">${m.lblTemp}</label><span class="ctrl-val" id="vTemp">${state.fusion.temp}M K</span></div>
+          <input type="range" id="slTemp" min="10" max="150" step="5" value="${state.fusion.temp}"></div>
+        <div class="btn-row">
+          <button type="button" class="action-btn primary" id="launchBtn">${m.launchBtn}</button>
+        </div>`;
+      host.querySelector('#slTemp').addEventListener('input', e => {
+        state.fusion.temp = +e.target.value;
+        state.fusion.phase = 'idle'; state.fusion.outcome = 'ready';
+        host.querySelector('#vTemp').textContent = state.fusion.temp + 'M K';
+        draw();
+      });
+      host.querySelector('#launchBtn').addEventListener('click', () => {
+        const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reduced) {
+          state.fusion.outcome = state.fusion.temp >= 100 ? 'fused' : 'bounce';
+          state.fusion.phase = 'after'; state.fusion.animT = 0.85;
+          draw();
+        } else {
+          state.fusion.phase = 'approach'; state.fusion.animT = 0; state.fusion.outcome = 'ready';
+        }
+      });
+    }
+  }
+
+  function draw() {
+    if (state.mode === 'scale') drawScale();
+    else if (state.mode === 'nucleus') drawNucleusOrMat();
+    else drawFusion();
+    updateReadoutsAndInsight();
+  }
+
+  function applyLanguage() {
+    const t = tr();
+    document.documentElement.lang = LANG;
+    document.getElementById('langToggle').textContent = t.langBtn;
+    document.getElementById('backLink').textContent = t.backLink;
+    document.getElementById('topicPill').textContent = t.topicPill;
+    document.getElementById('levelPill').textContent = t.levelPill;
+    document.getElementById('pageTitle').textContent = t.pageTitle;
+    document.getElementById('pageSubtitle').textContent = t.pageSubtitle;
+    document.getElementById('learnHeading').textContent = t.learnHeading;
+    document.getElementById('learnList').innerHTML = t.learnItems.map(li => `<li>${li}</li>`).join('');
+    document.getElementById('tab-scale').textContent = t.tabs.scale;
+    document.getElementById('tab-nucleus').textContent = t.tabs.nucleus;
+    document.getElementById('tab-fusion').textContent = t.tabs.fusion;
+    document.getElementById('resetBtn').textContent = t.resetBtn;
+    document.getElementById('ctrlHeading').textContent = t.ctrlHeading;
+    document.getElementById('ctrlTip').textContent = t.tipText;
+    document.getElementById('explainTitle').textContent = t.explainTitle;
+    document.getElementById('realWorldTitle').textContent = t.realWorldTitle;
+    document.getElementById('factsTitle').textContent = t.factsTitle;
+    document.getElementById('footerText').textContent = t.footerText;
+    document.getElementById('footerBack').textContent = t.footerBack;
+
+    const m = t.modes[state.mode];
+    document.getElementById('stageHint').textContent = m.hint;
+    document.getElementById('explainBody').textContent = m.explain;
+    document.getElementById('formulaBox').textContent = m.formula;
+    document.getElementById('realWorldList').innerHTML = m.realWorld.map(x => `<li>${x}</li>`).join('');
+    document.getElementById('factsList').innerHTML = m.facts.map(x => `<li>${x}</li>`).join('');
+    renderControls(); draw();
+  }
+
+  function tick() {
+    if (state.mode === 'fusion' && state.fusion.phase !== 'idle') {
+      if (state.fusion.phase === 'approach') {
+        state.fusion.animT += 0.032;
+        if (state.fusion.animT >= 1) {
+          state.fusion.animT = 0;
+          state.fusion.phase = 'after';
+          state.fusion.outcome = state.fusion.temp >= 100 ? 'fused' : 'bounce';
+        }
+        draw();
+      } else if (state.fusion.phase === 'after' && state.fusion.animT < 1) {
+        state.fusion.animT = Math.min(1, state.fusion.animT + 0.025);
+        draw();
+      }
+    }
+    requestAnimationFrame(tick);
+  }
+
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.mode = btn.dataset.mode;
+      document.querySelectorAll('.tab-btn').forEach(b => b.setAttribute('aria-selected', String(b === btn)));
+      applyLanguage();
+    });
+  });
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    if (state.mode === 'scale') state.scaleIdx = 5;
+    else if (state.mode === 'nucleus') { state.nucSub = 'quarks'; state.mat = 'graphite'; }
+    else state.fusion = { temp: 120, animT: 0, phase: 'idle', outcome: 'ready' };
+    renderControls(); draw();
+  });
+  document.getElementById('langToggle').addEventListener('click', () => {
+    LANG = LANG === 'en' ? 'te' : 'en';
+    try { localStorage.setItem(STORAGE_KEY, LANG); } catch (_) {}
+    applyLanguage();
+  });
+
+  window.addEventListener('resize', resizeCanvas);
+  applyLanguage();
+  resizeCanvas();
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

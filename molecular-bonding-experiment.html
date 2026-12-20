@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="Atomic & Molecular Bonding Lab — interactive covalent (H₂, O₂, H₂O) and ionic (NaCl) bond formation with accurate geometry and crystal lattice view." />
+<title>Atomic &amp; Molecular Bonding Lab — Lahari Science Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Telugu:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F5F4ED; --surface: #FFFFFF; --surface-2: #F0EEE5;
+    --text: #29261F; --muted: #656052; --line: rgba(41,38,31,.11); --line-strong: rgba(41,38,31,.20);
+    --accent: #DA7756; --accent-2: #BD5D3A; --atom: #0D9488; --atom-soft: rgba(13,148,136,.11);
+    --canvas-bg: #0F172A; --radius: 18px; --max: 1080px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; font-family: Inter, "Noto Sans Telugu", ui-sans-serif, system-ui, sans-serif;
+    background: radial-gradient(circle at 8% -4%, rgba(13,148,136,.09), transparent 34%), radial-gradient(circle at 92% 4%, rgba(218,119,86,.09), transparent 34%), var(--bg);
+    color: var(--text); line-height: 1.6; }
+  a { color: var(--accent-2); text-decoration: none; }
+  :focus-visible { outline: 3px solid var(--atom); outline-offset: 2px; border-radius: 6px; }
+  .container { width: min(calc(100% - 32px), var(--max)); margin: 0 auto; }
+  nav.topbar { position: sticky; top: 0; z-index: 30; backdrop-filter: blur(16px); background: rgba(245,244,237,.92); border-bottom: 1px solid var(--line); }
+  .nav-inner { min-height: 62px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 8px 0; }
+  .nav-left { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .brand { display: inline-flex; align-items: center; gap: 8px; font-family: "Space Grotesk", Inter, sans-serif; font-weight: 700; font-size: 1rem; color: var(--text); }
+  .brand-mark { width: 18px; height: 18px; border-radius: 5px; background: var(--accent); flex: none; }
+  .back-link { display: inline-flex; align-items: center; gap: 6px; font-size: .88rem; font-weight: 600; color: var(--muted); padding: 6px 12px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line); }
+  .back-link:hover { color: var(--text); border-color: var(--line-strong); }
+  .lang-toggle { min-height: 40px; padding: 8px 16px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--text); font-size: .85rem; font-weight: 600; font-family: inherit; cursor: pointer; }
+  .lang-toggle:hover { border-color: var(--accent); background: rgba(218,119,86,.08); }
+
+  header.hero { padding: 28px 0 18px; }
+  .meta-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+  .pill { display: inline-flex; align-items: center; font-size: .78rem; font-weight: 700; padding: 4px 11px; border-radius: 999px; background: var(--atom-soft); color: #0F766E; }
+  .pill.level { background: rgba(217,119,6,.13); color: #B45309; }
+  h1 { font-family: "Space Grotesk", "Noto Sans Telugu", Inter, sans-serif; font-size: clamp(1.55rem, 1.1rem + 2vw, 2.3rem); line-height: 1.2; margin: 0 0 8px; letter-spacing: -.03em; }
+  .subtitle { color: var(--muted); font-size: clamp(.95rem, .9rem + .25vw, 1.08rem); margin: 0; max-width: 780px; }
+
+  .learn-box { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; margin: 16px 0 16px; }
+  .learn-box h2 { margin: 0 0 10px; font-size: 1rem; color: #0F766E; }
+  .learn-list { margin: 0; padding-left: 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 6px 20px; font-size: .92rem; }
+
+  .accuracy-banner { background: rgba(217,119,6,.09); border: 1px solid rgba(217,119,6,.28); border-radius: 14px; padding: 12px 16px; margin-bottom: 18px; font-size: .86rem; color: #78350F; display: flex; gap: 10px; }
+
+  .mode-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .tab-btn { min-height: 44px; padding: 10px 16px; border-radius: 12px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--text); font-family: inherit; font-size: .9rem; font-weight: 700; cursor: pointer; }
+  .tab-btn:hover { border-color: var(--atom); }
+  .tab-btn[aria-selected="true"] { background: var(--atom); color: #fff; border-color: var(--atom); box-shadow: 0 6px 18px -6px rgba(13,148,136,.45); }
+
+  .lab-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(280px, 1fr); gap: 18px; align-items: start; }
+  .stage-card, .control-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; box-shadow: 0 2px 10px rgba(41,38,31,.04); }
+  .stage-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+  .instruction-bar { font-size: .86rem; color: var(--muted); }
+  .canvas-wrap { position: relative; width: 100%; aspect-ratio: 16 / 10; background: var(--canvas-bg); border-radius: 12px; overflow: hidden; }
+  canvas { display: block; width: 100%; height: 100%; }
+
+  .readout-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(115px, 1fr)); gap: 10px; margin-top: 12px; }
+  .metric { background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+  .metric .k { font-size: .73rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .metric .v { font-family: "Space Grotesk", monospace; font-size: .98rem; font-weight: 700; color: var(--text); margin-top: 2px; }
+
+  .control-card h2 { margin: 0 0 12px; font-size: 1.02rem; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .ctrl-group { margin-bottom: 14px; }
+  .ctrl-label { display: flex; justify-content: space-between; align-items: center; font-size: .88rem; font-weight: 600; margin-bottom: 6px; gap: 8px; }
+  .ctrl-val { font-family: "Space Grotesk", monospace; color: var(--atom); font-weight: 700; }
+  input[type="range"] { width: 100%; height: 8px; accent-color: var(--atom); cursor: pointer; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+  .chip-btn, .action-btn { min-height: 38px; padding: 7px 13px; border-radius: 10px; border: 1px solid var(--line-strong); background: var(--surface-2); color: var(--text); font-family: inherit; font-size: .84rem; font-weight: 600; cursor: pointer; }
+  .chip-btn.active { background: var(--atom); color: #fff; border-color: var(--atom); }
+  .action-btn.primary { background: var(--atom); color: #fff; border-color: var(--atom); }
+  .action-btn.reset { background: var(--surface); }
+
+  .tip-btn { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--line-strong); background: var(--surface-2); color: var(--muted); font-size: .78rem; font-weight: 800; cursor: pointer; padding: 0; }
+  [popover].tip-pop { max-width: min(300px, calc(100vw - 32px)); padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line-strong); background: var(--text); color: #F9FAFB; font-size: .84rem; line-height: 1.5; box-shadow: 0 12px 28px rgba(0,0,0,.25); }
+  @supports (position-area: block-end) { [popover].tip-pop { inset: auto; margin: 6px 0 0; position-area: block-end; position-try-fallbacks: flip-block, flip-inline; } }
+
+  .dynamic-insight { margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: var(--atom-soft); border-left: 4px solid var(--atom); font-size: .89rem; line-height: 1.5; }
+  .dynamic-insight strong { color: #0F766E; }
+
+  .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin: 24px 0 42px; }
+  .info-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
+  .info-card h3 { margin: 0 0 8px; font-size: 1rem; }
+  .info-card p, .info-card li { margin: 0; color: var(--muted); font-size: .91rem; line-height: 1.55; }
+  .info-card ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 6px; }
+  .formula-box { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: var(--surface-2); font-family: "Space Grotesk", monospace; font-size: .88rem; font-weight: 600; color: var(--text); }
+
+  footer { padding: 24px 0 40px; border-top: 1px solid var(--line); color: var(--muted); font-size: .86rem; text-align: center; }
+  @media (max-width: 860px) { .lab-grid { grid-template-columns: 1fr; } }
+  @media (max-width: 520px) { .canvas-wrap { aspect-ratio: 4 / 3; } .container { width: calc(100% - 24px); } }
+</style>
+</head>
+<body>
+
+<nav class="topbar" aria-label="Primary navigation">
+  <div class="container nav-inner">
+    <div class="nav-left">
+      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span>Shanmukhan</a>
+      <a class="back-link" href="category-atoms.html" id="backLink">← Atoms &amp; Matter</a>
+    </div>
+    <button type="button" class="lang-toggle" id="langToggle">తెలుగు</button>
+  </div>
+</nav>
+
+<main class="container">
+  <header class="hero">
+    <div class="meta-row">
+      <span class="pill" id="topicPill">Atomic &amp; Molecular Bonding</span>
+      <span class="pill level" id="levelPill">Intermediate</span>
+    </div>
+    <h1 id="pageTitle">🔗 Atomic &amp; Molecular Bonding Lab</h1>
+    <p class="subtitle" id="pageSubtitle">Bring atoms together to watch covalent electron sharing (H₂, O₂, H₂O) and ionic electron transfer (NaCl) form stable molecules and crystals.</p>
+  </header>
+
+  <section class="learn-box" aria-labelledby="learnHeading">
+    <h2 id="learnHeading">🎯 What will you learn?</h2>
+    <ul class="learn-list" id="learnList"></ul>
+  </section>
+
+  <div class="accuracy-banner" role="note">
+    <span aria-hidden="true">🔬</span>
+    <span id="accuracyNote"></span>
+  </div>
+
+  <div class="mode-tabs" role="tablist" aria-label="Molecule selector">
+    <button type="button" class="tab-btn" role="tab" id="tab-h2" aria-selected="true" data-mol="h2">Hydrogen (H₂)</button>
+    <button type="button" class="tab-btn" role="tab" id="tab-o2" aria-selected="false" data-mol="o2">Oxygen (O₂)</button>
+    <button type="button" class="tab-btn" role="tab" id="tab-h2o" aria-selected="false" data-mol="h2o">Water (H₂O)</button>
+    <button type="button" class="tab-btn" role="tab" id="tab-nacl" aria-selected="false" data-mol="nacl">Table Salt (NaCl)</button>
+  </div>
+
+  <section class="lab-grid" aria-label="Molecular bonding workspace">
+    <div class="stage-card">
+      <div class="stage-header">
+        <div class="instruction-bar" id="stageHint"></div>
+        <button type="button" class="action-btn reset" id="resetBtn">↺ Reset</button>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="scene" aria-label="Interactive molecular bonding diagram"></canvas>
+      </div>
+      <div class="readout-strip" id="readouts" aria-live="polite"></div>
+    </div>
+
+    <aside class="control-card" aria-labelledby="ctrlHeading">
+      <h2>
+        <span id="ctrlHeading">Bonding Controls</span>
+        <button type="button" class="tip-btn" popovertarget="ctrlTip" popovertargetaction="show" aria-label="How to use bonding controls">?</button>
+      </h2>
+      <div id="ctrlTip" popover="hint" class="tip-pop" role="tooltip"></div>
+
+      <div class="ctrl-group">
+        <div class="ctrl-label"><label for="bondSlider" id="bondLbl">Bond Formation Progress</label><span class="ctrl-val" id="bondVal">100%</span></div>
+        <input type="range" id="bondSlider" min="0" max="100" step="1" value="100">
+      </div>
+
+      <div class="btn-row" style="margin-bottom:12px;">
+        <button type="button" class="action-btn primary" id="apartBtn">Separate Atoms</button>
+        <button type="button" class="action-btn primary" id="bondBtn">Form Bond</button>
+      </div>
+
+      <div id="extraControls"></div>
+
+      <div class="dynamic-insight" id="insightBox" aria-live="polite"></div>
+    </aside>
+  </section>
+
+  <section class="info-grid" aria-label="Explanations and facts">
+    <article class="info-card">
+      <h3 id="explainTitle">💡 Scientific Explanation</h3>
+      <p id="explainBody"></p>
+      <div class="formula-box" id="formulaBox"></div>
+    </article>
+    <article class="info-card">
+      <h3 id="realWorldTitle">🌍 Real-World Applications</h3>
+      <ul id="realWorldList"></ul>
+    </article>
+    <article class="info-card">
+      <h3 id="factsTitle">✨ Interesting Facts</h3>
+      <ul id="factsList"></ul>
+    </article>
+  </section>
+</main>
+
+<footer>
+  <div class="container">© <span id="year"></span> <span id="footerText">Shanmukhan · Lahari Science Lab · </span><a href="category-atoms.html" id="footerBack">Back to Atoms &amp; Matter</a></div>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+  try {
+    const probe = document.createElement('div');
+    if ('popover' in probe) {
+      probe.popover = 'hint';
+      if (probe.popover !== 'hint') {
+        document.addEventListener('beforetoggle', function (e) {
+          if (e.target && e.target.getAttribute && e.target.getAttribute('popover') === 'hint' && e.newState === 'open') e.target.popover = 'auto';
+        }, true);
+      }
+    }
+  } catch (_) {}
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  const STORAGE_KEY = 'lahari_lang';
+  let LANG = 'en';
+  try {
+    const u = new URLSearchParams(window.location.search).get('lang');
+    const s = localStorage.getItem(STORAGE_KEY);
+    if (u === 'en' || u === 'te') LANG = u;
+    else if (s === 'en' || s === 'te') LANG = s;
+  } catch (_) {}
+
+  const I18N = {
+    en: {
+      langBtn: 'తెలుగు', backLink: '← Atoms & Matter',
+      topicPill: 'Atomic & Molecular Bonding', levelPill: 'Intermediate',
+      pageTitle: '🔗 Atomic & Molecular Bonding Lab',
+      pageSubtitle: 'Bring atoms together to watch covalent electron sharing (H₂, O₂, H₂O) and ionic electron transfer (NaCl) form stable molecules and crystals.',
+      learnHeading: '🎯 What will you learn?',
+      learnItems: [
+        'The difference between covalent bonding (sharing electrons) and ionic bonding (transferring electrons).',
+        'Why Water (H₂O) has a bent 104.5° shape with partial charges (δ⁻ on Oxygen, δ⁺ on Hydrogen).',
+        'Why ionic table salt (NaCl) forms an alternating 3D crystal lattice rather than isolated molecules.'
+      ],
+      accuracyNote: 'Model Note: Outer valence-shell Lewis/Bohr diagrams are conceptual tools for tracking electron pairs. In reality, shared covalent electrons occupy overlapping 3D molecular orbitals, and solid NaCl forms an extended ionic crystal lattice.',
+      tabs: { h2:'Hydrogen (H₂)', o2:'Oxygen (O₂)', h2o:'Water (H₂O)', nacl:'Table Salt (NaCl)' },
+      resetBtn: '↺ Reset', ctrlHeading: 'Bonding Controls',
+      tipText: 'Slide Bond Formation from 0% to 100% to watch separate unstable atoms reach filled valence shells. In NaCl, toggle Crystal Lattice to see how millions of ions pack together!',
+      bondLbl: 'Bond Formation Progress', apartBtn: 'Separate Atoms', bondBtn: 'Form Bond',
+      togglePolarity: 'Show Partial Charges (δ⁻ / δ⁺)',
+      toggleLattice: 'Show Ionic Crystal Lattice',
+      explainTitle: '💡 Scientific Explanation', realWorldTitle: '🌍 Real-World Applications', factsTitle: '✨ Interesting Facts',
+      footerText: 'Shanmukhan · Lahari Science Lab · ', footerBack: 'Back to Atoms & Matter',
+      mType: 'Bond Type', mElectrons: 'Valence Action', mGeom: 'Geometry', mState: 'Status',
+      statusApart: 'Separate Atoms', statusForming: 'Interacting…', statusBonded: 'Stable Bond!',
+      mols: {
+        h2: {
+          hint: 'Slide from 0% to 100% to watch two Hydrogen atoms share 1 electron pair to fill their inner shells.',
+          type: 'Nonpolar Covalent (Single)', action: '1 shared pair (2 e⁻)', geom: 'Linear (H—H)',
+          explain: 'Each Hydrogen atom has 1 electron and needs 2 to fill its 1s shell. Since both atoms pull equally hard on electrons, neither steals — they share both electrons equally in a single nonpolar covalent bond (H—H).',
+          formula: 'H· + ·H  →  H:H  (H—H, bond length 74 pm)',
+          realWorld: ['Liquid H₂ powers rocket engines when combined with liquid oxygen.', 'Hydrogen fuel cells combine H₂ and O₂ to generate electricity with only water as exhaust.'],
+          facts: ['H₂ is the lightest molecule in the universe.', 'Stars do not burn hydrogen chemically — they fuse hydrogen nuclei via nuclear fusion!'],
+          insight: p => p < 30 ? '<strong>Apart:</strong> Two isolated H atoms each have 1 unpaired electron — chemically reactive.' : (p < 80 ? '<strong>Approaching:</strong> Outer shells overlap as each nucleus attracts the other\'s electron.' : '<strong>Bonded H₂:</strong> Both Hydrogen atoms now share 2 electrons, achieving a stable filled inner shell!')
+        },
+        o2: {
+          hint: 'Slide to 100% to see two Oxygen atoms share TWO pairs of electrons (4 shared e⁻) in a strong double bond.',
+          type: 'Nonpolar Covalent (Double)', action: '2 shared pairs (4 e⁻)', geom: 'Linear (O=O)',
+          explain: 'Each Oxygen atom has 6 outer electrons and needs 2 more to reach a stable octet of 8. By sharing two pairs of electrons (4 total) between them, each Oxygen atom effectively feels a full octet.',
+          formula: 'O + O  →  O=O  (double covalent bond, 121 pm)',
+          realWorld: ['O₂ makes up ~21% of Earth\'s atmosphere and powers cellular respiration in animals and plants.', 'Ozone (O₃) in the upper atmosphere shields Earth from harmful UV radiation.'],
+          facts: ['Even though the Lewis diagram shows paired electrons, molecular orbital theory reveals O₂ actually has 2 unpaired electrons — making liquid oxygen paramagnetic (attracted to magnets)!', 'Almost all atmospheric O₂ on Earth was produced over billions of years by photosynthetic organisms.'],
+          insight: p => p < 30 ? '<strong>Apart:</strong> Each Oxygen atom has 6 outer electrons — missing 2 from a full octet.' : (p < 80 ? '<strong>Approaching:</strong> Valence shells merge to share two pairs of electrons simultaneously.' : '<strong>Bonded O₂:</strong> A strong double covalent bond (O=O) shares 4 electrons evenly between both atoms.')
+        },
+        h2o: {
+          hint: 'Bring two Hydrogen atoms and one Oxygen atom together — notice the bent 104.5° angle caused by Oxygen\'s two lone pairs!',
+          type: 'Polar Covalent', action: '2 single bonds + 2 lone pairs', geom: 'Bent (104.5°)',
+          explain: 'Oxygen (6 valence e⁻) shares one pair with each of two Hydrogen atoms. Because Oxygen is much more electronegative than Hydrogen, it pulls shared electrons closer, creating partial negative charge (δ⁻) on Oxygen and partial positive charges (δ⁺) on the Hydrogens. Oxygen\'s two unshared lone pairs push the H atoms into a 104.5° bent angle.',
+          formula: '2 H + O  →  H—O—H  (∠ H-O-H = 104.5°)',
+          realWorld: ['Water\'s polarity makes it a "universal solvent" that dissolves salts, sugars, and nutrients inside cells.', 'Polar attractions (hydrogen bonds) explain why ice floats on liquid water, protecting aquatic life in winter!'],
+          facts: ['If H₂O were straight (180°) instead of bent (104.5°), its dipoles would cancel out and water would boil around −80 °C — life as we know it couldn\'t exist!', 'Surface tension lets water strider insects walk on ponds because polar H₂O molecules cling together.'],
+          insight: p => p < 30 ? '<strong>Apart:</strong> Oxygen needs 2 electrons; each Hydrogen needs 1.' : (p < 80 ? '<strong>Approaching:</strong> Oxygen\'s lone electron pairs repel the incoming H—O bonds downward.' : '<strong>Bonded H₂O (104.5°):</strong> Polar covalent bonds create δ⁻ near Oxygen and δ⁺ near both Hydrogens!')
+        },
+        nacl: {
+          hint: 'Slide to 100% to watch Sodium TRANSFER its lone outer electron to Chlorine, forming Na⁺ and Cl⁻ ions — then toggle Crystal Lattice!',
+          type: 'Ionic Bond', action: '1 e⁻ transferred (Na → Cl)', geom: '3D Cubic Crystal Lattice',
+          explain: 'Sodium (shells 2,8,1) easily gives up its single outer electron, leaving a full inner shell (2,8) as a positive Na⁺ ion. Chlorine (2,8,7) strongly pulls that electron to complete its octet (2,8,8) as a negative Cl⁻ ion. Opposite charges attract electrostatically from every direction, locking billions of ions into a cubic crystal lattice.',
+          formula: 'Na (2,8,1) + Cl (2,8,7)  →  Na⁺ (2,8) + Cl⁻ (2,8,8)',
+          realWorld: ['Table salt (NaCl) dissolves in polar water because δ⁻ oxygen and δ⁺ hydrogens pull Na⁺ and Cl⁻ ions apart.', 'Saltwater conducts electricity because free-moving Na⁺ and Cl⁻ ions carry electric charge!'],
+          facts: ['Pure Sodium explodes in water and pure Chlorine is a toxic green gas — yet together as NaCl ions they are essential table salt!', 'A single grain of salt contains roughly 10¹⁸ alternating Na⁺ and Cl⁻ ions arranged in tiny cubes.'],
+          insight: p => p < 35 ? '<strong>Apart:</strong> Neutral Na has 1 lonely outer electron; neutral Cl has 7 and strongly pulls for 1 more.' : (p < 80 ? '<strong>Electron Transfer!</strong> Sodium\'s 3s¹ electron leaps completely over to Chlorine\'s outer shell.' : '<strong>Ionic Attraction (Na⁺ Cl⁻):</strong> Opposite electrical charges lock together — toggle Crystal Lattice to see real solid salt!')
+        }
+      }
+    },
+    te: {
+      langBtn: 'English', backLink: '← పరమాణువులు & పదార్థం',
+      topicPill: 'పరమాణు & అణు బంధాలు', levelPill: 'మధ్యస్థం',
+      pageTitle: '🔗 పరమాణు & అణు బంధాల ప్రయోగశాల',
+      pageSubtitle: 'పరమాణువులను దగ్గరకు తీసుకువచ్చి సమయోజనీయ ఎలక్ట్రాన్ పంచుకోవడం (H₂, O₂, H₂O) మరియు అయానిక బదిలీ (NaCl) ఎలా జరుగుతాయో చూడండి.',
+      learnHeading: '🎯 మీరు ఏమి నేర్చుకుంటారు?',
+      learnItems: [
+        'సమయోజనీయ బంధం (ఎలక్ట్రాన్ పంచుకోవడం) మరియు అయానిక బంధం (ఎలక్ట్రాన్ బదిలీ) మధ్య తేడా.',
+        'నీటి అణువు (H₂O) ఎందుకు 104.5° వంపు ఆకారంలో ఉండి పాక్షిక ఆవేశాలను (δ⁻, δ⁺) కలిగి ఉంటుందో చూడటం.',
+        'వంట ఉప్పు (NaCl) విడి జతలుగా కాకుండా 3D స్ఫటిక జాలకంగా (Crystal Lattice) ఎందుకు ఏర్పడుతుందో తెలుసుకోవడం.'
+      ],
+      accuracyNote: 'నమూనా గమనిక: బయటి కక్ష్య చిత్రాలు ఎలక్ట్రాన్ జతలను అర్థం చేసుకోవడానికి భావనాత్మక సాధనాలు. వాస్తవంలో సమయోజనీయ ఎలక్ట్రాన్లు 3D అణు ఆర్బిటాళ్లలో ఉంటాయి, ఘన NaCl విస్తారమైన స్ఫటిక జాలకాన్ని ఏర్పరుస్తుంది.',
+      tabs: { h2:'హైడ్రోజన్ (H₂)', o2:'ఆక్సిజన్ (O₂)', h2o:'నీరు (H₂O)', nacl:'వంట ఉప్పు (NaCl)' },
+      resetBtn: '↺ రీసెట్', ctrlHeading: 'బంధ నియంత్రణలు',
+      tipText: 'స్లైడర్‌ను 0% నుండి 100% కు జరపండి. NaCl లో స్ఫటిక జాలకం (Crystal Lattice) ఆన్ చేసి నిజమైన ఉప్పు నిర్మాణాన్ని చూడండి!',
+      bondLbl: 'బంధ నిర్మాణ పురోగతి', apartBtn: 'వేరు చేయి', bondBtn: 'బంధం ఏర్పరచు',
+      togglePolarity: 'పాక్షిక ఆవేశాలు చూపు (δ⁻ / δ⁺)',
+      toggleLattice: 'అయానిక స్ఫటిక జాలకం చూపు',
+      explainTitle: '💡 శాస్త్రీయ వివరణ', realWorldTitle: '🌍 నిజ జీవిత ఉపయోగాలు', factsTitle: '✨ ఆసక్తికరమైన విషయాలు',
+      footerText: 'శన్ముఖన్ · లహరి సైన్స్ ల్యాబ్ · ', footerBack: 'పరమాణువులు & పదార్థం కు తిరిగి',
+      mType: 'బంధం రకం', mElectrons: 'ఎలక్ట్రాన్ చర్య', mGeom: 'ఆకారం', mState: 'స్థితి',
+      statusApart: 'విడి పరమాణువులు', statusForming: 'చర్య జరుగుతోంది…', statusBonded: 'స్థిర బంధం!',
+      mols: {
+        h2: {
+          hint: '0% నుండి 100% కు జరిపి రెండు హైడ్రోజన్ పరమాణువులు 1 ఎలక్ట్రాన్ జతను ఎలా పంచుకుంటాయో చూడండి.',
+          type: 'అధ్రువ సమయోజనీయ (ఏక)', action: '1 పంచుకున్న జత (2 e⁻)', geom: 'సరళం (H—H)',
+          explain: 'ప్రతి హైడ్రోజన్ పరమాణువుకు 1 ఎలక్ట్రాన్ ఉంది, లోపలి కక్ష్య నిండటానికి 2 కావాలి. రెండూ సమానంగా లాగుతాయి కాబట్టి ఒక జతను సమానంగా పంచుకుని స్థిరమైన H—H అణువుగా మారతాయి.',
+          formula: 'H· + ·H  →  H:H  (H—H, బంధ దూరం 74 pm)',
+          realWorld: ['ద్రవ హైడ్రోజన్ రాకెట్ ఇంజిన్లలో ఆక్సిజన్‌తో కలిసి ఇంధనంగా పనిచేస్తుంది.', 'హైడ్రోజన్ ఫ్యూయల్ సెల్స్ కేవలం నీటిని మాత్రమే విడుదల చేస్తూ విద్యుత్ ఉత్పత్తి చేస్తాయి.'],
+          facts: ['విశ్వంలో అత్యంత తేలికైన అణువు H₂.', 'నక్షత్రాలు హైడ్రోజన్‌ను రసాయనంగా కాల్చవు — కేంద్రక సంలీనం ద్వారా శక్తిని ఇస్తాయి!'],
+          insight: p => p < 30 ? '<strong>విడిగా:</strong> ప్రతి H పరమాణువుకు 1 ఒంటరి ఎలక్ట్రాన్ ఉంది.' : (p < 80 ? '<strong>సమీపిస్తున్నాయి:</strong> రెండు కక్ష్యలు కలిసి ఎలక్ట్రాన్లను ఆకర్షిస్తున్నాయి.' : '<strong>బంధం H₂:</strong> రెండు హైడ్రోజన్లు 2 ఎలక్ట్రాన్లను సమానంగా పంచుకుని స్థిరత్వం పొందాయి!')
+        },
+        o2: {
+          hint: '100% కు జరిపి రెండు ఆక్సిజన్ పరమాణువులు రెండు జతల (4 e⁻) ఎలక్ట్రాన్లను ద్విబంధంలో ఎలా పంచుకుంటాయో చూడండి.',
+          type: 'అధ్రువ సమయోజనీయ (ద్వి)', action: '2 పంచుకున్న జతలు (4 e⁻)', geom: 'సరళం (O=O)',
+          explain: 'ప్రతి ఆక్సిజన్ బయటి కక్ష్యలో 6 ఎలక్ట్రాన్లు ఉంటాయి, అష్టకం (8) పూర్తి చేయడానికి 2 కావాలి. రెండు జతలను పంచుకోవడం ద్వారా బలమైన O=O ద్విబంధం ఏర్పడుతుంది.',
+          formula: 'O + O  →  O=O  (ద్వి సమయోజనీయ బంధం, 121 pm)',
+          realWorld: ['భూమి వాతావరణంలో ~21% ఆక్సిజన్ ఉంది — జీవుల శ్వాసక్రియకు ఇది ప్రాణాధారం.', 'ఎగువ వాతావరణంలోని ఓజోన్ (O₃) హానికర UV కిరణాల నుండి రక్షిస్తుంది.'],
+          facts: ['ద్రవ ఆక్సిజన్ అయస్కాంతాలకు ఆకర్షితమవుతుంది (పారామాగ్నెటిక్)!', 'భూమిపై ఉన్న ఆక్సిజన్ అంతా కిరణజన్య సంయోగక్రియ ద్వారా జీవులు ఉత్పత్తి చేసినదే.'],
+          insight: p => p < 30 ? '<strong>విడిగా:</strong> ప్రతి ఆక్సిజన్‌కు బయటి కక్ష్యలో 6 ఎలక్ట్రాన్లు ఉన్నాయి (ఇంకా 2 కావాలి).' : (p < 80 ? '<strong>సమీపిస్తున్నాయి:</strong> కక్ష్యలు కలిసి 2 జతలను పంచుకుంటున్నాయి.' : '<strong>బంధం O₂:</strong> బలమైన ద్విబంధం (O=O) లో 4 ఎలక్ట్రాన్లు సమానంగా పంచుకోబడ్డాయి.')
+        },
+        h2o: {
+          hint: 'రెండు హైడ్రోజన్లు, ఒక ఆక్సిజన్ కలిసినప్పుడు ఆక్సిజన్ ఒంటరి జతల వల్ల ఏర్పడే 104.5° వంపు ఆకారాన్ని గమనించండి!',
+          type: 'ధ్రువ సమయోజనీయ', action: '2 ఏక బంధాలు + 2 ఒంటరి జతలు', geom: 'వంపు (104.5°)',
+          explain: 'ఆక్సిజన్ రెండు హైడ్రోజన్లతో చెరో జతను పంచుకుంటుంది. ఆక్సిజన్ ఎలక్ట్రాన్లను బలంగా తనవైపు లాగడం వల్ల ఆక్సిజన్‌పై δ⁻ మరియు హైడ్రోజన్లపై δ⁺ పాక్షిక ఆవేశాలు ఏర్పడతాయి. ఆక్సిజన్ ఒంటరి జతలు బంధాలను 104.5° కోణంలో వంచుతాయి.',
+          formula: '2 H + O  →  H—O—H  (కోణం 104.5°)',
+          realWorld: ['నీటి ధ్రువత్వం వల్లే అది ఉప్పు, చక్కెర, పోషకాలను కరిగించే సార్వత్రిక ద్రావణిగా పనిచేస్తుంది.', 'హైడ్రోజన్ బంధాల వల్లే మంచు నీటిపై తేలుతూ శీతాకాలంలో జలచరాలను కాపాడుతుంది!'],
+          facts: ['H₂O వంపుగా కాకుండా నేరుగా (180°) ఉండి ఉంటే, నీరు −80 °C వద్దే ఆవిరైపోయేది — భూమిపై జీవం ఉండేది కాదు!', 'ధ్రువ ఆకర్షణ (తలతన్యత) వల్లే చిన్న కీటకాలు నీటిపై నడవగలవు.'],
+          insight: p => p < 30 ? '<strong>విడిగా:</strong> ఆక్సిజన్‌కు 2 ఎలక్ట్రాన్లు, ప్రతి హైడ్రోజన్‌కు 1 ఎలక్ట్రాన్ అవసరం.' : (p < 80 ? '<strong>సమీపిస్తున్నాయి:</strong> ఆక్సిజన్ ఒంటరి ఎలక్ట్రాన్ జతలు H—O బంధాలను కిందికి నెట్టుతున్నాయి.' : '<strong>బంధం H₂O (104.5°):</strong> ఆక్సిజన్ వద్ద δ⁻, హైడ్రోజన్ల వద్ద δ⁺ ఆవేశాలతో ధ్రువ అణువు ఏర్పడింది!')
+        },
+        nacl: {
+          hint: '100% కు జరిపి సోడియం తన బయటి ఎలక్ట్రాన్‌ను క్లోరిన్‌కు బదిలీ చేసి Na⁺, Cl⁻ అయాన్లుగా మారడాన్ని చూడండి — తర్వాత స్ఫటిక జాలకం చూడండి!',
+          type: 'అయానిక బంధం', action: '1 e⁻ బదిలీ (Na → Cl)', geom: '3D ఘన స్ఫటిక జాలకం',
+          explain: 'సోడియం (2,8,1) తన ఒక బయటి ఎలక్ట్రాన్‌ను క్లోరిన్‌కు (2,8,7) పూర్తిగా ఇచ్చేస్తుంది. దీనివల్ల స్థిరమైన Na⁺ (2,8) మరియు Cl⁻ (2,8,8) అయాన్లు ఏర్పడతాయి. వ్యతిరేక ఆవేశాల ఆకర్షణ వల్ల కోట్లాది అయాన్లు ఘన స్ఫటిక జాలకంగా అమరుతాయి.',
+          formula: 'Na (2,8,1) + Cl (2,8,7)  →  Na⁺ (2,8) + Cl⁻ (2,8,8)',
+          realWorld: ['నీటి ధ్రువ అణువులు Na⁺, Cl⁻ అయాన్లను విడదీయడం వల్ల ఉప్పు నీటిలో సులభంగా కరుగుతుంది.', 'ఉప్పు నీటిలో స్వేచ్ఛగా తిరిగే Na⁺, Cl⁻ అయాన్లు విద్యుత్‌ను ప్రవహింపజేస్తాయి!'],
+          facts: ['స్వచ్ఛమైన సోడియం నీటిలో పేలుతుంది, క్లోరిన్ విషవాయువు — కానీ అయాన్లుగా కలిస్తే మనకు అవసరమైన వంట ఉప్పు!', 'ఒక్క ఉప్పు గింజలో సుమారు 10¹⁸ Na⁺ మరియు Cl⁻ అయాన్లు ఘనపు ఆకారంలో ఉంటాయి.'],
+          insight: p => p < 35 ? '<strong>విడిగా:</strong> తటస్థ Na లో 1 బయటి ఎలక్ట్రాన్, Cl లో 7 బయటి ఎలక్ట్రాన్లు ఉన్నాయి.' : (p < 80 ? '<strong>ఎలక్ట్రాన్ బదిలీ!</strong> సోడియం బయటి ఎలక్ట్రాన్ పూర్తిగా క్లోరిన్ కక్ష్యలోకి దూకుతోంది.' : '<strong>అయానిక ఆకర్షణ (Na⁺ Cl⁻):</strong> వ్యతిరేక ఆవేశాలు గట్టిగా బంధింపబడ్డాయి — నిజమైన ఉప్పు కోసం స్ఫటిక జాలకం ఆన్ చేయండి!')
+        }
+      }
+    }
+  };
+  function tr() { return I18N[LANG]; }
+
+  const state = { mol: 'h2', progress: 100, showPolarity: true, showLattice: false };
+  const canvas = document.getElementById('scene');
+  const ctx = canvas.getContext('2d');
+  let W = 800, H = 500, dpr = 1;
+
+  function resizeCanvas() {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = Math.max(300, Math.round(rect.width));
+    H = Math.max(220, Math.round(rect.height));
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    draw();
+  }
+
+  function drawElectron(x, y, col) {
+    ctx.fillStyle = col || '#38BDF8';
+    ctx.beginPath(); ctx.arc(x, y, 6.5, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#0F172A'; ctx.lineWidth = 1.4; ctx.stroke();
+  }
+  function drawNucleus(x, y, r, label, col) {
+    ctx.fillStyle = col;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#0F172A'; ctx.font = `800 ${Math.round(r * 0.85)}px "Space Grotesk", sans-serif`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(label, x, y + 0.5);
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    const t = state.progress / 100;
+    const cx = W / 2, cy = H / 2;
+    const minD = Math.min(W, H);
+
+    if (state.mol === 'nacl' && state.showLattice) {
+      // Extended 2D slice of 3D NaCl alternating ionic lattice
+      const cols = 6, rows = 4;
+      const step = Math.min((W - 100) / (cols - 1), (H - 90) / (rows - 1));
+      const sx = cx - ((cols - 1) * step) / 2;
+      const sy = cy - ((rows - 1) * step) / 2;
+      ctx.strokeStyle = 'rgba(148,163,184,.35)'; ctx.lineWidth = 2;
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const x = sx + c * step, y = sy + r * step;
+          if (c < cols - 1) { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + step, y); ctx.stroke(); }
+          if (r < rows - 1) { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + step); ctx.stroke(); }
+        }
+      }
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const x = sx + c * step, y = sy + r * step;
+          const isNa = (r + c) % 2 === 0;
+          drawNucleus(x, y, isNa ? 18 : 26, isNa ? 'Na⁺' : 'Cl⁻', isNa ? '#FBBF24' : '#34D399');
+        }
+      }
+      ctx.fillStyle = '#E2E8F0'; ctx.font = '700 13px "Space Grotesk", "Noto Sans Telugu", sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(LANG === 'en' ? 'NaCl Cubic Ionic Crystal Lattice (alternating Na⁺ & Cl⁻ ions)' : 'NaCl ఘన అయానిక స్ఫటిక జాలకం (మార్చి మార్చి Na⁺ & Cl⁻ అయాన్లు)', cx, H - 16);
+      return;
+    }
+
+    if (state.mol === 'h2') {
+      const R = minD * 0.22;
+      const dist = R * (2.6 - 1.45 * t);
+      const x1 = cx - dist / 2, x2 = cx + dist / 2;
+      ctx.strokeStyle = 'rgba(56,189,248,.5)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(x1, cy, R, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(x2, cy, R, 0, Math.PI * 2); ctx.stroke();
+
+      drawNucleus(x1, cy, 20, 'H', '#38BDF8');
+      drawNucleus(x2, cy, 20, 'H', '#38BDF8');
+
+      // Shared pair moves into overlap zone
+      const e1x = x1 + R * (1 - 0.42 * t), e1y = cy - 16 * t;
+      const e2x = x2 - R * (1 - 0.42 * t), e2y = cy + 16 * t;
+      drawElectron(e1x, e1y, '#FDE047');
+      drawElectron(e2x, e2y, '#FDE047');
+      if (t > 0.75) {
+        ctx.fillStyle = '#FEF08A'; ctx.font = '700 13px "Space Grotesk", sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('H — H  (2 shared e⁻)', cx, cy + R + 28);
+      }
+    } else if (state.mol === 'o2') {
+      const R = minD * 0.25;
+      const dist = R * (2.55 - 1.38 * t);
+      const x1 = cx - dist / 2, x2 = cx + dist / 2;
+      [x1, x2].forEach(x => {
+        ctx.strokeStyle = 'rgba(248,113,113,.5)'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(x, cy, R, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = 'rgba(148,163,184,.25)'; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.arc(x, cy, R * 0.45, 0, Math.PI * 2); ctx.stroke();
+      });
+      drawNucleus(x1, cy, 22, 'O', '#F87171');
+      drawNucleus(x2, cy, 22, 'O', '#F87171');
+
+      // 4 outer non-bonding electrons on each O
+      [-2.35, -1.9, 1.9, 2.35].forEach(a => drawElectron(x1 + Math.cos(a) * R, cy + Math.sin(a) * R, '#38BDF8'));
+      [-0.79, -1.24, 1.24, 0.79].forEach(a => drawElectron(x2 + Math.cos(a) * R, cy + Math.sin(a) * R, '#38BDF8'));
+      // 4 shared electrons (double bond)
+      [-26, -9, 9, 26].forEach((dy, i) => {
+        const ex = i % 2 === 0 ? (x1 + R * (1 - 0.42 * t)) : (x2 - R * (1 - 0.42 * t));
+        drawElectron(ex, cy + dy * (0.4 + 0.6 * t), '#FDE047');
+      });
+      if (t > 0.75) {
+        ctx.fillStyle = '#FEF08A'; ctx.font = '700 13px "Space Grotesk", sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('O = O  (4 shared e⁻ · Double Bond)', cx, cy + R + 28);
+      }
+    } else if (state.mol === 'h2o') {
+      const Ro = minD * 0.23, Rh = minD * 0.14;
+      const ox = cx, oy = cy - minD * 0.08;
+      // Accurate bent 104.5° half-angle = 52.25°
+      const halfAng = (52.25 * Math.PI) / 180;
+      const dist = (Ro + Rh) * (1.42 - 0.64 * t);
+      const h1x = ox - Math.sin(halfAng) * dist, h1y = oy + Math.cos(halfAng) * dist;
+      const h2x = ox + Math.sin(halfAng) * dist, h2y = oy + Math.cos(halfAng) * dist;
+
+      // Oxygen polarity glow when bonded
+      if (state.showPolarity && t > 0.6) {
+        const grad = ctx.createRadialGradient(ox, oy, 10, ox, oy, Ro * 1.45);
+        grad.addColorStop(0, 'rgba(239,68,68,.26)');
+        grad.addColorStop(1, 'rgba(239,68,68,0)');
+        ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(ox, oy, Ro * 1.45, 0, Math.PI * 2); ctx.fill();
+      }
+
+      ctx.strokeStyle = 'rgba(248,113,113,.5)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(ox, oy, Ro, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = 'rgba(56,189,248,.5)';
+      ctx.beginPath(); ctx.arc(h1x, h1y, Rh, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(h2x, h2y, Rh, 0, Math.PI * 2); ctx.stroke();
+
+      drawNucleus(ox, oy, 22, 'O', '#F87171');
+      drawNucleus(h1x, h1y, 15, 'H', '#38BDF8');
+      drawNucleus(h2x, h2y, 15, 'H', '#38BDF8');
+
+      // 2 lone pairs on top of Oxygen (pushing H atoms into 104.5° bent angle!)
+      [-2.35, -2.05, -1.09, -0.79].forEach(a => drawElectron(ox + Math.cos(a) * Ro, oy + Math.sin(a) * Ro, '#A78BFA'));
+
+      // Shared pairs pulled slightly closer to Oxygen (electronegativity!)
+      const p1x = ox + (h1x - ox) * 0.52, p1y = oy + (h1y - oy) * 0.52;
+      const p2x = ox + (h2x - ox) * 0.52, p2y = oy + (h2y - oy) * 0.52;
+      drawElectron(p1x - 7, p1y - 5, '#FDE047'); drawElectron(p1x + 7, p1y + 5, '#FDE047');
+      drawElectron(p2x - 7, p2y + 5, '#FDE047'); drawElectron(p2x + 7, p2y - 5, '#FDE047');
+
+      if (t > 0.7) {
+        // Angle arc 104.5°
+        ctx.strokeStyle = '#FBBF24'; ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.arc(ox, oy, 38, Math.PI / 2 - halfAng, Math.PI / 2 + halfAng); ctx.stroke();
+        ctx.fillStyle = '#FDE68A'; ctx.font = '700 12px "Space Grotesk", sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('104.5°', ox, oy + 54);
+        if (state.showPolarity) {
+          ctx.fillStyle = '#FCA5A5'; ctx.font = '800 16px "Space Grotesk", sans-serif';
+          ctx.fillText('δ⁻', ox, oy - Ro - 12);
+          ctx.fillStyle = '#7DD3FC';
+          ctx.fillText('δ⁺', h1x - Rh - 12, h1y + 10);
+          ctx.fillText('δ⁺', h2x + Rh + 12, h2y + 10);
+        }
+      }
+    } else {
+      // NaCl Ionic Electron Transfer
+      const Rna = minD * 0.24, Rcl = minD * 0.24;
+      const dist = minD * (0.58 - 0.14 * t);
+      const xNa = cx - dist / 2, xCl = cx + dist / 2;
+
+      // Na shells (outer 3rd shell fades away after transfer!)
+      const outerAlpha = Math.max(0.08, 1 - t * 1.15);
+      ctx.strokeStyle = `rgba(251,191,36,${outerAlpha})`; ctx.lineWidth = 1.6;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.arc(xNa, cy, Rna, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+      ctx.strokeStyle = 'rgba(251,191,36,.6)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(xNa, cy, Rna * 0.68, 0, Math.PI * 2); ctx.stroke();
+
+      // Cl outer shell
+      ctx.strokeStyle = 'rgba(52,211,153,.65)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(xCl, cy, Rcl, 0, Math.PI * 2); ctx.stroke();
+
+      drawNucleus(xNa, cy, 22, t > 0.65 ? 'Na⁺' : 'Na', '#FBBF24');
+      drawNucleus(xCl, cy, 22, t > 0.65 ? 'Cl⁻' : 'Cl', '#34D399');
+
+      // Na's 8 stable inner-2nd shell electrons
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * Math.PI * 2;
+        drawElectron(xNa + Math.cos(a) * Rna * 0.68, cy + Math.sin(a) * Rna * 0.68, '#FBBF24');
+      }
+      // Cl's 7 outer valence electrons (gap on the left at angle π!)
+      for (let i = 0; i < 7; i++) {
+        const a = -Math.PI + ((i + 1) / 8) * Math.PI * 2;
+        drawElectron(xCl + Math.cos(a) * Rcl, cy + Math.sin(a) * Rcl, '#34D399');
+      }
+      // Transferred electron traveling from Na's right edge to Cl's left gap
+      const startX = xNa + Rna, endX = xCl - Rcl;
+      const ex = startX + (endX - startX) * t;
+      const ey = cy - Math.sin(t * Math.PI) * 34;
+      drawElectron(ex, ey, '#FDE047');
+
+      // Transfer arrow during middle
+      if (t > 0.15 && t < 0.95) {
+        ctx.strokeStyle = '#FDE047'; ctx.setLineDash([4, 4]); ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(startX, cy); ctx.quadraticCurveTo(cx, cy - 55, endX, cy); ctx.stroke(); ctx.setLineDash([]);
+      }
+      if (t >= 0.7) {
+        ctx.fillStyle = '#FEF08A'; ctx.font = '700 13px "Space Grotesk", sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('Na⁺ (2,8)  ⟷  Cl⁻ (2,8,8)', cx, cy + Rcl + 30);
+      }
+    }
+  }
+
+  function updateUI() {
+    const t = tr();
+    const m = t.mols[state.mol];
+    document.getElementById('bondVal').textContent = state.progress + '%';
+    const st = state.progress < 30 ? t.statusApart : (state.progress < 80 ? t.statusForming : t.statusBonded);
+    document.getElementById('readouts').innerHTML = `
+      <div class="metric"><div class="k">${t.mType}</div><div class="v">${m.type}</div></div>
+      <div class="metric"><div class="k">${t.mElectrons}</div><div class="v">${m.action}</div></div>
+      <div class="metric"><div class="k">${t.mGeom}</div><div class="v">${m.geom}</div></div>
+      <div class="metric"><div class="k">${t.mState}</div><div class="v">${st}</div></div>`;
+    document.getElementById('insightBox').innerHTML = m.insight(state.progress);
+
+    const extra = document.getElementById('extraControls');
+    if (state.mol === 'h2o') {
+      extra.innerHTML = `<label style="display:flex;align-items:center;gap:8px;font-size:.88rem;font-weight:600;cursor:pointer;margin-bottom:8px;">
+        <input type="checkbox" id="chkPol" ${state.showPolarity?'checked':''} style="width:18px;height:18px;accent-color:var(--atom);"> ${t.togglePolarity}</label>`;
+      extra.querySelector('#chkPol').addEventListener('change', e => { state.showPolarity = e.target.checked; draw(); });
+    } else if (state.mol === 'nacl') {
+      extra.innerHTML = `<label style="display:flex;align-items:center;gap:8px;font-size:.88rem;font-weight:600;cursor:pointer;margin-bottom:8px;">
+        <input type="checkbox" id="chkLat" ${state.showLattice?'checked':''} style="width:18px;height:18px;accent-color:var(--atom);"> ${t.toggleLattice}</label>`;
+      extra.querySelector('#chkLat').addEventListener('change', e => { state.showLattice = e.target.checked; draw(); });
+    } else {
+      extra.innerHTML = '';
+    }
+    draw();
+  }
+
+  function applyLanguage() {
+    const t = tr();
+    const m = t.mols[state.mol];
+    document.documentElement.lang = LANG;
+    document.getElementById('langToggle').textContent = t.langBtn;
+    document.getElementById('backLink').textContent = t.backLink;
+    document.getElementById('topicPill').textContent = t.topicPill;
+    document.getElementById('levelPill').textContent = t.levelPill;
+    document.getElementById('pageTitle').textContent = t.pageTitle;
+    document.getElementById('pageSubtitle').textContent = t.pageSubtitle;
+    document.getElementById('learnHeading').textContent = t.learnHeading;
+    document.getElementById('learnList').innerHTML = t.learnItems.map(li => `<li>${li}</li>`).join('');
+    document.getElementById('accuracyNote').textContent = t.accuracyNote;
+    Object.entries(t.tabs).forEach(([k, v]) => { document.getElementById('tab-' + k).textContent = v; });
+    document.getElementById('resetBtn').textContent = t.resetBtn;
+    document.getElementById('ctrlHeading').textContent = t.ctrlHeading;
+    document.getElementById('ctrlTip').textContent = t.tipText;
+    document.getElementById('bondLbl').textContent = t.bondLbl;
+    document.getElementById('apartBtn').textContent = t.apartBtn;
+    document.getElementById('bondBtn').textContent = t.bondBtn;
+    document.getElementById('stageHint').textContent = m.hint;
+    document.getElementById('explainTitle').textContent = t.explainTitle;
+    document.getElementById('explainBody').textContent = m.explain;
+    document.getElementById('formulaBox').textContent = m.formula;
+    document.getElementById('realWorldTitle').textContent = t.realWorldTitle;
+    document.getElementById('realWorldList').innerHTML = m.realWorld.map(x => `<li>${x}</li>`).join('');
+    document.getElementById('factsTitle').textContent = t.factsTitle;
+    document.getElementById('factsList').innerHTML = m.facts.map(x => `<li>${x}</li>`).join('');
+    document.getElementById('footerText').textContent = t.footerText;
+    document.getElementById('footerBack').textContent = t.footerBack;
+    updateUI();
+  }
+
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.mol = btn.dataset.mol;
+      state.showLattice = false;
+      document.querySelectorAll('.tab-btn').forEach(b => b.setAttribute('aria-selected', String(b === btn)));
+      applyLanguage();
+    });
+  });
+  document.getElementById('bondSlider').addEventListener('input', e => { state.progress = +e.target.value; state.showLattice = false; updateUI(); });
+  document.getElementById('apartBtn').addEventListener('click', () => { state.progress = 0; state.showLattice = false; document.getElementById('bondSlider').value = 0; updateUI(); });
+  document.getElementById('bondBtn').addEventListener('click', () => { state.progress = 100; state.showLattice = false; document.getElementById('bondSlider').value = 100; updateUI(); });
+  document.getElementById('resetBtn').addEventListener('click', () => { state.progress = 100; state.showPolarity = true; state.showLattice = false; document.getElementById('bondSlider').value = 100; updateUI(); });
+  document.getElementById('langToggle').addEventListener('click', () => {
+    LANG = LANG === 'en' ? 'te' : 'en';
+    try { localStorage.setItem(STORAGE_KEY, LANG); } catch (_) {}
+    applyLanguage();
+  });
+
+  window.addEventListener('resize', resizeCanvas);
+  applyLanguage();
+  resizeCanvas();
+})();
+</script>
+</body>
+</html>

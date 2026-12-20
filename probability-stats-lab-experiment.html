@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="Probability & Statistics Simulator — dice sum distributions, mean/median/mode outlier lab, and normal distribution bell curve." />
+<title>Probability &amp; Statistics Simulator — Lahari Science Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Telugu:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F5F4ED; --surface: #FFFFFF; --surface-2: #F0EEE5;
+    --text: #29261F; --muted: #656052; --line: rgba(41,38,31,.11); --line-strong: rgba(41,38,31,.20);
+    --accent: #DA7756; --accent-2: #BD5D3A; --math: #3B5BDB; --math-soft: rgba(59,91,219,.10);
+    --canvas-bg: #111827; --radius: 18px; --max: 1080px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; font-family: Inter, "Noto Sans Telugu", ui-sans-serif, system-ui, sans-serif;
+    background: radial-gradient(circle at 8% -4%, rgba(59,91,219,.08), transparent 34%), radial-gradient(circle at 92% 4%, rgba(218,119,86,.09), transparent 34%), var(--bg);
+    color: var(--text); line-height: 1.6; }
+  a { color: var(--accent-2); text-decoration: none; }
+  :focus-visible { outline: 3px solid var(--math); outline-offset: 2px; border-radius: 6px; }
+  .container { width: min(calc(100% - 32px), var(--max)); margin: 0 auto; }
+  nav.topbar { position: sticky; top: 0; z-index: 30; backdrop-filter: blur(16px); background: rgba(245,244,237,.92); border-bottom: 1px solid var(--line); }
+  .nav-inner { min-height: 62px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 8px 0; }
+  .nav-left { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .brand { display: inline-flex; align-items: center; gap: 8px; font-family: "Space Grotesk", Inter, sans-serif; font-weight: 700; font-size: 1rem; color: var(--text); }
+  .brand-mark { width: 18px; height: 18px; border-radius: 5px; background: var(--accent); flex: none; }
+  .back-link { display: inline-flex; align-items: center; gap: 6px; font-size: .88rem; font-weight: 600; color: var(--muted); padding: 6px 12px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line); }
+  .back-link:hover { color: var(--text); border-color: var(--line-strong); }
+  .lang-toggle { min-height: 40px; padding: 8px 16px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--text); font-size: .85rem; font-weight: 600; font-family: inherit; cursor: pointer; }
+  .lang-toggle:hover { border-color: var(--accent); background: rgba(218,119,86,.08); }
+
+  header.hero { padding: 28px 0 18px; }
+  .meta-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+  .pill { display: inline-flex; align-items: center; font-size: .78rem; font-weight: 700; padding: 4px 11px; border-radius: 999px; background: var(--math-soft); color: var(--math); }
+  .pill.level { background: rgba(217,119,6,.13); color: #B45309; }
+  h1 { font-family: "Space Grotesk", "Noto Sans Telugu", Inter, sans-serif; font-size: clamp(1.55rem, 1.1rem + 2vw, 2.3rem); line-height: 1.2; margin: 0 0 8px; letter-spacing: -.03em; }
+  .subtitle { color: var(--muted); font-size: clamp(.95rem, .9rem + .25vw, 1.08rem); margin: 0; max-width: 760px; }
+
+  .learn-box { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; margin: 16px 0 22px; }
+  .learn-box h2 { margin: 0 0 10px; font-size: 1rem; color: var(--math); }
+  .learn-list { margin: 0; padding-left: 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 6px 20px; font-size: .92rem; }
+
+  .mode-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .tab-btn { min-height: 44px; padding: 10px 18px; border-radius: 12px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--text); font-family: inherit; font-size: .92rem; font-weight: 600; cursor: pointer; }
+  .tab-btn:hover { border-color: var(--math); }
+  .tab-btn[aria-selected="true"] { background: var(--math); color: #fff; border-color: var(--math); box-shadow: 0 6px 18px -6px rgba(59,91,219,.5); }
+
+  .lab-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(280px, 1fr); gap: 18px; align-items: start; }
+  .stage-card, .control-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; box-shadow: 0 2px 10px rgba(41,38,31,.04); }
+  .stage-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+  .instruction-bar { font-size: .86rem; color: var(--muted); }
+  .canvas-wrap { position: relative; width: 100%; aspect-ratio: 16 / 10; background: var(--canvas-bg); border-radius: 12px; overflow: hidden; cursor: pointer; }
+  canvas { display: block; width: 100%; height: 100%; }
+
+  .readout-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(115px, 1fr)); gap: 10px; margin-top: 12px; }
+  .metric { background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+  .metric .k { font-size: .74rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .metric .v { font-family: "Space Grotesk", monospace; font-size: 1.02rem; font-weight: 700; color: var(--text); margin-top: 2px; }
+
+  .control-card h2 { margin: 0 0 12px; font-size: 1.02rem; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .ctrl-group { margin-bottom: 14px; }
+  .ctrl-label { display: flex; justify-content: space-between; align-items: center; font-size: .88rem; font-weight: 600; margin-bottom: 6px; gap: 8px; }
+  .ctrl-val { font-family: "Space Grotesk", monospace; color: var(--math); font-weight: 700; }
+  input[type="range"] { width: 100%; height: 8px; accent-color: var(--math); cursor: pointer; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+  .chip-btn, .action-btn { min-height: 40px; padding: 8px 13px; border-radius: 10px; border: 1px solid var(--line-strong); background: var(--surface-2); color: var(--text); font-family: inherit; font-size: .85rem; font-weight: 600; cursor: pointer; }
+  .chip-btn.active { background: var(--math); color: #fff; border-color: var(--math); }
+  .action-btn.primary { background: var(--math); color: #fff; border-color: var(--math); }
+  .action-btn.primary:hover { filter: brightness(1.08); }
+  .action-btn.reset { background: var(--surface); }
+  .action-btn.reset:hover { border-color: var(--accent); }
+
+  .tip-btn { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--line-strong); background: var(--surface-2); color: var(--muted); font-size: .78rem; font-weight: 800; cursor: pointer; padding: 0; }
+  [popover].tip-pop { max-width: min(300px, calc(100vw - 32px)); padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line-strong); background: var(--text); color: #F9FAFB; font-size: .84rem; line-height: 1.5; box-shadow: 0 12px 28px rgba(0,0,0,.25); }
+  @supports (position-area: block-end) { [popover].tip-pop { inset: auto; margin: 6px 0 0; position-area: block-end; position-try-fallbacks: flip-block, flip-inline; } }
+
+  .dynamic-insight { margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: rgba(59,91,219,.08); border-left: 4px solid var(--math); font-size: .89rem; line-height: 1.5; }
+  .dynamic-insight strong { color: var(--math); }
+
+  .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin: 24px 0 42px; }
+  .info-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
+  .info-card h3 { margin: 0 0 8px; font-size: 1rem; }
+  .info-card p, .info-card li { margin: 0; color: var(--muted); font-size: .91rem; line-height: 1.55; }
+  .info-card ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 6px; }
+  .formula-box { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: var(--surface-2); font-family: "Space Grotesk", monospace; font-size: .88rem; font-weight: 600; color: var(--text); }
+
+  footer { padding: 24px 0 40px; border-top: 1px solid var(--line); color: var(--muted); font-size: .86rem; text-align: center; }
+  @media (max-width: 860px) { .lab-grid { grid-template-columns: 1fr; } }
+  @media (max-width: 520px) { .canvas-wrap { aspect-ratio: 4 / 3; } .container { width: calc(100% - 24px); } }
+</style>
+</head>
+<body>
+
+<nav class="topbar" aria-label="Primary navigation">
+  <div class="container nav-inner">
+    <div class="nav-left">
+      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span>Shanmukhan</a>
+      <a class="back-link" href="category-math.html" id="backLink">← Math Made Simple</a>
+    </div>
+    <button type="button" class="lang-toggle" id="langToggle">తెలుగు</button>
+  </div>
+</nav>
+
+<main class="container">
+  <header class="hero">
+    <div class="meta-row">
+      <span class="pill" id="topicPill">Probability &amp; Statistics</span>
+      <span class="pill level" id="levelPill">Intermediate</span>
+    </div>
+    <h1 id="pageTitle">🎲 Probability &amp; Statistics Simulator</h1>
+    <p class="subtitle" id="pageSubtitle">Roll hundreds of dice to watch bell shapes emerge, test how outliers pull Mean vs Median, and explore the Normal Distribution curve.</p>
+  </header>
+
+  <section class="learn-box" aria-labelledby="learnHeading">
+    <h2 id="learnHeading">🎯 What will you learn?</h2>
+    <ul class="learn-list" id="learnList"></ul>
+  </section>
+
+  <div class="mode-tabs" role="tablist" aria-label="Probability and statistics modes">
+    <button type="button" class="tab-btn" role="tab" id="tab-dice" aria-selected="true" data-mode="dice">Dice Distributions</button>
+    <button type="button" class="tab-btn" role="tab" id="tab-stats" aria-selected="false" data-mode="stats">Mean, Median &amp; Mode</button>
+    <button type="button" class="tab-btn" role="tab" id="tab-normal" aria-selected="false" data-mode="normal">Normal Bell Curve</button>
+  </div>
+
+  <section class="lab-grid" aria-label="Interactive statistics workspace">
+    <div class="stage-card">
+      <div class="stage-header">
+        <div class="instruction-bar" id="stageHint"></div>
+        <button type="button" class="action-btn reset" id="resetBtn">↺ Reset</button>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="scene" aria-label="Interactive probability and statistics chart"></canvas>
+      </div>
+      <div class="readout-strip" id="readouts" aria-live="polite"></div>
+    </div>
+
+    <aside class="control-card" aria-labelledby="ctrlHeading">
+      <h2>
+        <span id="ctrlHeading">Controls</span>
+        <button type="button" class="tip-btn" popovertarget="ctrlTip" popovertargetaction="show" aria-label="How to use controls">?</button>
+      </h2>
+      <div id="ctrlTip" popover="hint" class="tip-pop" role="tooltip"></div>
+      <div id="controlsHost"></div>
+      <div class="dynamic-insight" id="insightBox" aria-live="polite"></div>
+    </aside>
+  </section>
+
+  <section class="info-grid" aria-label="Explanations and applications">
+    <article class="info-card">
+      <h3 id="explainTitle">💡 Mathematical Explanation</h3>
+      <p id="explainBody"></p>
+      <div class="formula-box" id="formulaBox"></div>
+    </article>
+    <article class="info-card">
+      <h3 id="realWorldTitle">🌍 Real-World Applications</h3>
+      <ul id="realWorldList"></ul>
+    </article>
+    <article class="info-card">
+      <h3 id="factsTitle">✨ Interesting Facts</h3>
+      <ul id="factsList"></ul>
+    </article>
+  </section>
+</main>
+
+<footer>
+  <div class="container">© <span id="year"></span> <span id="footerText">Shanmukhan · Lahari Science Lab · </span><a href="category-math.html" id="footerBack">Back to Math Made Simple</a></div>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+  try {
+    const probe = document.createElement('div');
+    if ('popover' in probe) {
+      probe.popover = 'hint';
+      if (probe.popover !== 'hint') {
+        document.addEventListener('beforetoggle', function (e) {
+          if (e.target && e.target.getAttribute && e.target.getAttribute('popover') === 'hint' && e.newState === 'open') e.target.popover = 'auto';
+        }, true);
+      }
+    }
+  } catch (_) {}
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  const STORAGE_KEY = 'lahari_lang';
+  let LANG = 'en';
+  try {
+    const u = new URLSearchParams(window.location.search).get('lang');
+    const s = localStorage.getItem(STORAGE_KEY);
+    if (u === 'en' || u === 'te') LANG = u;
+    else if (s === 'en' || s === 'te') LANG = s;
+  } catch (_) {}
+
+  const I18N = {
+    en: {
+      langBtn: 'తెలుగు', backLink: '← Math Made Simple',
+      topicPill: 'Probability & Statistics', levelPill: 'Intermediate',
+      pageTitle: '🎲 Probability & Statistics Simulator',
+      pageSubtitle: 'Roll hundreds of dice to watch bell shapes emerge, test how outliers pull Mean vs Median, and explore the Normal Distribution curve.',
+      learnHeading: '🎯 What will you learn?',
+      learnItems: [
+        'Why summing 2 or 3 dice produces a triangular or bell-shaped distribution instead of flat bars.',
+        'How an extreme outlier strongly shifts the Mean while leaving the Median almost unchanged.',
+        'How the 68-95-99.7 rule and z-scores describe data spread on a Normal bell curve.'
+      ],
+      tabs: { dice: 'Dice Distributions', stats: 'Mean, Median & Mode', normal: 'Normal Bell Curve' },
+      resetBtn: '↺ Reset', ctrlHeading: 'Controls',
+      tipText: 'In Dice mode, roll 100 or 1,000 times to match the gold theoretical curve. In Mean/Median mode, tap directly on the number line to add data points!',
+      explainTitle: '💡 Mathematical Explanation', realWorldTitle: '🌍 Real-World Applications', factsTitle: '✨ Interesting Facts',
+      footerText: 'Shanmukhan · Lahari Science Lab · ', footerBack: 'Back to Math Made Simple',
+      modes: {
+        dice: {
+          hint: 'Pick 1, 2, or 3 dice and run trials — compare blue experimental bars against the gold exact theoretical curve.',
+          explain: 'With 1 die, every outcome 1–6 has equal 1/6 probability (uniform). With 2 dice, there are 6 ways to roll a 7 (1+6, 2+5, 3+4, 4+3, 5+2, 6+1) but only 1 way to roll a 2 or 12! Adding more independent random variables always pushes the sum toward a bell curve (Central Limit Theorem).',
+          formula: 'P(event) = favorable / total   |   Expected Sum = 3.5 × (number of dice)',
+          realWorld: [
+            'Board games like Settlers of Catan and Monopoly rely on 7 being the most common 2-dice roll.',
+            'Insurance actuaries and weather forecasters run thousands of Monte Carlo simulations just like this.'
+          ],
+          facts: [
+            'With 2 dice, rolling 7 happens 6× more often than rolling 2 or 12.',
+            'Even 3 dice already closely resemble a smooth Gaussian bell curve!'
+          ],
+          diceLbl: 'Number of Dice', rollLbl: 'Run Random Trials',
+          r1: 'Roll ×1', r10: 'Roll ×10', r100: 'Roll ×100', r1000: 'Roll ×1000',
+          mTrials: 'Total Rolls', mLast: 'Last Roll', mMean: 'Sample Mean', mExp: 'Expected Mean',
+          legEmp: 'Simulated %', legTheo: 'Exact Theory',
+          insight: (nDice, trials, mean, exp) =>
+            trials === 0
+              ? `<strong>Try it:</strong> Press Roll ×100 to see how ${nDice} ${nDice===1?'die':'dice'} settle onto the gold theoretical curve (expected mean ${exp.toFixed(1)}).`
+              : `<strong>What changed:</strong> After ${trials} rolls of ${nDice} ${nDice===1?'die':'dice'}, your observed average is <strong>${mean.toFixed(2)}</strong> vs theoretical <strong>${exp.toFixed(1)}</strong>.`
+        },
+        stats: {
+          hint: 'Click/tap anywhere along the number line (0–20) to drop data dots, or add an outlier to test Mean vs Median!',
+          explain: 'Mean is the arithmetic average (balance point of all values). Median is the exact middle value when sorted. Mode is the most frequent value. Because Mean sums every number, a single giant outlier pulls it sharply — while Median resists outliers.',
+          formula: 'Mean = (Σ xᵢ) / n   |   SD σ = √[ Σ (xᵢ − μ)² / n ]',
+          realWorld: [
+            'Economists report median household income instead of mean income so billionaires don\'t skew the typical person\'s figure.',
+            'Teachers compare mean and median exam scores to spot whether a few low scores dragged down the average.'
+          ],
+          facts: [
+            'Imagine 9 people earning ₹5L and 1 billionaire earning ₹500Cr — the Mean jumps to ₹50Cr, while the Median stays accurately at ₹5L!',
+            'The Mean acts like the exact physical center of mass (fulcrum) balancing all dots on a seesaw.'
+          ],
+          presetLbl: 'Quick Data Sets',
+          pSym: 'Symmetric', pSkew: 'Add Outlier (19)', pBimodal: 'Two Peaks', pUndo: 'Remove Last',
+          mMean: 'Mean (μ)', mMed: 'Median', mMode: 'Mode', mSD: 'Std Dev (σ)',
+          tapAdd: 'Tap number line to add dot',
+          insight: (mean, med, modeStr, sd, n) =>
+            `<strong>What changed:</strong> Across ${n} values, Mean = <strong>${mean.toFixed(2)}</strong> and Median = <strong>${med.toFixed(2)}</strong> (gap ${Math.abs(mean - med).toFixed(2)}). ` +
+            (Math.abs(mean - med) > 1.2 ? 'Notice how skewness or an outlier pulled the Mean away from the Median!' : 'Because the data is fairly balanced, Mean and Median stay close together.')
+        },
+        normal: {
+          hint: 'Shift Mean (μ), widen Std Dev (σ), and slide test value x to inspect its z-score and shaded percentile.',
+          explain: 'The Normal (Gaussian) distribution is a symmetric bell curve completely defined by its mean μ (center) and standard deviation σ (spread). Regardless of μ and σ, roughly 68.3% of values fall within ±1σ, 95.4% within ±2σ, and 99.7% within ±3σ.',
+          formula: 'z = (x − μ) / σ   |   68.3% (±1σ) · 95.4% (±2σ) · 99.7% (±3σ)',
+          realWorld: [
+            'Adult heights, blood pressure readings, and manufacturing tolerances closely follow bell curves.',
+            'Standardized exam percentiles convert raw scores into z-scores on a normal curve.'
+          ],
+          facts: [
+            'The total area underneath every Normal curve is always exactly 1 (100% probability), so making it wider forces the peak lower!',
+            'Karl Friedrich Gauss used this curve in 1809 to predict the orbit of the dwarf planet Ceres from noisy telescope data.'
+          ],
+          lblMu: 'Mean (μ)', lblSigma: 'Std Deviation (σ)', lblX: 'Test Value (x)',
+          bandLbl: 'Highlight Sigma Band',
+          mZ: 'z-score', mPct: 'Percentile (≤ x)', mBand: 'Shaded Band', mPeak: 'Peak Density',
+          insight: (mu, sig, x, z, pct) =>
+            `<strong>What changed:</strong> Value x = ${x.toFixed(1)} sits <strong>${Math.abs(z).toFixed(2)}σ ${z >= 0 ? 'above' : 'below'}</strong> the mean μ = ${mu.toFixed(1)}, placing it at the <strong>${pct.toFixed(1)}th percentile</strong>.`
+        }
+      }
+    },
+    te: {
+      langBtn: 'English', backLink: '← సులభమైన గణితం',
+      topicPill: 'సంభావ్యత & గణాంకాలు', levelPill: 'మధ్యస్థం',
+      pageTitle: '🎲 సంభావ్యత & గణాంకాల సిమ్యులేటర్',
+      pageSubtitle: 'వందలాది పాచికలు దొర్లించి గంట ఆకారం ఎలా ఏర్పడుతుందో చూడండి, సగటు vs మధ్యగతంపై అసాధారణ విలువల ప్రభావాన్ని పరీక్షించండి, సాధారణ విభాజనాన్ని అర్థం చేసుకోండి.',
+      learnHeading: '🎯 మీరు ఏమి నేర్చుకుంటారు?',
+      learnItems: [
+        '2 లేదా 3 పాచికల మొత్తం సమానంగా కాకుండా త్రిభుజం లేదా గంట ఆకారంలో ఎందుకు వస్తుందో చూడటం.',
+        'ఒక భారీ అసాధారణ విలువ (Outlier) సగటును (Mean) లాగుతుంది కానీ మధ్యగతాన్ని (Median) ఎందుకు మార్చదో తెలుసుకోవడం.',
+        'సాధారణ గంట వక్రరేఖపై 68-95-99.7 నియమం మరియు z-స్కోర్ ఎలా పనిచేస్తాయో పరీక్షించడం.'
+      ],
+      tabs: { dice: 'పాచికల విభాజనం', stats: 'సగటు, మధ్యగతం & బాహుళకం', normal: 'సాధారణ గంట వక్రరేఖ' },
+      resetBtn: '↺ రీసెట్', ctrlHeading: 'నియంత్రణలు',
+      tipText: 'పాచికల మోడ్‌లో 100 లేదా 1000 సార్లు దొర్లించి బంగారు సిద్ధాంత రేఖతో పోల్చండి. సగటు/మధ్యగతం మోడ్‌లో సంఖ్యారేఖపై క్లిక్ చేసి కొత్త బిందువులను చేర్చండి!',
+      explainTitle: '💡 గణిత వివరణ', realWorldTitle: '🌍 నిజ జీవిత ఉపయోగాలు', factsTitle: '✨ ఆసక్తికరమైన విషయాలు',
+      footerText: 'శన్ముఖన్ · లహరి సైన్స్ ల్యాబ్ · ', footerBack: 'సులభమైన గణితం కు తిరిగి',
+      modes: {
+        dice: {
+          hint: '1, 2, లేదా 3 పాచికలను ఎంచుకొని ప్రయోగాలు చేయండి — నీలి బార్లను బంగారు సిద్ధాంత వక్రరేఖతో పోల్చండి.',
+          explain: '1 పాచికకు 1–6 ప్రతి సంఖ్యకు 1/6 సమాన అవకాశం ఉంటుంది. 2 పాచికలతో మొత్తం 7 రావడానికి 6 మార్గాలు ఉన్నాయి కానీ 2 లేదా 12 రావడానికి 1 మార్గమే ఉంది! ఎక్కువ యాదృచ్ఛిక సంఖ్యలను కూడితే గంట ఆకారం (Central Limit Theorem) ఏర్పడుతుంది.',
+          formula: 'P(ఘటన) = అనుకూల ఫలితాలు / మొత్తం   |   ఆశించిన సగటు = 3.5 × పాచికలు',
+          realWorld: [
+            'బోర్డ్ గేమ్స్‌లో 2 పాచికలతో 7 ఎక్కువగా వస్తుందనే నియమాన్ని వ్యూహంగా వాడతారు.',
+            'వాతావరణ అంచనాలు మరియు బీమా సంస్థలు వేలాది మాంటే కార్లో అనుకరణలు నిర్వహిస్తాయి.'
+          ],
+          facts: [
+            '2 పాచికలతో 2 లేదా 12 కంటే 7 వచ్చే అవకాశం 6 రెట్లు ఎక్కువ!',
+            'కేవలం 3 పాచికల మొత్తమే మృదువైన గంట ఆకారాన్ని పోలి ఉంటుంది.'
+          ],
+          diceLbl: 'పాచికల సంఖ్య', rollLbl: 'ప్రయోగాలు నడపండి',
+          r1: '×1 దొర్లించు', r10: '×10 దొర్లించు', r100: '×100 దొర్లించు', r1000: '×1000 దొర్లించు',
+          mTrials: 'మొత్తం దొర్లింపులు', mLast: 'చివరి ఫలితం', mMean: 'ప్రయోగ సగటు', mExp: 'సిద్ధాంత సగటు',
+          legEmp: 'ప్రయోగం %', legTheo: 'సిద్ధాంతం',
+          insight: (nDice, trials, mean, exp) =>
+            trials === 0
+              ? `<strong>ప్రయత్నించండి:</strong> ×100 దొర్లించు నొక్కి ${nDice} పాచికల ఫలితాలు బంగారు రేఖకు ఎలా దగ్గరవుతాయో చూడండి (సిద్ధాంత సగటు ${exp.toFixed(1)}).`
+              : `<strong>మార్పు ఫలితం:</strong> ${trials} సార్లు దొర్లించిన తర్వాత మీ సగటు <strong>${mean.toFixed(2)}</strong>, సిద్ధాంత సగటు <strong>${exp.toFixed(1)}</strong>.`
+        },
+        stats: {
+          hint: 'సంఖ్యారేఖ (0–20) పై ఎక్కడైనా క్లిక్ చేసి బిందువులను చేర్చండి, లేదా అసాధారణ విలువను జోడించి సగటు vs మధ్యగతం చూడండి!',
+          explain: 'సగటు (Mean) అన్ని విలువల సరాసరి సమతుల్య బిందువు. మధ్యగతం (Median) క్రమంలో పెట్టినప్పుడు సరిగ్గా మధ్యలో ఉండే విలువ. బాహుళకం (Mode) ఎక్కువసార్లు వచ్చే విలువ. ఒక పెద్ద అసాధారణ విలువ సగటును లాగుతుంది కానీ మధ్యగతాన్ని పెద్దగా మార్చదు.',
+          formula: 'సగటు = (Σ xᵢ) / n   |   ప్రామాణిక విచలనం σ = √[ Σ (xᵢ − μ)² / n ]',
+          realWorld: [
+            'ఆర్థికవేత్తలు సాధారణ కుటుంబ ఆదాయాన్ని చెప్పడానికి సగటు కంటే మధ్యగతాన్ని వాడతారు.',
+            'పరీక్ష ఫలితాలలో కొందరి తక్కువ మార్కులు సగటును తగ్గించాయో లేదో చూడటానికి మధ్యగతంతో పోలుస్తారు.'
+          ],
+          facts: [
+            '9 మందికి ₹5 లక్షల ఆదాయం, ఒకరికి ₹500 కోట్లు ఉంటే సగటు ₹50 కోట్లు చూపుతుంది — కానీ మధ్యగతం నిజమైన ₹5 లక్షల వద్దే ఉంటుంది!',
+            'సగటు ఒక సీసా (seesaw) సమతుల్య బిందువులా పనిచేస్తుంది.'
+          ],
+          presetLbl: 'త్వరిత డేటా నమూనాలు',
+          pSym: 'సమతుల్యం', pSkew: 'అసాధారణ విలువ (19)', pBimodal: 'రెండు శిఖరాలు', pUndo: 'చివరిది తొలగించు',
+          mMean: 'సగటు (μ)', mMed: 'మధ్యగతం', mMode: 'బాహుళకం', mSD: 'ప్రామాణిక విచలనం (σ)',
+          tapAdd: 'బిందువు చేర్చడానికి సంఖ్యారేఖపై తాకండి',
+          insight: (mean, med, modeStr, sd, n) =>
+            `<strong>మార్పు ఫలితం:</strong> ${n} విలువలలో సగటు = <strong>${mean.toFixed(2)}</strong>, మధ్యగతం = <strong>${med.toFixed(2)}</strong> (తేడా ${Math.abs(mean - med).toFixed(2)}). ` +
+            (Math.abs(mean - med) > 1.2 ? 'అసాధారణ విలువ సగటును మధ్యగతం నుండి దూరంగా లాగింది!' : 'డేటా సమతుల్యంగా ఉన్నందున సగటు మరియు మధ్యగతం దగ్గరగా ఉన్నాయి.')
+        },
+        normal: {
+          hint: 'సగటు (μ), ప్రామాణిక విచలనం (σ), మరియు పరీక్ష విలువ x మార్చి z-స్కోర్ మరియు పర్సంటైల్ గమనించండి.',
+          explain: 'సాధారణ (గాసియన్) విభాజనం సగటు μ (కేంద్రం) మరియు ప్రామాణిక విచలనం σ (విస్తరణ) ద్వారా నిర్వచించబడుతుంది. దాదాపు 68.3% విలువలు ±1σ లోపల, 95.4% ±2σ లోపల, 99.7% ±3σ లోపల ఉంటాయి.',
+          formula: 'z = (x − μ) / σ   |   68.3% (±1σ) · 95.4% (±2σ) · 99.7% (±3σ)',
+          realWorld: [
+            'మనుషుల ఎత్తు, రక్తపోటు, మరియు పరిశ్రమల కొలతలు సాధారణ గంట వక్రరేఖను అనుసరిస్తాయి.',
+            'పోటీ పరీక్షల పర్సంటైల్ స్కోర్లు సాధారణ విభాజనం ఆధారంగా లెక్కిస్తారు.'
+          ],
+          facts: [
+            'ప్రతి సాధారణ వక్రరేఖ కింద మొత్తం వైశాల్యం ఎప్పుడూ సరిగ్గా 1 (100%) ఉంటుంది, కాబట్టి వెడల్పు పెరిగితే శిఖరం తగ్గుతుంది!',
+            '1809 లో గౌస్ గ్రహశకలం సెరెస్ కక్ష్యను అంచనా వేయడానికి ఈ వక్రరేఖను ఉపయోగించారు.'
+          ],
+          lblMu: 'సగటు (μ)', lblSigma: 'ప్రామాణిక విచలనం (σ)', lblX: 'పరీక్ష విలువ (x)',
+          bandLbl: 'సిగ్మా పరిధి చూపు',
+          mZ: 'z-స్కోర్', mPct: 'పర్సంటైల్ (≤ x)', mBand: 'ఎంచుకున్న పరిధి', mPeak: 'శిఖర సాంద్రత',
+          insight: (mu, sig, x, z, pct) =>
+            `<strong>మార్పు ఫలితం:</strong> x = ${x.toFixed(1)} విలువ సగటు μ = ${mu.toFixed(1)} కంటే <strong>${Math.abs(z).toFixed(2)}σ ${z >= 0 ? 'పైన' : 'కింద'}</strong> ఉంది — ఇది <strong>${pct.toFixed(1)}% పర్సంటైల్</strong>.`
+        }
+      }
+    }
+  };
+  function tr() { return I18N[LANG]; }
+
+  function exactDiceProbs(nDice) {
+    let dist = { 0: 1 };
+    for (let d = 0; d < nDice; d++) {
+      const next = {};
+      for (const [sumStr, prob] of Object.entries(dist)) {
+        const s = Number(sumStr);
+        for (let face = 1; face <= 6; face++) {
+          next[s + face] = (next[s + face] || 0) + prob / 6;
+        }
+      }
+      dist = next;
+    }
+    return dist;
+  }
+
+  function erf(x) {
+    const sign = x >= 0 ? 1 : -1;
+    const a = Math.abs(x);
+    const t = 1 / (1 + 0.3275911 * a);
+    const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-a * a);
+    return sign * y;
+  }
+  function normCDF(z) { return 0.5 * (1 + erf(z / Math.SQRT2)); }
+  function normPDF(x, mu, sig) { return Math.exp(-0.5 * ((x - mu) / sig) ** 2) / (sig * Math.sqrt(2 * Math.PI)); }
+
+  const state = {
+    mode: 'dice',
+    dice: { nDice: 2, counts: {}, trials: 0, sumTotal: 0, lastRoll: null },
+    stats: { data: [6, 7, 8, 8, 9, 9, 9, 10, 11, 12] },
+    normal: { mu: 0, sigma: 1.5, x: 1.5, band: 1 }
+  };
+
+  function rollDice(times) {
+    const { nDice, counts } = state.dice;
+    for (let i = 0; i < times; i++) {
+      let s = 0;
+      for (let d = 0; d < nDice; d++) s += 1 + Math.floor(Math.random() * 6);
+      counts[s] = (counts[s] || 0) + 1;
+      state.dice.trials++;
+      state.dice.sumTotal += s;
+      state.dice.lastRoll = s;
+    }
+    draw();
+  }
+
+  const canvas = document.getElementById('scene');
+  const ctx = canvas.getContext('2d');
+  let W = 800, H = 500, dpr = 1;
+
+  function resizeCanvas() {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = Math.max(300, Math.round(rect.width));
+    H = Math.max(220, Math.round(rect.height));
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    draw();
+  }
+
+  canvas.addEventListener('click', (e) => {
+    if (state.mode !== 'stats') return;
+    const rect = canvas.getBoundingClientRect();
+    const px = e.clientX - rect.left;
+    const padL = 36, padR = 36;
+    const val = Math.round(((px - padL) / (W - padL - padR)) * 20);
+    if (val >= 0 && val <= 20 && state.stats.data.length < 40) {
+      state.stats.data.push(val);
+      draw();
+    }
+  });
+
+  function drawDice() {
+    const { nDice, counts, trials } = state.dice;
+    const m = tr().modes.dice;
+    ctx.clearRect(0, 0, W, H);
+    const theo = exactDiceProbs(nDice);
+    const minS = nDice, maxS = nDice * 6;
+    const keys = [];
+    for (let s = minS; s <= maxS; s++) keys.push(s);
+
+    const maxTheo = Math.max(...Object.values(theo));
+    let maxP = Math.max(maxTheo * 1.25, 0.22);
+    if (trials > 0) {
+      keys.forEach(k => { maxP = Math.max(maxP, ((counts[k] || 0) / trials) * 1.15); });
+    }
+
+    const padL = 48, padR = 20, padT = 36, padB = 42;
+    const cw = W - padL - padR, ch = H - padT - padB;
+    const slotW = cw / keys.length;
+
+    // Horizontal grid
+    ctx.strokeStyle = 'rgba(255,255,255,.08)'; ctx.lineWidth = 1;
+    for (let g = 0; g <= 4; g++) {
+      const y = padT + (ch * g) / 4;
+      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+      ctx.fillStyle = '#94A3B8'; ctx.font = '600 11px Inter, sans-serif'; ctx.textAlign = 'right';
+      ctx.fillText(((maxP * (1 - g / 4)) * 100).toFixed(0) + '%', padL - 8, y + 4);
+    }
+
+    // Bars
+    keys.forEach((k, idx) => {
+      const cx = padL + idx * slotW + slotW / 2;
+      const bw = Math.max(8, slotW * 0.68);
+      const empP = trials > 0 ? (counts[k] || 0) / trials : 0;
+      const bh = (empP / maxP) * ch;
+      ctx.fillStyle = 'rgba(56, 189, 248, .75)';
+      ctx.fillRect(cx - bw / 2, padT + ch - bh, bw, bh);
+      ctx.strokeStyle = '#7DD3FC'; ctx.lineWidth = 1;
+      ctx.strokeRect(cx - bw / 2, padT + ch - bh, bw, bh);
+
+      ctx.fillStyle = '#CBD5E1'; ctx.font = '600 11px Inter, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(String(k), cx, H - 18);
+    });
+
+    // Theoretical curve overlay
+    ctx.strokeStyle = '#FBBF24'; ctx.lineWidth = 2.8;
+    ctx.beginPath();
+    keys.forEach((k, idx) => {
+      const cx = padL + idx * slotW + slotW / 2;
+      const y = padT + ch - ((theo[k] || 0) / maxP) * ch;
+      idx === 0 ? ctx.moveTo(cx, y) : ctx.lineTo(cx, y);
+    });
+    ctx.stroke();
+    keys.forEach((k, idx) => {
+      const cx = padL + idx * slotW + slotW / 2;
+      const y = padT + ch - ((theo[k] || 0) / maxP) * ch;
+      ctx.fillStyle = '#FBBF24'; ctx.beginPath(); ctx.arc(cx, y, 4, 0, Math.PI * 2); ctx.fill();
+    });
+
+    // Legend
+    ctx.fillStyle = '#38BDF8'; ctx.fillRect(padL, 12, 12, 10);
+    ctx.fillStyle = '#E2E8F0'; ctx.font = '700 11px Inter, sans-serif'; ctx.textAlign = 'left';
+    ctx.fillText(m.legEmp, padL + 18, 21);
+    ctx.fillStyle = '#FBBF24'; ctx.fillRect(padL + 130, 12, 12, 10);
+    ctx.fillStyle = '#E2E8F0'; ctx.fillText(m.legTheo, padL + 148, 21);
+  }
+
+  function calcStats(arr) {
+    const n = arr.length;
+    if (n === 0) return { mean: 0, med: 0, modes: [], sd: 0 };
+    const sorted = [...arr].sort((a, b) => a - b);
+    const mean = arr.reduce((s, v) => s + v, 0) / n;
+    const med = n % 2 ? sorted[(n - 1) / 2] : (sorted[n / 2 - 1] + sorted[n / 2]) / 2;
+    const freq = {};
+    let maxF = 0;
+    arr.forEach(v => { freq[v] = (freq[v] || 0) + 1; maxF = Math.max(maxF, freq[v]); });
+    const modes = Object.keys(freq).filter(k => freq[k] === maxF).map(Number);
+    const sd = Math.sqrt(arr.reduce((s, v) => s + (v - mean) ** 2, 0) / n);
+    return { mean, med, modes, sd, freq };
+  }
+
+  function drawStats() {
+    const arr = state.stats.data;
+    const m = tr().modes.stats;
+    const { mean, med, modes, freq } = calcStats(arr);
+    ctx.clearRect(0, 0, W, H);
+    const padL = 36, padR = 36, axisY = H * 0.76;
+    const toX = v => padL + (v / 20) * (W - padL - padR);
+
+    // Axis
+    ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(padL, axisY); ctx.lineTo(W - padR, axisY); ctx.stroke();
+    for (let v = 0; v <= 20; v++) {
+      const px = toX(v);
+      ctx.strokeStyle = 'rgba(255,255,255,.25)'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(px, axisY - 5); ctx.lineTo(px, axisY + 6); ctx.stroke();
+      if (v % 2 === 0) {
+        ctx.fillStyle = '#CBD5E1'; ctx.font = '600 11px Inter, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(String(v), px, axisY + 22);
+      }
+    }
+
+    // Stacked dots
+    const stacks = {};
+    arr.forEach(v => {
+      stacks[v] = (stacks[v] || 0) + 1;
+      const px = toX(v);
+      const py = axisY - 14 - (stacks[v] - 1) * 20;
+      const isMode = modes.includes(v) && (freq[v] > 1);
+      ctx.fillStyle = isMode ? '#A78BFA' : '#38BDF8';
+      ctx.beginPath(); ctx.arc(px, py, 8, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#0F172A'; ctx.lineWidth = 1.5; ctx.stroke();
+    });
+
+    // Mean fulcrum triangle below axis
+    const mx = toX(mean);
+    ctx.fillStyle = '#F59E0B';
+    ctx.beginPath(); ctx.moveTo(mx, axisY + 2); ctx.lineTo(mx - 9, axisY + 18); ctx.lineTo(mx + 9, axisY + 18); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#F59E0B'; ctx.setLineDash([4, 4]); ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(mx, 36); ctx.lineTo(mx, axisY); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = '#FDE68A'; ctx.font = '700 12px "Space Grotesk", sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(`Mean = ${mean.toFixed(1)}`, mx, 26);
+
+    // Median marker line
+    const mdx = toX(med);
+    ctx.strokeStyle = '#34D399'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(mdx, 52); ctx.lineTo(mdx, axisY); ctx.stroke();
+    ctx.fillStyle = '#6EE7B7'; ctx.fillText(`Median = ${med.toFixed(1)}`, mdx, 46);
+
+    ctx.fillStyle = 'rgba(203,213,225,.75)'; ctx.font = '600 12px Inter, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('👆 ' + m.tapAdd, W / 2, H - 12);
+  }
+
+  function drawNormal() {
+    const { mu, sigma, x, band } = state.normal;
+    ctx.clearRect(0, 0, W, H);
+    const xMin = -8, xMax = 8, yMax = 0.6;
+    const padL = 32, padR = 24, padT = 30, padB = 38;
+    const toX = v => padL + ((v - xMin) / (xMax - xMin)) * (W - padL - padR);
+    const toY = v => H - padB - (v / yMax) * (H - padT - padB);
+
+    // Grid
+    ctx.strokeStyle = 'rgba(255,255,255,.07)'; ctx.lineWidth = 1;
+    for (let gx = xMin; gx <= xMax; gx += 2) {
+      ctx.beginPath(); ctx.moveTo(toX(gx), padT); ctx.lineTo(toX(gx), H - padB); ctx.stroke();
+    }
+
+    // Shaded ±band*sigma region
+    const bLo = Math.max(xMin, mu - band * sigma);
+    const bHi = Math.min(xMax, mu + band * sigma);
+    ctx.fillStyle = 'rgba(59, 130, 246, .28)';
+    ctx.beginPath();
+    ctx.moveTo(toX(bLo), toY(0));
+    for (let i = 0; i <= 120; i++) {
+      const vx = bLo + ((bHi - bLo) * i) / 120;
+      ctx.lineTo(toX(vx), toY(normPDF(vx, mu, sigma)));
+    }
+    ctx.lineTo(toX(bHi), toY(0)); ctx.closePath(); ctx.fill();
+
+    // Shaded area <= test x
+    const cxHi = Math.min(xMax, Math.max(xMin, x));
+    ctx.fillStyle = 'rgba(52, 211, 153, .28)';
+    ctx.beginPath();
+    ctx.moveTo(toX(xMin), toY(0));
+    for (let i = 0; i <= 140; i++) {
+      const vx = xMin + ((cxHi - xMin) * i) / 140;
+      ctx.lineTo(toX(vx), toY(normPDF(vx, mu, sigma)));
+    }
+    ctx.lineTo(toX(cxHi), toY(0)); ctx.closePath(); ctx.fill();
+
+    // Curve
+    ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 3;
+    ctx.beginPath();
+    for (let i = 0; i <= 240; i++) {
+      const vx = xMin + ((xMax - xMin) * i) / 240;
+      const px = toX(vx), py = toY(normPDF(vx, mu, sigma));
+      i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+
+    // Axis
+    ctx.strokeStyle = 'rgba(255,255,255,.45)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(padL, toY(0)); ctx.lineTo(W - padR, toY(0)); ctx.stroke();
+    ctx.fillStyle = '#CBD5E1'; ctx.font = '600 11px Inter, sans-serif'; ctx.textAlign = 'center';
+    for (let gx = xMin; gx <= xMax; gx += 2) ctx.fillText(String(gx), toX(gx), H - 16);
+
+    // Mean line
+    ctx.strokeStyle = 'rgba(251,191,36,.75)'; ctx.setLineDash([4, 4]); ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.moveTo(toX(mu), padT); ctx.lineTo(toX(mu), toY(0)); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = '#FBBF24'; ctx.fillText(`μ=${mu.toFixed(1)}`, toX(mu), padT - 8);
+
+    // Test value line
+    ctx.strokeStyle = '#34D399'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(toX(x), toY(normPDF(x, mu, sigma))); ctx.lineTo(toX(x), toY(0)); ctx.stroke();
+    ctx.fillStyle = '#34D399'; ctx.beginPath(); ctx.arc(toX(x), toY(normPDF(x, mu, sigma)), 6, 0, Math.PI * 2); ctx.fill();
+  }
+
+  function updateReadoutsAndInsight() {
+    const readouts = document.getElementById('readouts');
+    const insight = document.getElementById('insightBox');
+    const m = tr().modes[state.mode];
+
+    if (state.mode === 'dice') {
+      const { nDice, trials, sumTotal, lastRoll } = state.dice;
+      const mean = trials > 0 ? sumTotal / trials : 0;
+      const exp = 3.5 * nDice;
+      readouts.innerHTML = `
+        <div class="metric"><div class="k">${m.mTrials}</div><div class="v">${trials}</div></div>
+        <div class="metric"><div class="k">${m.mLast}</div><div class="v">${lastRoll === null ? '—' : lastRoll}</div></div>
+        <div class="metric"><div class="k">${m.mMean}</div><div class="v">${trials > 0 ? mean.toFixed(2) : '—'}</div></div>
+        <div class="metric"><div class="k">${m.mExp}</div><div class="v">${exp.toFixed(1)}</div></div>`;
+      insight.innerHTML = m.insight(nDice, trials, mean, exp);
+    } else if (state.mode === 'stats') {
+      const { mean, med, modes, sd } = calcStats(state.stats.data);
+      const modeStr = modes.length > 3 ? '—' : modes.join(', ');
+      readouts.innerHTML = `
+        <div class="metric"><div class="k">${m.mMean}</div><div class="v">${mean.toFixed(2)}</div></div>
+        <div class="metric"><div class="k">${m.mMed}</div><div class="v">${med.toFixed(2)}</div></div>
+        <div class="metric"><div class="k">${m.mMode}</div><div class="v">${modeStr}</div></div>
+        <div class="metric"><div class="k">${m.mSD}</div><div class="v">${sd.toFixed(2)}</div></div>`;
+      insight.innerHTML = m.insight(mean, med, modeStr, sd, state.stats.data.length);
+    } else {
+      const { mu, sigma, x, band } = state.normal;
+      const z = (x - mu) / sigma;
+      const pct = normCDF(z) * 100;
+      const bandPct = band === 1 ? '68.3%' : (band === 2 ? '95.4%' : '99.7%');
+      readouts.innerHTML = `
+        <div class="metric"><div class="k">${m.mZ}</div><div class="v">${z >= 0 ? '+' : ''}${z.toFixed(2)}</div></div>
+        <div class="metric"><div class="k">${m.mPct}</div><div class="v">${pct.toFixed(1)}%</div></div>
+        <div class="metric"><div class="k">${m.mBand}</div><div class="v">±${band}σ (${bandPct})</div></div>
+        <div class="metric"><div class="k">${m.mPeak}</div><div class="v">${normPDF(mu, mu, sigma).toFixed(3)}</div></div>`;
+      insight.innerHTML = m.insight(mu, sigma, x, z, pct);
+    }
+  }
+
+  function renderControls() {
+    const host = document.getElementById('controlsHost');
+    const m = tr().modes[state.mode];
+    if (state.mode === 'dice') {
+      const { nDice } = state.dice;
+      host.innerHTML = `
+        <div class="ctrl-group"><div class="ctrl-label"><span>${m.diceLbl}</span></div>
+          <div class="btn-row">
+            ${[1, 2, 3].map(n => `<button type="button" class="chip-btn ${nDice===n?'active':''}" data-nd="${n}">${n} 🎲</button>`).join('')}
+          </div>
+        </div>
+        <div class="ctrl-group"><div class="ctrl-label"><span>${m.rollLbl}</span></div>
+          <div class="btn-row">
+            <button type="button" class="action-btn primary" data-roll="1">${m.r1}</button>
+            <button type="button" class="action-btn primary" data-roll="10">${m.r10}</button>
+            <button type="button" class="action-btn primary" data-roll="100">${m.r100}</button>
+            <button type="button" class="action-btn" data-roll="1000">${m.r1000}</button>
+          </div>
+        </div>`;
+      host.querySelectorAll('[data-nd]').forEach(b => b.addEventListener('click', () => {
+        state.dice = { nDice: +b.dataset.nd, counts: {}, trials: 0, sumTotal: 0, lastRoll: null };
+        renderControls(); draw();
+      }));
+      host.querySelectorAll('[data-roll]').forEach(b => b.addEventListener('click', () => rollDice(+b.dataset.roll)));
+    } else if (state.mode === 'stats') {
+      host.innerHTML = `
+        <div class="ctrl-group"><div class="ctrl-label"><span>${m.presetLbl}</span></div>
+          <div class="btn-row">
+            <button type="button" class="chip-btn" id="pSym">${m.pSym}</button>
+            <button type="button" class="action-btn primary" id="pSkew">${m.pSkew}</button>
+            <button type="button" class="chip-btn" id="pBi">${m.pBimodal}</button>
+            <button type="button" class="action-btn" id="pUndo">${m.pUndo}</button>
+          </div>
+        </div>`;
+      host.querySelector('#pSym').addEventListener('click', () => { state.stats.data = [6,7,8,8,9,9,9,10,11,12]; draw(); });
+      host.querySelector('#pSkew').addEventListener('click', () => { if (state.stats.data.length < 40) { state.stats.data.push(19); draw(); } });
+      host.querySelector('#pBi').addEventListener('click', () => { state.stats.data = [3,4,4,4,5,14,15,15,15,16]; draw(); });
+      host.querySelector('#pUndo').addEventListener('click', () => { if (state.stats.data.length > 1) { state.stats.data.pop(); draw(); } });
+    } else {
+      const { mu, sigma, x, band } = state.normal;
+      host.innerHTML = `
+        <div class="ctrl-group"><div class="ctrl-label"><label for="slMu">${m.lblMu}</label><span class="ctrl-val" id="vMu">${mu.toFixed(1)}</span></div>
+          <input type="range" id="slMu" min="-4" max="4" step="0.5" value="${mu}"></div>
+        <div class="ctrl-group"><div class="ctrl-label"><label for="slSig">${m.lblSigma}</label><span class="ctrl-val" id="vSig">${sigma.toFixed(1)}</span></div>
+          <input type="range" id="slSig" min="0.8" max="3" step="0.1" value="${sigma}"></div>
+        <div class="ctrl-group"><div class="ctrl-label"><label for="slX">${m.lblX}</label><span class="ctrl-val" id="vX">${x.toFixed(1)}</span></div>
+          <input type="range" id="slX" min="-7" max="7" step="0.2" value="${x}"></div>
+        <div class="ctrl-group"><div class="ctrl-label"><span>${m.bandLbl}</span></div>
+          <div class="btn-row">
+            ${[1, 2, 3].map(b => `<button type="button" class="chip-btn ${band===b?'active':''}" data-band="${b}">±${b}σ</button>`).join('')}
+          </div>
+        </div>`;
+      host.querySelector('#slMu').addEventListener('input', e => { state.normal.mu = +e.target.value; host.querySelector('#vMu').textContent = state.normal.mu.toFixed(1); draw(); });
+      host.querySelector('#slSig').addEventListener('input', e => { state.normal.sigma = +e.target.value; host.querySelector('#vSig').textContent = state.normal.sigma.toFixed(1); draw(); });
+      host.querySelector('#slX').addEventListener('input', e => { state.normal.x = +e.target.value; host.querySelector('#vX').textContent = state.normal.x.toFixed(1); draw(); });
+      host.querySelectorAll('[data-band]').forEach(b => b.addEventListener('click', () => { state.normal.band = +b.dataset.band; renderControls(); draw(); }));
+    }
+  }
+
+  function draw() {
+    if (state.mode === 'dice') drawDice();
+    else if (state.mode === 'stats') drawStats();
+    else drawNormal();
+    updateReadoutsAndInsight();
+  }
+
+  function applyLanguage() {
+    const t = tr();
+    document.documentElement.lang = LANG;
+    document.getElementById('langToggle').textContent = t.langBtn;
+    document.getElementById('backLink').textContent = t.backLink;
+    document.getElementById('topicPill').textContent = t.topicPill;
+    document.getElementById('levelPill').textContent = t.levelPill;
+    document.getElementById('pageTitle').textContent = t.pageTitle;
+    document.getElementById('pageSubtitle').textContent = t.pageSubtitle;
+    document.getElementById('learnHeading').textContent = t.learnHeading;
+    document.getElementById('learnList').innerHTML = t.learnItems.map(li => `<li>${li}</li>`).join('');
+    document.getElementById('tab-dice').textContent = t.tabs.dice;
+    document.getElementById('tab-stats').textContent = t.tabs.stats;
+    document.getElementById('tab-normal').textContent = t.tabs.normal;
+    document.getElementById('resetBtn').textContent = t.resetBtn;
+    document.getElementById('ctrlHeading').textContent = t.ctrlHeading;
+    document.getElementById('ctrlTip').textContent = t.tipText;
+    document.getElementById('explainTitle').textContent = t.explainTitle;
+    document.getElementById('realWorldTitle').textContent = t.realWorldTitle;
+    document.getElementById('factsTitle').textContent = t.factsTitle;
+    document.getElementById('footerText').textContent = t.footerText;
+    document.getElementById('footerBack').textContent = t.footerBack;
+
+    const m = t.modes[state.mode];
+    document.getElementById('stageHint').textContent = m.hint;
+    document.getElementById('explainBody').textContent = m.explain;
+    document.getElementById('formulaBox').textContent = m.formula;
+    document.getElementById('realWorldList').innerHTML = m.realWorld.map(x => `<li>${x}</li>`).join('');
+    document.getElementById('factsList').innerHTML = m.facts.map(x => `<li>${x}</li>`).join('');
+    renderControls();
+    draw();
+  }
+
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.mode = btn.dataset.mode;
+      document.querySelectorAll('.tab-btn').forEach(b => b.setAttribute('aria-selected', String(b === btn)));
+      applyLanguage();
+    });
+  });
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    if (state.mode === 'dice') state.dice = { nDice: 2, counts: {}, trials: 0, sumTotal: 0, lastRoll: null };
+    else if (state.mode === 'stats') state.stats = { data: [6, 7, 8, 8, 9, 9, 9, 10, 11, 12] };
+    else state.normal = { mu: 0, sigma: 1.5, x: 1.5, band: 1 };
+    renderControls(); draw();
+  });
+  document.getElementById('langToggle').addEventListener('click', () => {
+    LANG = LANG === 'en' ? 'te' : 'en';
+    try { localStorage.setItem(STORAGE_KEY, LANG); } catch (_) {}
+    applyLanguage();
+  });
+
+  window.addEventListener('resize', resizeCanvas);
+  applyLanguage();
+  resizeCanvas();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="Interactive Atom Builder — adjust protons, neutrons, and electrons to explore elements, isotopes, ions, stability, and quantum vs Bohr models." />
+<title>Interactive Atom Builder — Lahari Science Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Telugu:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F5F4ED; --surface: #FFFFFF; --surface-2: #F0EEE5;
+    --text: #29261F; --muted: #656052; --line: rgba(41,38,31,.11); --line-strong: rgba(41,38,31,.20);
+    --accent: #DA7756; --accent-2: #BD5D3A; --atom: #0D9488; --atom-soft: rgba(13,148,136,.11);
+    --canvas-bg: #0F172A; --radius: 18px; --max: 1080px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; font-family: Inter, "Noto Sans Telugu", ui-sans-serif, system-ui, sans-serif;
+    background: radial-gradient(circle at 8% -4%, rgba(13,148,136,.09), transparent 34%), radial-gradient(circle at 92% 4%, rgba(218,119,86,.09), transparent 34%), var(--bg);
+    color: var(--text); line-height: 1.6; }
+  a { color: var(--accent-2); text-decoration: none; }
+  :focus-visible { outline: 3px solid var(--atom); outline-offset: 2px; border-radius: 6px; }
+  .container { width: min(calc(100% - 32px), var(--max)); margin: 0 auto; }
+  nav.topbar { position: sticky; top: 0; z-index: 30; backdrop-filter: blur(16px); background: rgba(245,244,237,.92); border-bottom: 1px solid var(--line); }
+  .nav-inner { min-height: 62px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 8px 0; }
+  .nav-left { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .brand { display: inline-flex; align-items: center; gap: 8px; font-family: "Space Grotesk", Inter, sans-serif; font-weight: 700; font-size: 1rem; color: var(--text); }
+  .brand-mark { width: 18px; height: 18px; border-radius: 5px; background: var(--accent); flex: none; }
+  .back-link { display: inline-flex; align-items: center; gap: 6px; font-size: .88rem; font-weight: 600; color: var(--muted); padding: 6px 12px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line); }
+  .back-link:hover { color: var(--text); border-color: var(--line-strong); }
+  .lang-toggle { min-height: 40px; padding: 8px 16px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--text); font-size: .85rem; font-weight: 600; font-family: inherit; cursor: pointer; }
+  .lang-toggle:hover { border-color: var(--accent); background: rgba(218,119,86,.08); }
+
+  header.hero { padding: 28px 0 18px; }
+  .meta-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+  .pill { display: inline-flex; align-items: center; font-size: .78rem; font-weight: 700; padding: 4px 11px; border-radius: 999px; background: var(--atom-soft); color: #0F766E; }
+  h1 { font-family: "Space Grotesk", "Noto Sans Telugu", Inter, sans-serif; font-size: clamp(1.55rem, 1.1rem + 2vw, 2.3rem); line-height: 1.2; margin: 0 0 8px; letter-spacing: -.03em; }
+  .subtitle { color: var(--muted); font-size: clamp(.95rem, .9rem + .25vw, 1.08rem); margin: 0; max-width: 780px; }
+
+  .learn-box { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; margin: 16px 0 16px; }
+  .learn-box h2 { margin: 0 0 10px; font-size: 1rem; color: #0F766E; }
+  .learn-list { margin: 0; padding-left: 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 6px 20px; font-size: .92rem; }
+
+  .accuracy-banner {
+    background: rgba(217, 119, 6, .09); border: 1px solid rgba(217, 119, 6, .28);
+    border-radius: 14px; padding: 12px 16px; margin-bottom: 18px;
+    font-size: .86rem; color: #78350F; display: flex; align-items: flex-start; gap: 10px;
+  }
+
+  .lab-grid { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(290px, 1fr); gap: 18px; align-items: start; }
+  .stage-card, .control-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; box-shadow: 0 2px 10px rgba(41,38,31,.04); }
+  .stage-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+  .stage-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .canvas-wrap { position: relative; width: 100%; aspect-ratio: 16 / 11; background: var(--canvas-bg); border-radius: 12px; overflow: hidden; }
+  canvas { display: block; width: 100%; height: 100%; }
+
+  .nuclide-card {
+    display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    padding: 12px 16px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--line);
+    margin-bottom: 14px; flex-wrap: wrap;
+  }
+  .nuclide-sym {
+    display: flex; align-items: center; gap: 6px;
+    font-family: "Space Grotesk", sans-serif;
+  }
+  .nuclide-nums { display: flex; flex-direction: column; align-items: flex-end; font-size: .82rem; font-weight: 700; line-height: 1.15; color: var(--muted); }
+  .nuclide-letter { font-size: 2.1rem; font-weight: 800; line-height: 1; color: var(--text); }
+  .nuclide-charge { font-size: 1rem; font-weight: 800; align-self: flex-start; color: var(--atom); }
+  .nuclide-info { flex: 1; min-width: 140px; }
+  .nuclide-name { font-weight: 700; font-size: 1.04rem; color: var(--text); }
+  .status-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+  .sbadge { font-size: .74rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; }
+  .sb-stable { background: rgba(16,185,129,.15); color: #047857; }
+  .sb-radio { background: rgba(239,68,68,.14); color: #B91C1C; }
+  .sb-neutral { background: rgba(59,130,246,.13); color: #1D4ED8; }
+  .sb-ion { background: rgba(217,119,6,.15); color: #B45309; }
+
+  .readout-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(115px, 1fr)); gap: 10px; margin-top: 12px; }
+  .metric { background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+  .metric .k { font-size: .73rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .metric .v { font-family: "Space Grotesk", monospace; font-size: 1rem; font-weight: 700; color: var(--text); margin-top: 2px; }
+
+  .control-card h2 { margin: 0 0 12px; font-size: 1.02rem; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .particle-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 10px 12px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--line);
+    margin-bottom: 10px;
+  }
+  .p-label { display: flex; align-items: center; gap: 9px; font-weight: 700; font-size: .9rem; }
+  .p-dot { width: 14px; height: 14px; border-radius: 50%; flex: none; }
+  .p-dot.p { background: #EF4444; }
+  .p-dot.n { background: #94A3B8; }
+  .p-dot.e { background: #38BDF8; }
+  .stepper { display: flex; align-items: center; gap: 8px; }
+  .step-btn {
+    width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--line-strong);
+    background: var(--surface); color: var(--text); font-size: 1.2rem; font-weight: 700; cursor: pointer;
+    display: grid; place-items: center;
+  }
+  .step-btn:hover:not(:disabled) { border-color: var(--atom); color: var(--atom); }
+  .step-btn:disabled { opacity: .4; cursor: not-allowed; }
+  .step-num { min-width: 28px; text-align: center; font-family: "Space Grotesk", monospace; font-weight: 700; font-size: 1.05rem; }
+
+  .btn-row { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 6px; }
+  .chip-btn, .action-btn {
+    min-height: 38px; padding: 7px 12px; border-radius: 10px;
+    border: 1px solid var(--line-strong); background: var(--surface-2);
+    color: var(--text); font-family: inherit; font-size: .83rem; font-weight: 600; cursor: pointer;
+  }
+  .chip-btn.active { background: var(--atom); color: #fff; border-color: var(--atom); }
+  .action-btn.reset { background: var(--surface); }
+  .action-btn.reset:hover { border-color: var(--accent); }
+  .section-mini-lbl { font-size: .8rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin: 12px 0 4px; }
+
+  .tip-btn { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--line-strong); background: var(--surface-2); color: var(--muted); font-size: .78rem; font-weight: 800; cursor: pointer; padding: 0; }
+  [popover].tip-pop { max-width: min(300px, calc(100vw - 32px)); padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line-strong); background: var(--text); color: #F9FAFB; font-size: .84rem; line-height: 1.5; box-shadow: 0 12px 28px rgba(0,0,0,.25); }
+  @supports (position-area: block-end) { [popover].tip-pop { inset: auto; margin: 6px 0 0; position-area: block-end; position-try-fallbacks: flip-block, flip-inline; } }
+
+  .dynamic-insight { margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: var(--atom-soft); border-left: 4px solid var(--atom); font-size: .88rem; line-height: 1.5; }
+  .dynamic-insight strong { color: #0F766E; }
+
+  .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin: 24px 0 42px; }
+  .info-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
+  .info-card h3 { margin: 0 0 8px; font-size: 1rem; }
+  .info-card p, .info-card li { margin: 0; color: var(--muted); font-size: .91rem; line-height: 1.55; }
+  .info-card ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 6px; }
+  .formula-box { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: var(--surface-2); font-family: "Space Grotesk", monospace; font-size: .88rem; font-weight: 600; color: var(--text); }
+
+  footer { padding: 24px 0 40px; border-top: 1px solid var(--line); color: var(--muted); font-size: .86rem; text-align: center; }
+  @media (max-width: 860px) { .lab-grid { grid-template-columns: 1fr; } }
+  @media (max-width: 520px) { .canvas-wrap { aspect-ratio: 4 / 3; } .container { width: calc(100% - 24px); } }
+</style>
+</head>
+<body>
+
+<nav class="topbar" aria-label="Primary navigation">
+  <div class="container nav-inner">
+    <div class="nav-left">
+      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span>Shanmukhan</a>
+      <a class="back-link" href="category-atoms.html" id="backLink">← Atoms &amp; Matter</a>
+    </div>
+    <button type="button" class="lang-toggle" id="langToggle">తెలుగు</button>
+  </div>
+</nav>
+
+<main class="container">
+  <header class="hero">
+    <div class="meta-row">
+      <span class="pill" id="topicPill">Atomic Structure</span>
+      <span class="pill" id="levelPill">Beginner</span>
+    </div>
+    <h1 id="pageTitle">⚛️ Interactive Atom Builder</h1>
+    <p class="subtitle" id="pageSubtitle">Add or remove protons, neutrons, and electrons to discover what defines an element, how isotopes form, and how ions gain electrical charge.</p>
+  </header>
+
+  <section class="learn-box" aria-labelledby="learnHeading">
+    <h2 id="learnHeading">🎯 What will you learn?</h2>
+    <ul class="learn-list" id="learnList"></ul>
+  </section>
+
+  <div class="accuracy-banner" role="note">
+    <span aria-hidden="true">🔬</span>
+    <span id="accuracyNote"></span>
+  </div>
+
+  <section class="lab-grid" aria-label="Atom builder workspace">
+    <div class="stage-card">
+      <div class="stage-header">
+        <div class="btn-row" style="margin:0;">
+          <button type="button" class="chip-btn active" id="modelBohr">Bohr Shells (Conceptual)</button>
+          <button type="button" class="chip-btn" id="modelCloud">Quantum Cloud (Conceptual)</button>
+        </div>
+        <div class="stage-actions">
+          <button type="button" class="action-btn" id="pauseBtn">⏸ Pause</button>
+          <button type="button" class="action-btn reset" id="resetBtn">↺ Reset</button>
+        </div>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="scene" aria-label="Interactive atom visualization"></canvas>
+      </div>
+      <div class="readout-strip" id="readouts" aria-live="polite"></div>
+    </div>
+
+    <aside class="control-card" aria-labelledby="ctrlHeading">
+      <h2>
+        <span id="ctrlHeading">Build Your Atom</span>
+        <button type="button" class="tip-btn" popovertarget="ctrlTip" popovertargetaction="show" aria-label="How to build an atom">?</button>
+      </h2>
+      <div id="ctrlTip" popover="hint" class="tip-pop" role="tooltip"></div>
+
+      <div class="nuclide-card" aria-live="polite">
+        <div class="nuclide-sym">
+          <div class="nuclide-nums"><span id="nucA">12</span><span id="nucZ">6</span></div>
+          <div class="nuclide-letter" id="nucSym">C</div>
+          <div class="nuclide-charge" id="nucCharge"></div>
+        </div>
+        <div class="nuclide-info">
+          <div class="nuclide-name" id="nucName">Carbon-12</div>
+          <div class="status-badges" id="statusBadges"></div>
+        </div>
+      </div>
+
+      <div class="particle-row">
+        <div class="p-label"><span class="p-dot p" aria-hidden="true"></span><span id="lblProtons">Protons (+1)</span></div>
+        <div class="stepper">
+          <button type="button" class="step-btn" id="pMinus" aria-label="Decrease protons">−</button>
+          <span class="step-num" id="pVal">6</span>
+          <button type="button" class="step-btn" id="pPlus" aria-label="Increase protons">+</button>
+        </div>
+      </div>
+      <div class="particle-row">
+        <div class="p-label"><span class="p-dot n" aria-hidden="true"></span><span id="lblNeutrons">Neutrons (0)</span></div>
+        <div class="stepper">
+          <button type="button" class="step-btn" id="nMinus" aria-label="Decrease neutrons">−</button>
+          <span class="step-num" id="nVal">6</span>
+          <button type="button" class="step-btn" id="nPlus" aria-label="Increase neutrons">+</button>
+        </div>
+      </div>
+      <div class="particle-row">
+        <div class="p-label"><span class="p-dot e" aria-hidden="true"></span><span id="lblElectrons">Electrons (−1)</span></div>
+        <div class="stepper">
+          <button type="button" class="step-btn" id="eMinus" aria-label="Decrease electrons">−</button>
+          <span class="step-num" id="eVal">6</span>
+          <button type="button" class="step-btn" id="ePlus" aria-label="Increase electrons">+</button>
+        </div>
+      </div>
+
+      <div class="section-mini-lbl" id="presetsLbl">Explore Isotopes &amp; Ions</div>
+      <div class="btn-row" id="presetBtns"></div>
+
+      <div class="dynamic-insight" id="insightBox" aria-live="polite"></div>
+    </aside>
+  </section>
+
+  <section class="info-grid" aria-label="Scientific explanation and real-world applications">
+    <article class="info-card">
+      <h3 id="explainTitle">💡 Scientific Explanation</h3>
+      <p id="explainBody"></p>
+      <div class="formula-box" id="formulaBox"></div>
+    </article>
+    <article class="info-card">
+      <h3 id="realWorldTitle">🌍 Real-World Applications</h3>
+      <ul id="realWorldList"></ul>
+    </article>
+    <article class="info-card">
+      <h3 id="factsTitle">✨ Interesting Facts</h3>
+      <ul id="factsList"></ul>
+    </article>
+  </section>
+</main>
+
+<footer>
+  <div class="container">© <span id="year"></span> <span id="footerText">Shanmukhan · Lahari Science Lab · </span><a href="category-atoms.html" id="footerBack">Back to Atoms &amp; Matter</a></div>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+  try {
+    const probe = document.createElement('div');
+    if ('popover' in probe) {
+      probe.popover = 'hint';
+      if (probe.popover !== 'hint') {
+        document.addEventListener('beforetoggle', function (e) {
+          if (e.target && e.target.getAttribute && e.target.getAttribute('popover') === 'hint' && e.newState === 'open') e.target.popover = 'auto';
+        }, true);
+      }
+    }
+  } catch (_) {}
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  const STORAGE_KEY = 'lahari_lang';
+  let LANG = 'en';
+  try {
+    const u = new URLSearchParams(window.location.search).get('lang');
+    const s = localStorage.getItem(STORAGE_KEY);
+    if (u === 'en' || u === 'te') LANG = u;
+    else if (s === 'en' || s === 'te') LANG = s;
+  } catch (_) {}
+
+  // Exact elements Z = 1..18 with accurate stable neutron counts
+  const ELEMENTS = [
+    null,
+    { sym:'H',  en:'Hydrogen',   te:'హైడ్రోజన్',   stableN:[0,1] },
+    { sym:'He', en:'Helium',     te:'హీలియం',      stableN:[1,2] },
+    { sym:'Li', en:'Lithium',    te:'లిథియం',      stableN:[3,4] },
+    { sym:'Be', en:'Beryllium',  te:'బెరీలియం',    stableN:[5] },
+    { sym:'B',  en:'Boron',      te:'బోరాన్',      stableN:[5,6] },
+    { sym:'C',  en:'Carbon',     te:'కార్బన్',     stableN:[6,7] },
+    { sym:'N',  en:'Nitrogen',   te:'నైట్రోజన్',   stableN:[7,8] },
+    { sym:'O',  en:'Oxygen',     te:'ఆక్సిజన్',    stableN:[8,9,10] },
+    { sym:'F',  en:'Fluorine',   te:'ఫ్లోరిన్',    stableN:[10] },
+    { sym:'Ne', en:'Neon',       te:'నియాన్',      stableN:[10,11,12] },
+    { sym:'Na', en:'Sodium',     te:'సోడియం',      stableN:[12] },
+    { sym:'Mg', en:'Magnesium',  te:'మెగ్నీషియం',  stableN:[12,13,14] },
+    { sym:'Al', en:'Aluminum',   te:'అల్యూమినియం', stableN:[14] },
+    { sym:'Si', en:'Silicon',    te:'సిలికాన్',    stableN:[14,15,16] },
+    { sym:'P',  en:'Phosphorus', te:'ఫాస్ఫరస్',    stableN:[16] },
+    { sym:'S',  en:'Sulfur',     te:'సల్ఫర్',      stableN:[16,17,18,20] },
+    { sym:'Cl', en:'Chlorine',   te:'క్లోరిన్',    stableN:[18,20] },
+    { sym:'Ar', en:'Argon',      te:'ఆర్గాన్',     stableN:[18,20,22] }
+  ];
+
+  const PRESETS = [
+    { key:'c12', p:6, n:6, e:6, en:'Carbon-12', te:'కార్బన్-12' },
+    { key:'c14', p:6, n:8, e:6, en:'Carbon-14 (Isotope)', te:'కార్బన్-14 (ఐసోటోప్)' },
+    { key:'d2',  p:1, n:1, e:1, en:'Deuterium (²H)', te:'డ్యుటీరియం (²H)' },
+    { key:'nap', p:11, n:12, e:10, en:'Sodium Ion (Na⁺)', te:'సోడియం అయాన్ (Na⁺)' },
+    { key:'clm', p:17, n:18, e:18, en:'Chloride Ion (Cl⁻)', te:'క్లోరైడ్ అయాన్ (Cl⁻)' },
+    { key:'o16', p:8, n:8, e:8, en:'Oxygen-16', te:'ఆక్సిజన్-16' }
+  ];
+
+  const I18N = {
+    en: {
+      langBtn: 'తెలుగు', backLink: '← Atoms & Matter',
+      topicPill: 'Atomic Structure', levelPill: 'Beginner',
+      pageTitle: '⚛️ Interactive Atom Builder',
+      pageSubtitle: 'Add or remove protons, neutrons, and electrons to discover what defines an element, how isotopes form, and how ions gain electrical charge.',
+      learnHeading: '🎯 What will you learn?',
+      learnItems: [
+        'Why changing protons changes the element itself (Atomic Number Z).',
+        'How changing neutrons creates isotopes of the same element (Mass Number A = Z + N).',
+        'How gaining or losing electrons turns a neutral atom into a charged ion.'
+      ],
+      accuracyNote: 'Model & Scale Notice: Not drawn to scale! A real nucleus is ~10,000× smaller than the atom. Bohr rings are a conceptual diagram showing energy shells; in reality, electrons exist as 3D quantum probability clouds.',
+      modelBohr: 'Bohr Shells (Conceptual)', modelCloud: 'Quantum Cloud (Conceptual)',
+      pause: '⏸ Pause', play: '▶ Play', resetBtn: '↺ Reset',
+      ctrlHeading: 'Build Your Atom',
+      tipText: 'Try changing only Neutrons on Carbon-12 to build radioactive Carbon-14 (same element, different isotope). Then remove 1 electron from Sodium to create Na⁺!',
+      lblProtons: 'Protons (+1)', lblNeutrons: 'Neutrons (0)', lblElectrons: 'Electrons (−1)',
+      presetsLbl: 'Explore Isotopes & Ions',
+      mZ: 'Atomic No. (Z)', mA: 'Mass No. (A)', mCharge: 'Net Charge', mShells: 'Electron Shells',
+      stable: 'Stable Nucleus', unstable: 'Radioactive / Unstable',
+      neutral: 'Neutral Atom', cation: 'Positive Ion (Cation)', anion: 'Negative Ion (Anion)',
+      explainTitle: '💡 Scientific Explanation',
+      explainBody: 'Every atom has a tiny, dense nucleus of positively charged protons and neutral neutrons, surrounded by negatively charged electrons occupying quantized energy levels (shells 2, 8, 8 for elements 1–18). Protons fix the element identity; neutrons stabilize the nucleus against proton repulsion; electrons control chemical bonding and charge.',
+      formula: 'Atomic No. Z = Protons   |   Mass No. A = Z + Neutrons   |   Charge = Z − Electrons',
+      realWorldTitle: '🌍 Real-World Applications',
+      realWorld: [
+        'Radiocarbon dating measures radioactive Carbon-14 (6p, 8n) decay to determine the age of ancient fossils and artifacts.',
+        'Sodium (Na⁺) and Potassium (K⁺) ions carry electrical signals along human nerves and power heartbeats.'
+      ],
+      factsTitle: '✨ Interesting Facts',
+      facts: [
+        'Over 99.95% of an atom\'s mass sits inside the nucleus, even though the nucleus occupies less than a trillionth of the atom\'s volume.',
+        'Isotopes of the same element behave almost identically in chemical reactions because they have the same electron configuration.'
+      ],
+      footerText: 'Shanmukhan · Lahari Science Lab · ', footerBack: 'Back to Atoms & Matter',
+      insight: (el, p, n, e, isStable, q) => {
+        const ionTxt = q === 0 ? 'electrically neutral' : (q > 0 ? `a positively charged cation (+${q}) because it has fewer electrons than protons` : `a negatively charged anion (${q}) because it has extra electrons`);
+        const stabTxt = isStable ? 'a stable nucleus' : 'an unstable (radioactive) nucleus due to its proton-to-neutron ratio';
+        return `<strong>Current Atom (${el.en}-${p + n}):</strong> ${p} protons make it <strong>${el.en}</strong>. With ${n} neutrons it has ${stabTxt}, and with ${e} electrons it is ${ionTxt}.`;
+      }
+    },
+    te: {
+      langBtn: 'English', backLink: '← పరమాణువులు & పదార్థం',
+      topicPill: 'పరమాణు నిర్మాణం', levelPill: 'ప్రాథమికం',
+      pageTitle: '⚛️ ఇంటరాక్టివ్ పరమాణు నిర్మాణశాల',
+      pageSubtitle: 'ప్రోటాన్లు, న్యూట్రాన్లు, ఎలక్ట్రాన్లను మార్చి మూలకం ఎలా మారుతుందో, ఐసోటోపులు ఎలా ఏర్పడతాయో, అయాన్లకు విద్యుదావేశం ఎలా వస్తుందో తెలుసుకోండి.',
+      learnHeading: '🎯 మీరు ఏమి నేర్చుకుంటారు?',
+      learnItems: [
+        'ప్రోటాన్ల సంఖ్య (పరమాణు సంఖ్య Z) మారితే మూలకం ఎలా మారుతుందో చూడటం.',
+        'న్యూట్రాన్లను మార్చితే ఒకే మూలకం యొక్క ఐసోటోపులు (ద్రవ్యరాశి సంఖ్య A = Z + N) ఎలా ఏర్పడతాయో తెలుసుకోవడం.',
+        'ఎలక్ట్రాన్లు కోల్పోవడం లేదా పొందడం ద్వారా తటస్థ పరమాణువు అయాన్‌గా ఎలా మారుతుందో గమనించడం.'
+      ],
+      accuracyNote: 'నమూనా & స్కేల్ గమనిక: ఇది నిజ పరిమాణ నిష్పత్తిలో లేదు! నిజమైన కేంద్రకం పరమాణువు కంటే ~10,000 రెట్లు చిన్నది. బోర్ వలయాలు శక్తి స్థాయిలను చూపే భావనాత్మక చిత్రం; వాస్తవంలో ఎలక్ట్రాన్లు 3D క్వాంటం సంభావ్యత మేఘాలలో ఉంటాయి.',
+      modelBohr: 'బోర్ కక్ష్యలు (భావనాత్మకం)', modelCloud: 'క్వాంటం మేఘం (భావనాత్మకం)',
+      pause: '⏸ పాజ్', play: '▶ ప్లే', resetBtn: '↺ రీసెట్',
+      ctrlHeading: 'మీ పరమాణువును నిర్మించండి',
+      tipText: 'కార్బన్-12 లో న్యూట్రాన్లను మాత్రమే 8 కు పెంచి రేడియోధార్మిక కార్బన్-14 ఐసోటోప్‌ను చూడండి. సోడియం నుండి 1 ఎలక్ట్రాన్ తీసివేసి Na⁺ అయాన్‌ను తయారు చేయండి!',
+      lblProtons: 'ప్రోటాన్లు (+1)', lblNeutrons: 'న్యూట్రాన్లు (0)', lblElectrons: 'ఎలక్ట్రాన్లు (−1)',
+      presetsLbl: 'ఐసోటోపులు & అయాన్లు చూడండి',
+      mZ: 'పరమాణు సంఖ్య (Z)', mA: 'ద్రవ్యరాశి సంఖ్య (A)', mCharge: 'నికర ఆవేశం', mShells: 'ఎలక్ట్రాన్ కక్ష్యలు',
+      stable: 'స్థిర కేంద్రకం', unstable: 'రేడియోధార్మిక / అస్థిరం',
+      neutral: 'తటస్థ పరమాణువు', cation: 'ధన అయాన్ (Cation)', anion: 'ఋణ అయాన్ (Anion)',
+      explainTitle: '💡 శాస్త్రీయ వివరణ',
+      explainBody: 'ప్రతి పరమాణువు మధ్యలో ధనావేశ ప్రోటాన్లు, తటస్థ న్యూట్రాన్లతో కూడిన చిన్న కేంద్రకం ఉంటుంది. దాని చుట్టూ ఋణావేశ ఎలక్ట్రాన్లు శక్తి స్థాయిలలో (1–18 మూలకాలకు 2, 8, 8) ఉంటాయి. ప్రోటాన్లు మూలకాన్ని, న్యూట్రాన్లు ఐసోటోప్ స్థిరత్వాన్ని, ఎలక్ట్రాన్లు ఆవేశాన్ని మరియు రసాయన బంధాలను నిర్ణయిస్తాయి.',
+      formula: 'పరమాణు సంఖ్య Z = ప్రోటాన్లు | ద్రవ్యరాశి A = Z + న్యూట్రాన్లు | ఆవేశం = Z − ఎలక్ట్రాన్లు',
+      realWorldTitle: '🌍 నిజ జీవిత ఉపయోగాలు',
+      realWorld: [
+        'ప్రాచీన శిలాజాల వయసును లెక్కించడానికి రేడియోధార్మిక కార్బన్-14 (6p, 8n) ఐసోటోప్ వాడతారు.',
+        'సోడియం (Na⁺), పొటాషియం (K⁺) అయాన్లు మానవ నాడులలో విద్యుత్ సంకేతాలను ప్రసారం చేస్తాయి.'
+      ],
+      factsTitle: '✨ ఆసక్తికరమైన విషయాలు',
+      facts: [
+        'పరమాణువు మొత్తం ద్రవ్యరాశిలో 99.95% పైగా కేంద్రకంలోనే ఉంటుంది, కానీ దాని ఘనపరిమాణం పరమాణువులో ట్రిలియన్ వంతు కంటే తక్కువ.',
+        'ఒకే మూలకం యొక్క ఐసోటోపులు ఒకే ఎలక్ట్రాన్ అమరిక వల్ల దాదాపు ఒకే రసాయన ధర్మాలను చూపుతాయి.'
+      ],
+      footerText: 'శన్ముఖన్ · లహరి సైన్స్ ల్యాబ్ · ', footerBack: 'పరమాణువులు & పదార్థం కు తిరిగి',
+      insight: (el, p, n, e, isStable, q) => {
+        const ionTxt = q === 0 ? 'విద్యుత్ పరంగా తటస్థంగా ఉంది' : (q > 0 ? `ధనావేశ అయాన్ (+${q}) ఎందుకంటే ప్రోటాన్ల కంటే ఎలక్ట్రాన్లు తక్కువగా ఉన్నాయి` : `ఋణావేశ అయాన్ (${q}) ఎందుకంటే అదనపు ఎలక్ట్రాన్లు ఉన్నాయి`);
+        const stabTxt = isStable ? 'స్థిరమైన కేంద్రకాన్ని' : 'అస్థిరమైన (రేడియోధార్మిక) కేంద్రకాన్ని';
+        return `<strong>ప్రస్తుత పరమాణువు (${el.te}-${p + n}):</strong> ${p} ప్రోటాన్లు దీన్ని <strong>${el.te}</strong> గా చేస్తాయి. ${n} న్యూట్రాన్లతో ఇది ${stabTxt} కలిగి ఉంది, ${e} ఎలక్ట్రాన్లతో ${ionTxt}.`;
+      }
+    }
+  };
+  function tr() { return I18N[LANG]; }
+
+  const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const state = { p: 6, n: 6, e: 6, model: 'bohr', running: !prefersReduced, angle: 0 };
+
+  const canvas = document.getElementById('scene');
+  const ctx = canvas.getContext('2d');
+  let W = 720, H = 480, dpr = 1;
+
+  function resizeCanvas() {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = Math.max(300, Math.round(rect.width));
+    H = Math.max(220, Math.round(rect.height));
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    draw();
+  }
+
+  function getShells(eCount) {
+    const caps = [2, 8, 8];
+    const shells = [];
+    let rem = eCount;
+    for (const c of caps) {
+      if (rem <= 0) break;
+      const take = Math.min(rem, c);
+      shells.push(take);
+      rem -= take;
+    }
+    return shells;
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    const cx = W / 2, cy = H / 2;
+    const minDim = Math.min(W, H);
+    const shells = getShells(state.e);
+    const el = ELEMENTS[state.p];
+    const isStable = el.stableN.includes(state.n);
+
+    if (state.model === 'cloud') {
+      // Conceptual quantum probability density clouds per occupied principal shell
+      const maxR = minDim * 0.43;
+      const numShells = Math.max(1, shells.length);
+      for (let s = numShells - 1; s >= 0; s--) {
+        const rOut = maxR * ((s + 1) / 3) * (shells.length <= 2 ? 1.18 : 1.0);
+        const grad = ctx.createRadialGradient(cx, cy, rOut * 0.12, cx, cy, rOut);
+        grad.addColorStop(0, 'rgba(56, 189, 248, .32)');
+        grad.addColorStop(0.55, 'rgba(13, 148, 136, .18)');
+        grad.addColorStop(1, 'rgba(15, 23, 42, 0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath(); ctx.arc(cx, cy, rOut, 0, Math.PI * 2); ctx.fill();
+      }
+      // Deterministic probabilistic electron density dots (Monte Carlo visual feel without flicker)
+      const totalDots = state.e * 28;
+      for (let i = 0; i < totalDots; i++) {
+        const sIdx = i % Math.max(1, shells.length);
+        const targetR = minDim * (0.14 + sIdx * 0.125);
+        const a = (i * 2.39996) + state.angle * (0.12 * (sIdx % 2 ? -1 : 1));
+        const spread = ((Math.sin(i * 12.9898) * 43758.5453) % 1);
+        const rr = Math.max(24, targetR + spread * 24 - 12);
+        const px = cx + Math.cos(a) * rr, py = cy + Math.sin(a) * rr;
+        ctx.fillStyle = 'rgba(125, 211, 252, .55)';
+        ctx.beginPath(); ctx.arc(px, py, 2, 0, Math.PI * 2); ctx.fill();
+      }
+    } else {
+      // Bohr conceptual rings
+      const radii = [minDim * 0.18, minDim * 0.30, minDim * 0.42];
+      for (let s = 0; s < 3; s++) {
+        const count = shells[s] || 0;
+        ctx.strokeStyle = count > 0 ? 'rgba(56, 189, 248, .42)' : 'rgba(148, 163, 184, .14)';
+        ctx.lineWidth = count > 0 ? 1.8 : 1;
+        ctx.setLineDash(count > 0 ? [] : [4, 4]);
+        ctx.beginPath(); ctx.arc(cx, cy, radii[s], 0, Math.PI * 2); ctx.stroke();
+        ctx.setLineDash([]);
+
+        for (let i = 0; i < count; i++) {
+          const speed = s === 0 ? 1.0 : (s === 1 ? -0.65 : 0.42);
+          const a = (i / count) * Math.PI * 2 + state.angle * speed;
+          const ex = cx + Math.cos(a) * radii[s];
+          const ey = cy + Math.sin(a) * radii[s];
+          ctx.fillStyle = '#38BDF8';
+          ctx.beginPath(); ctx.arc(ex, ey, 6.5, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#0F172A'; ctx.font = '800 11px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText('−', ex, ey + 0.5);
+        }
+      }
+    }
+
+    // Nucleus (interleaved protons & neutrons in golden-angle cluster, gentle jitter if unstable)
+    const totalNuc = state.p + state.n;
+    const jitter = (!isStable && state.running) ? 1.8 : 0;
+    const jx = jitter ? Math.sin(state.angle * 18) * jitter : 0;
+    const jy = jitter ? Math.cos(state.angle * 21) * jitter : 0;
+    if (!isStable) {
+      ctx.fillStyle = 'rgba(239, 68, 68, .18)';
+      ctx.beginPath(); ctx.arc(cx + jx, cy + jy, 34, 0, Math.PI * 2); ctx.fill();
+    }
+    const nucList = [];
+    for (let i = 0; i < Math.max(state.p, state.n); i++) {
+      if (i < state.p) nucList.push('p');
+      if (i < state.n) nucList.push('n');
+    }
+    const nucR = totalNuc > 24 ? 6.2 : 7.5;
+    nucList.forEach((kind, idx) => {
+      const r = idx === 0 ? 0 : Math.sqrt(idx) * (nucR * 1.15);
+      const a = idx * 2.39996;
+      const nx = cx + jx + Math.cos(a) * r;
+      const ny = cy + jy + Math.sin(a) * r;
+      ctx.fillStyle = kind === 'p' ? '#EF4444' : '#94A3B8';
+      ctx.strokeStyle = '#0F172A'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.arc(nx, ny, nucR, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    });
+
+    // Subtle scale watermark inside canvas
+    ctx.fillStyle = 'rgba(203,213,225,.72)'; ctx.font = '600 11px Inter, sans-serif'; ctx.textAlign = 'left';
+    ctx.fillText(LANG === 'en' ? 'Nucleus magnified ~10,000× for visibility' : 'కనిపించడానికి కేంద్రకం ~10,000× పెద్దదిగా చూపబడింది', 12, H - 12);
+  }
+
+  function updateUI() {
+    const t = tr();
+    const el = ELEMENTS[state.p];
+    const A = state.p + state.n;
+    const q = state.p - state.e;
+    const isStable = el.stableN.includes(state.n);
+    const shells = getShells(state.e);
+
+    document.getElementById('pVal').textContent = state.p;
+    document.getElementById('nVal').textContent = state.n;
+    document.getElementById('eVal').textContent = state.e;
+    document.getElementById('pMinus').disabled = state.p <= 1;
+    document.getElementById('pPlus').disabled = state.p >= 18;
+    document.getElementById('nMinus').disabled = state.n <= 0;
+    document.getElementById('nPlus').disabled = state.n >= 22;
+    document.getElementById('eMinus').disabled = state.e <= 0;
+    document.getElementById('ePlus').disabled = state.e >= 18;
+
+    document.getElementById('nucA').textContent = A;
+    document.getElementById('nucZ').textContent = state.p;
+    document.getElementById('nucSym').textContent = el.sym;
+    document.getElementById('nucCharge').textContent = q === 0 ? '' : (q > 0 ? (q === 1 ? '+' : `${q}+`) : (q === -1 ? '−' : `${Math.abs(q)}−`));
+    document.getElementById('nucName').textContent = `${LANG === 'en' ? el.en : el.te}-${A}`;
+
+    const chargeBadge = q === 0 ? `<span class="sbadge sb-neutral">${t.neutral}</span>` : `<span class="sbadge sb-ion">${q > 0 ? t.cation : t.anion}</span>`;
+    const stabBadge = `<span class="sbadge ${isStable ? 'sb-stable' : 'sb-radio'}">${isStable ? t.stable : t.unstable}</span>`;
+    document.getElementById('statusBadges').innerHTML = stabBadge + chargeBadge;
+
+    const qStr = q === 0 ? '0' : (q > 0 ? `+${q}` : `${q}`);
+    document.getElementById('readouts').innerHTML = `
+      <div class="metric"><div class="k">${t.mZ}</div><div class="v">${state.p}</div></div>
+      <div class="metric"><div class="k">${t.mA}</div><div class="v">${A}</div></div>
+      <div class="metric"><div class="k">${t.mCharge}</div><div class="v">${qStr}</div></div>
+      <div class="metric"><div class="k">${t.mShells}</div><div class="v">${shells.length ? shells.join(', ') : '0'}</div></div>`;
+
+    document.getElementById('insightBox').innerHTML = t.insight(el, state.p, state.n, state.e, isStable, q);
+    draw();
+  }
+
+  function applyLanguage() {
+    const t = tr();
+    document.documentElement.lang = LANG;
+    document.getElementById('langToggle').textContent = t.langBtn;
+    document.getElementById('backLink').textContent = t.backLink;
+    document.getElementById('topicPill').textContent = t.topicPill;
+    document.getElementById('levelPill').textContent = t.levelPill;
+    document.getElementById('pageTitle').textContent = t.pageTitle;
+    document.getElementById('pageSubtitle').textContent = t.pageSubtitle;
+    document.getElementById('learnHeading').textContent = t.learnHeading;
+    document.getElementById('learnList').innerHTML = t.learnItems.map(li => `<li>${li}</li>`).join('');
+    document.getElementById('accuracyNote').textContent = t.accuracyNote;
+    document.getElementById('modelBohr').textContent = t.modelBohr;
+    document.getElementById('modelCloud').textContent = t.modelCloud;
+    document.getElementById('pauseBtn').textContent = state.running ? t.pause : t.play;
+    document.getElementById('resetBtn').textContent = t.resetBtn;
+    document.getElementById('ctrlHeading').textContent = t.ctrlHeading;
+    document.getElementById('ctrlTip').textContent = t.tipText;
+    document.getElementById('lblProtons').textContent = t.lblProtons;
+    document.getElementById('lblNeutrons').textContent = t.lblNeutrons;
+    document.getElementById('lblElectrons').textContent = t.lblElectrons;
+    document.getElementById('presetsLbl').textContent = t.presetsLbl;
+    document.getElementById('explainTitle').textContent = t.explainTitle;
+    document.getElementById('explainBody').textContent = t.explainBody;
+    document.getElementById('formulaBox').textContent = t.formula;
+    document.getElementById('realWorldTitle').textContent = t.realWorldTitle;
+    document.getElementById('realWorldList').innerHTML = t.realWorld.map(x => `<li>${x}</li>`).join('');
+    document.getElementById('factsTitle').textContent = t.factsTitle;
+    document.getElementById('factsList').innerHTML = t.facts.map(x => `<li>${x}</li>`).join('');
+    document.getElementById('footerText').textContent = t.footerText;
+    document.getElementById('footerBack').textContent = t.footerBack;
+
+    const pb = document.getElementById('presetBtns');
+    pb.innerHTML = PRESETS.map(pr => `<button type="button" class="chip-btn" data-pr="${pr.key}">${LANG === 'en' ? pr.en : pr.te}</button>`).join('');
+    pb.querySelectorAll('[data-pr]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const pr = PRESETS.find(x => x.key === btn.dataset.pr);
+        if (pr) { state.p = pr.p; state.n = pr.n; state.e = pr.e; updateUI(); }
+      });
+    });
+    updateUI();
+  }
+
+  document.getElementById('pMinus').addEventListener('click', () => { if (state.p > 1) { state.p--; updateUI(); } });
+  document.getElementById('pPlus').addEventListener('click', () => { if (state.p < 18) { state.p++; updateUI(); } });
+  document.getElementById('nMinus').addEventListener('click', () => { if (state.n > 0) { state.n--; updateUI(); } });
+  document.getElementById('nPlus').addEventListener('click', () => { if (state.n < 22) { state.n++; updateUI(); } });
+  document.getElementById('eMinus').addEventListener('click', () => { if (state.e > 0) { state.e--; updateUI(); } });
+  document.getElementById('ePlus').addEventListener('click', () => { if (state.e < 18) { state.e++; updateUI(); } });
+
+  document.getElementById('modelBohr').addEventListener('click', () => {
+    state.model = 'bohr';
+    document.getElementById('modelBohr').classList.add('active');
+    document.getElementById('modelCloud').classList.remove('active');
+    draw();
+  });
+  document.getElementById('modelCloud').addEventListener('click', () => {
+    state.model = 'cloud';
+    document.getElementById('modelCloud').classList.add('active');
+    document.getElementById('modelBohr').classList.remove('active');
+    draw();
+  });
+  document.getElementById('pauseBtn').addEventListener('click', () => {
+    state.running = !state.running;
+    document.getElementById('pauseBtn').textContent = state.running ? tr().pause : tr().play;
+  });
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    state.p = 6; state.n = 6; state.e = 6; updateUI();
+  });
+  document.getElementById('langToggle').addEventListener('click', () => {
+    LANG = LANG === 'en' ? 'te' : 'en';
+    try { localStorage.setItem(STORAGE_KEY, LANG); } catch (_) {}
+    applyLanguage();
+  });
+
+  function tick() {
+    if (state.running) {
+      state.angle += 0.014;
+      draw();
+    }
+    requestAnimationFrame(tick);
+  }
+
+  window.addEventListener('resize', resizeCanvas);
+  applyLanguage();
+  resizeCanvas();
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

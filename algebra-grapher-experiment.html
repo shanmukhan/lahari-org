@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="Interactive Algebra & Function Grapher — explore linear equations, balance-scale equation solving, quadratic parabolas, and sequences." />
+<title>Algebra &amp; Equations Lab — Lahari Science Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Telugu:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F5F4ED; --surface: #FFFFFF; --surface-2: #F0EEE5;
+    --text: #29261F; --muted: #656052; --line: rgba(41, 38, 31, .11);
+    --line-strong: rgba(41, 38, 31, .20);
+    --accent: #DA7756; --accent-2: #BD5D3A;
+    --math: #3B5BDB; --math-soft: rgba(59, 91, 219, .10);
+    --canvas-bg: #111827; --radius: 18px; --max: 1080px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; font-family: Inter, "Noto Sans Telugu", ui-sans-serif, system-ui, sans-serif;
+    background: radial-gradient(circle at 8% -4%, rgba(59,91,219,.08), transparent 34%),
+                radial-gradient(circle at 92% 4%, rgba(218,119,86,.09), transparent 34%), var(--bg);
+    color: var(--text); line-height: 1.6;
+  }
+  a { color: var(--accent-2); text-decoration: none; }
+  :focus-visible { outline: 3px solid var(--math); outline-offset: 2px; border-radius: 6px; }
+  .container { width: min(calc(100% - 32px), var(--max)); margin: 0 auto; }
+
+  nav.topbar { position: sticky; top: 0; z-index: 30; backdrop-filter: blur(16px); background: rgba(245,244,237,.92); border-bottom: 1px solid var(--line); }
+  .nav-inner { min-height: 62px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 8px 0; }
+  .nav-left { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .brand { display: inline-flex; align-items: center; gap: 8px; font-family: "Space Grotesk", Inter, sans-serif; font-weight: 700; font-size: 1rem; color: var(--text); letter-spacing: -.02em; }
+  .brand-mark { width: 18px; height: 18px; border-radius: 5px; background: var(--accent); flex: none; }
+  .back-link { display: inline-flex; align-items: center; gap: 6px; font-size: .88rem; font-weight: 600; color: var(--muted); padding: 6px 12px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line); }
+  .back-link:hover { color: var(--text); border-color: var(--line-strong); }
+  .lang-toggle { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 8px 16px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--text); font-size: .85rem; font-weight: 600; font-family: inherit; cursor: pointer; }
+  .lang-toggle:hover { border-color: var(--accent); background: rgba(218,119,86,.08); }
+
+  header.hero { padding: 28px 0 18px; }
+  .meta-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+  .pill { display: inline-flex; align-items: center; font-size: .78rem; font-weight: 700; padding: 4px 11px; border-radius: 999px; background: var(--math-soft); color: var(--math); }
+  .pill.level { background: rgba(217,119,6,.13); color: #B45309; }
+  h1 { font-family: "Space Grotesk", "Noto Sans Telugu", Inter, sans-serif; font-size: clamp(1.55rem, 1.1rem + 2vw, 2.3rem); line-height: 1.2; margin: 0 0 8px; letter-spacing: -.03em; }
+  .subtitle { color: var(--muted); font-size: clamp(.95rem, .9rem + .25vw, 1.08rem); margin: 0; max-width: 760px; }
+
+  .learn-box { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; margin: 16px 0 22px; }
+  .learn-box h2 { margin: 0 0 10px; font-size: 1rem; color: var(--math); }
+  .learn-list { margin: 0; padding-left: 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 6px 20px; font-size: .92rem; }
+
+  .mode-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .tab-btn { min-height: 44px; padding: 10px 18px; border-radius: 12px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--text); font-family: inherit; font-size: .92rem; font-weight: 600; cursor: pointer; }
+  .tab-btn:hover { border-color: var(--math); }
+  .tab-btn[aria-selected="true"] { background: var(--math); color: #fff; border-color: var(--math); box-shadow: 0 6px 18px -6px rgba(59,91,219,.5); }
+
+  .lab-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(280px, 1fr); gap: 18px; align-items: start; }
+  .stage-card, .control-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; box-shadow: 0 2px 10px rgba(41,38,31,.04); }
+  .stage-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+  .instruction-bar { font-size: .86rem; color: var(--muted); }
+  .canvas-wrap { position: relative; width: 100%; aspect-ratio: 16 / 10; background: var(--canvas-bg); border-radius: 12px; overflow: hidden; }
+  canvas { display: block; width: 100%; height: 100%; }
+
+  .readout-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin-top: 12px; }
+  .metric { background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+  .metric .k { font-size: .74rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .metric .v { font-family: "Space Grotesk", monospace; font-size: 1.02rem; font-weight: 700; color: var(--text); margin-top: 2px; }
+
+  .control-card h2 { margin: 0 0 12px; font-size: 1.02rem; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .eq-banner {
+    padding: 10px 14px; border-radius: 12px; background: #111827; color: #F9FAFB;
+    font-family: "Space Grotesk", monospace; font-size: 1.08rem; font-weight: 700;
+    text-align: center; margin-bottom: 14px; letter-spacing: .01em;
+  }
+  .ctrl-group { margin-bottom: 14px; }
+  .ctrl-label { display: flex; justify-content: space-between; align-items: center; font-size: .88rem; font-weight: 600; margin-bottom: 6px; gap: 8px; }
+  .ctrl-val { font-family: "Space Grotesk", monospace; color: var(--math); font-weight: 700; }
+  input[type="range"] { width: 100%; height: 8px; accent-color: var(--math); cursor: pointer; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .chip-btn, .action-btn { min-height: 40px; padding: 8px 14px; border-radius: 10px; border: 1px solid var(--line-strong); background: var(--surface-2); color: var(--text); font-family: inherit; font-size: .86rem; font-weight: 600; cursor: pointer; }
+  .chip-btn.active { background: var(--math); color: #fff; border-color: var(--math); }
+  .action-btn.reset { background: var(--surface); }
+  .action-btn.reset:hover { border-color: var(--accent); }
+
+  .steps-solver {
+    margin-top: 10px; padding: 12px; border-radius: 12px;
+    background: var(--surface-2); border: 1px solid var(--line);
+    font-size: .86rem; display: grid; gap: 6px;
+  }
+  .steps-solver .srow { display: flex; justify-content: space-between; gap: 8px; padding-bottom: 4px; border-bottom: 1px dashed var(--line); }
+  .steps-solver .srow:last-child { border-bottom: none; padding-bottom: 0; font-weight: 700; color: var(--math); }
+
+  .tip-btn { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--line-strong); background: var(--surface-2); color: var(--muted); font-size: .78rem; font-weight: 800; cursor: pointer; padding: 0; }
+  [popover].tip-pop { max-width: min(300px, calc(100vw - 32px)); padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line-strong); background: var(--text); color: #F9FAFB; font-size: .84rem; line-height: 1.5; box-shadow: 0 12px 28px rgba(0,0,0,.25); }
+  @supports (position-area: block-end) {
+    [popover].tip-pop { inset: auto; margin: 6px 0 0; position-area: block-end; position-try-fallbacks: flip-block, flip-inline; }
+  }
+
+  .dynamic-insight { margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: rgba(59,91,219,.08); border-left: 4px solid var(--math); font-size: .89rem; line-height: 1.5; }
+  .dynamic-insight strong { color: var(--math); }
+
+  .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin: 24px 0 42px; }
+  .info-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
+  .info-card h3 { margin: 0 0 8px; font-size: 1rem; }
+  .info-card p, .info-card li { margin: 0; color: var(--muted); font-size: .91rem; line-height: 1.55; }
+  .info-card ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 6px; }
+  .formula-box { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: var(--surface-2); font-family: "Space Grotesk", monospace; font-size: .9rem; font-weight: 600; color: var(--text); }
+
+  footer { padding: 24px 0 40px; border-top: 1px solid var(--line); color: var(--muted); font-size: .86rem; text-align: center; }
+  @media (max-width: 860px) { .lab-grid { grid-template-columns: 1fr; } }
+  @media (max-width: 520px) { .canvas-wrap { aspect-ratio: 4 / 3; } .container { width: calc(100% - 24px); } }
+</style>
+</head>
+<body>
+
+<nav class="topbar" aria-label="Primary navigation">
+  <div class="container nav-inner">
+    <div class="nav-left">
+      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span>Shanmukhan</a>
+      <a class="back-link" href="category-math.html" id="backLink">← Math Made Simple</a>
+    </div>
+    <button type="button" class="lang-toggle" id="langToggle">తెలుగు</button>
+  </div>
+</nav>
+
+<main class="container">
+  <header class="hero">
+    <div class="meta-row">
+      <span class="pill" id="topicPill">Algebra &amp; Graphs</span>
+      <span class="pill level" id="levelPill">Intermediate</span>
+    </div>
+    <h1 id="pageTitle">📈 Algebra &amp; Equations Lab</h1>
+    <p class="subtitle" id="pageSubtitle">Watch equations come alive: bend lines and parabolas, solve linear equations step by step, and compare arithmetic vs geometric growth.</p>
+  </header>
+
+  <section class="learn-box" aria-labelledby="learnHeading">
+    <h2 id="learnHeading">🎯 What will you learn?</h2>
+    <ul class="learn-list" id="learnList"></ul>
+  </section>
+
+  <div class="mode-tabs" role="tablist" aria-label="Algebra experiment modes">
+    <button type="button" class="tab-btn" role="tab" id="tab-linear" aria-selected="true" data-mode="linear">Linear &amp; Solver</button>
+    <button type="button" class="tab-btn" role="tab" id="tab-quad" aria-selected="false" data-mode="quad">Quadratic Parabolas</button>
+    <button type="button" class="tab-btn" role="tab" id="tab-seq" aria-selected="false" data-mode="seq">Sequences &amp; Patterns</button>
+  </div>
+
+  <section class="lab-grid" aria-label="Interactive algebra workspace">
+    <div class="stage-card">
+      <div class="stage-header">
+        <div class="instruction-bar" id="stageHint"></div>
+        <button type="button" class="action-btn reset" id="resetBtn">↺ Reset</button>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="scene" aria-label="Interactive coordinate graph canvas"></canvas>
+      </div>
+      <div class="readout-strip" id="readouts" aria-live="polite"></div>
+    </div>
+
+    <aside class="control-card" aria-labelledby="ctrlHeading">
+      <h2>
+        <span id="ctrlHeading">Controls</span>
+        <button type="button" class="tip-btn" popovertarget="ctrlTip" popovertargetaction="show" aria-label="How to use controls">?</button>
+      </h2>
+      <div id="ctrlTip" popover="hint" class="tip-pop" role="tooltip"></div>
+      <div class="eq-banner" id="eqBanner"></div>
+      <div id="controlsHost"></div>
+      <div class="dynamic-insight" id="insightBox" aria-live="polite"></div>
+    </aside>
+  </section>
+
+  <section class="info-grid" aria-label="Explanations and applications">
+    <article class="info-card">
+      <h3 id="explainTitle">💡 Mathematical Explanation</h3>
+      <p id="explainBody"></p>
+      <div class="formula-box" id="formulaBox"></div>
+    </article>
+    <article class="info-card">
+      <h3 id="realWorldTitle">🌍 Real-World Applications</h3>
+      <ul id="realWorldList"></ul>
+    </article>
+    <article class="info-card">
+      <h3 id="factsTitle">✨ Interesting Facts</h3>
+      <ul id="factsList"></ul>
+    </article>
+  </section>
+</main>
+
+<footer>
+  <div class="container">© <span id="year"></span> <span id="footerText">Shanmukhan · Lahari Science Lab · </span><a href="category-math.html" id="footerBack">Back to Math Made Simple</a></div>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+  try {
+    const probe = document.createElement('div');
+    if ('popover' in probe) {
+      probe.popover = 'hint';
+      if (probe.popover !== 'hint') {
+        document.addEventListener('beforetoggle', function (e) {
+          if (e.target && e.target.getAttribute && e.target.getAttribute('popover') === 'hint' && e.newState === 'open') e.target.popover = 'auto';
+        }, true);
+      }
+    }
+  } catch (_) {}
+
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  const STORAGE_KEY = 'lahari_lang';
+  let LANG = 'en';
+  try {
+    const u = new URLSearchParams(window.location.search).get('lang');
+    const s = localStorage.getItem(STORAGE_KEY);
+    if (u === 'en' || u === 'te') LANG = u;
+    else if (s === 'en' || s === 'te') LANG = s;
+  } catch (_) {}
+
+  const I18N = {
+    en: {
+      langBtn: 'తెలుగు', backLink: '← Math Made Simple',
+      topicPill: 'Algebra & Graphs', levelPill: 'Intermediate',
+      pageTitle: '📈 Algebra & Equations Lab',
+      pageSubtitle: 'Watch equations come alive: bend lines and parabolas, solve linear equations step by step, and compare arithmetic vs geometric growth.',
+      learnHeading: '🎯 What will you learn?',
+      learnItems: [
+        'How slope (m) and y-intercept (b) control any straight line and solve mx + b = target.',
+        'How coefficients a, b, and c shift a parabola and decide whether it has 2, 1, or 0 real roots.',
+        'Why geometric sequences eventually overtake arithmetic sequences dramatically.'
+      ],
+      tabs: { linear: 'Linear & Solver', quad: 'Quadratic Parabolas', seq: 'Sequences & Patterns' },
+      resetBtn: '↺ Reset', ctrlHeading: 'Controls',
+      tipText: 'Move any parameter slider to watch both the algebraic equation and its geometric graph update together in real time.',
+      explainTitle: '💡 Mathematical Explanation', realWorldTitle: '🌍 Real-World Applications', factsTitle: '✨ Interesting Facts',
+      footerText: 'Shanmukhan · Lahari Science Lab · ', footerBack: 'Back to Math Made Simple',
+      modes: {
+        linear: {
+          hint: 'Adjust slope m, intercept b, and target y = c to see the intersection and step-by-step algebraic solution.',
+          explain: 'A linear equation y = mx + b describes a constant rate of change: every time x increases by 1, y changes by m (rise over run). Solving mx + b = c graphically means finding the exact x where the line y = mx + b crosses the horizontal line y = c.',
+          formula: 'y = mx + b   |   mx + b = c  ⇒  x = (c − b) / m',
+          realWorld: [
+            'Taxi fares: base charge (b) + cost per kilometer (m × x).',
+            'Temperature conversion between Celsius and Fahrenheit: F = 1.8C + 32.'
+          ],
+          facts: [
+            'The word "algebra" comes from Persian scholar Al-Khwarizmi\'s 820 CE book Al-Jabr, meaning "reunion of broken parts".',
+            'René Descartes united algebra and geometry in 1637 by inventing the Cartesian coordinate plane.'
+          ],
+          lblM: 'Slope (m)', lblB: 'y-intercept (b)', lblC: 'Target value (c)',
+          mSlope: 'Slope (m)', mYInt: 'y-intercept', mXInt: 'x-intercept', mSol: 'Solution x',
+          none: 'None', infinite: 'All x (∞)',
+          step1: 'Start', step2: 'Subtract b', step3: 'Divide by m',
+          rise: 'rise', run: 'run = 1',
+          insight: (m, b, c) => {
+            if (Math.abs(m) < 1e-6) return `<strong>What changed:</strong> Slope m = 0 makes a flat horizontal line y = ${b.toFixed(1)}. It ${Math.abs(b - c) < 1e-6 ? 'matches y = c everywhere!' : 'never crosses y = ' + c.toFixed(1) + ' (no solution).'}`;
+            const x = (c - b) / m;
+            return `<strong>What changed:</strong> Increasing m tilts the line ${m > 0 ? 'upward' : 'downward'} steeper. The line crosses y = ${c.toFixed(1)} at x = ${x.toFixed(2)}.`;
+          }
+        },
+        quad: {
+          hint: 'Vary a, b, and c to watch the parabola flip, shift its vertex, and change how many times it crosses the x-axis.',
+          explain: 'A quadratic function y = ax² + bx + c forms a symmetric U-shaped curve called a parabola. Its discriminant Δ = b² − 4ac reveals the roots before you even solve: Δ > 0 gives 2 real roots, Δ = 0 touches the x-axis at 1 double root, and Δ < 0 stays completely above or below the x-axis.',
+          formula: 'x = (−b ± √(b² − 4ac)) / 2a   |   Vertex h = −b / 2a',
+          realWorld: [
+            'Thrown balls, water fountains, and basketball shots follow parabolic trajectories under gravity.',
+            'Satellite dishes and car headlights use parabolic mirrors to focus waves into a single focal point.'
+          ],
+          facts: [
+            'Indian mathematician Brahmagupta gave the first general formula for solving quadratic equations in 628 CE!',
+            'If a = 0, the x² term vanishes and the parabola flattens out into a straight line.'
+          ],
+          lblA: 'Curvature (a)', lblB: 'Linear shift (b)', lblC: 'Vertical shift (c)',
+          mVertex: 'Vertex (h, k)', mDisc: 'Discriminant Δ', mRoots: 'Real Roots', mDir: 'Opens',
+          up: 'Upward ∪', down: 'Downward ∩', line: 'Straight line', noReal: 'None (complex)',
+          insight: (a, b, c, disc, roots) => {
+            if (Math.abs(a) < 1e-6) return `<strong>What changed:</strong> With a = 0, y = ${b}x + ${c} becomes a straight line!`;
+            const dir = a > 0 ? 'upward (minimum at vertex)' : 'downward (maximum at vertex)';
+            const rtxt = disc > 0.001 ? `2 real roots (${roots[0].toFixed(2)}, ${roots[1].toFixed(2)})` : (Math.abs(disc) <= 0.001 ? `1 touching root (${roots[0].toFixed(2)})` : '0 real roots (no x-axis crossing)');
+            return `<strong>What changed:</strong> Curve opens ${dir}. Because Δ = ${disc.toFixed(1)}, there are <strong>${rtxt}</strong>.`;
+          }
+        },
+        seq: {
+          hint: 'Compare steady addition (Arithmetic) vs repeated multiplication (Geometric) across N terms.',
+          explain: 'An arithmetic sequence adds the same difference d each step (linear growth). A geometric sequence multiplies by the same ratio r each step (exponential growth when r > 1, or exponential decay when 0 < r < 1).',
+          formula: 'Arithmetic: aₙ = a₁ + (n−1)d   |   Geometric: gₙ = a₁ · rⁿ⁻¹',
+          realWorld: [
+            'Compound interest, bacterial cell division, and viral spread follow geometric growth.',
+            'Saving a fixed amount every month follows an arithmetic sequence.'
+          ],
+          facts: [
+            'In the classic chessboard legend, placing 1 grain of rice on square 1 and doubling each square requires 2⁶⁴ − 1 ≈ 18.4 quintillion grains!',
+            'Carl Friedrich Gauss summed 1 + 2 + … + 100 = 5,050 in seconds as a schoolboy by pairing 1+100, 2+99, etc.'
+          ],
+          lblA1: 'First term (a₁)', lblD: 'Common diff (d)', lblR: 'Common ratio (r)', lblN: 'Number of terms (N)',
+          mArithLast: 'Arithmetic aₙ', mArithSum: 'Arithmetic Sum', mGeoLast: 'Geometric gₙ', mGeoSum: 'Geometric Sum',
+          legArith: 'Arithmetic (+d)', legGeo: 'Geometric (×r)',
+          insight: (a1, d, r, n, aLast, gLast) =>
+            `<strong>What changed:</strong> By term n = ${n}, arithmetic reaches ${aLast.toFixed(1)} while geometric reaches ${gLast > 9999 ? gLast.toExponential(2) : gLast.toFixed(1)}. ` +
+            (r > 1 ? 'Repeated multiplication grows far faster than repeated addition!' : (r < 1 ? 'With ratio r < 1, the geometric sequence shrinks smoothly toward zero.' : 'With r = 1, the geometric sequence stays constant.'))
+        }
+      }
+    },
+    te: {
+      langBtn: 'English', backLink: '← సులభమైన గణితం',
+      topicPill: 'బీజగణితం & గ్రాఫ్‌లు', levelPill: 'మధ్యస్థం',
+      pageTitle: '📈 బీజగణితం & సమీకరణాల ప్రయోగశాల',
+      pageSubtitle: 'సమీకరణాలు ఎలా కదులుతాయో చూడండి: సరళరేఖలు, పారాబొలాలు వంచండి, దశలవారీగా x కనుగొనండి, శ్రేఢుల పెరుగుదలను పోల్చండి.',
+      learnHeading: '🎯 మీరు ఏమి నేర్చుకుంటారు?',
+      learnItems: [
+        'వాలు (m), y-ఖండన (b) సరళరేఖను ఎలా నియంత్రిస్తాయో మరియు mx + b = c ను ఎలా సాధించాలో తెలుసుకోవడం.',
+        'a, b, c గుణకాలు పారాబొలాను ఎలా మార్చుతాయో మరియు దానికి 2, 1, లేదా 0 వాస్తవ మూలాలు ఎప్పుడు ఉంటాయో చూడటం.',
+        'గుణశ్రేఢి (Geometric) అంకశ్రేఢిని (Arithmetic) ఎంత వేగంగా దాటిపోతుందో పోల్చడం.'
+      ],
+      tabs: { linear: 'సరళరేఖ & సాధన', quad: 'వర్గ సమీకరణ పారాబొలా', seq: 'శ్రేఢులు & నమూనాలు' },
+      resetBtn: '↺ రీసెట్', ctrlHeading: 'నియంత్రణలు',
+      tipText: 'ఏదైనా స్లైడర్‌ను కదిపితే సమీకరణం మరియు దాని గ్రాఫ్ రెండూ తక్షణమే మారుతాయి.',
+      explainTitle: '💡 గణిత వివరణ', realWorldTitle: '🌍 నిజ జీవిత ఉపయోగాలు', factsTitle: '✨ ఆసక్తికరమైన విషయాలు',
+      footerText: 'శన్ముఖన్ · లహరి సైన్స్ ల్యాబ్ · ', footerBack: 'సులభమైన గణితం కు తిరిగి',
+      modes: {
+        linear: {
+          hint: 'వాలు m, ఖండన b, లక్ష్యం y = c మార్చి రేఖల ఖండన బిందువు మరియు దశలవారీ సాధనను చూడండి.',
+          explain: 'సరళ సమీకరణం y = mx + b స్థిరమైన మార్పు రేటును చూపుతుంది: x ప్రతి 1 పెరిగినప్పుడు y విలువ m మేర మారుతుంది. mx + b = c సాధించడం అంటే y = mx + b రేఖ y = c అడ్డరేఖను ఎక్కడ ఖండిస్తుందో కనుగొనడం.',
+          formula: 'y = mx + b   |   mx + b = c  ⇒  x = (c − b) / m',
+          realWorld: [
+            'టాక్సీ ఛార్జీలు: ప్రాథమిక ఛార్జీ (b) + కిలోమీటరుకు ఛార్జీ (m × x).',
+            'సెల్సియస్ నుండి ఫారెన్‌హీట్ మార్పిడి: F = 1.8C + 32.'
+          ],
+          facts: [
+            '"Algebra" అనే పదం క్రీ.శ. 820 లో అల్-ఖ్వారిజ్మి రాసిన అల్-జబ్ర్ పుస్తకం నుండి వచ్చింది.',
+            'రెనె డెకార్ట్ 1637 లో కార్టీసియన్ అక్షాలను ప్రవేశపెట్టి బీజగణితాన్ని, రేఖాగణితాన్ని అనుసంధానించారు.'
+          ],
+          lblM: 'వాలు (m)', lblB: 'y-ఖండన (b)', lblC: 'లక్ష్య విలువ (c)',
+          mSlope: 'వాలు (m)', mYInt: 'y-ఖండన', mXInt: 'x-ఖండన', mSol: 'సాధన x',
+          none: 'లేదు', infinite: 'అన్నీ (∞)',
+          step1: 'ప్రారంభం', step2: 'b తీసివేయండి', step3: 'm తో భాగించండి',
+          rise: 'ఎత్తు', run: 'వెడల్పు = 1',
+          insight: (m, b, c) => {
+            if (Math.abs(m) < 1e-6) return `<strong>మార్పు ఫలితం:</strong> వాలు m = 0 కాబట్టి రేఖ అడ్డంగా y = ${b.toFixed(1)} వద్ద ఉంటుంది.`;
+            const x = (c - b) / m;
+            return `<strong>మార్పు ఫలితం:</strong> రేఖ ${m > 0 ? 'పైకి' : 'కిందికి'} వాలుగా ఉంది. ఇది y = ${c.toFixed(1)} ను x = ${x.toFixed(2)} వద్ద ఖండిస్తుంది.`;
+          }
+        },
+        quad: {
+          hint: 'a, b, c విలువలను మార్చి పారాబొలా ఆకారం, శీర్షం (vertex), మరియు x-అక్షం ఖండనలు ఎలా మారతాయో గమనించండి.',
+          explain: 'వర్గ ప్రమేయం y = ax² + bx + c U-ఆకారపు వక్రరేఖ (పారాబొలా) ను ఇస్తుంది. విచక్షణి Δ = b² − 4ac మూలాల సంఖ్యను చెబుతుంది: Δ > 0 అయితే 2 వాస్తవ మూలాలు, Δ = 0 అయితే 1 మూలం, Δ < 0 అయితే వాస్తవ మూలాలు లేవు.',
+          formula: 'x = (−b ± √(b² − 4ac)) / 2a   |   శీర్షం h = −b / 2a',
+          realWorld: [
+            'విసిరిన బంతి, నీటి ఫౌంటెన్, బాస్కెట్‌బాల్ ప్రయాణ మార్గం గురుత్వాకర్షణ వల్ల పారాబొలా ఆకారంలో ఉంటుంది.',
+            'శాటిలైట్ డిష్‌లు మరియు కారు హెడ్‌లైట్లు తరంగాలను ఒక బిందువు వద్ద కేంద్రీకరించడానికి పారాబొలా అద్దాలను వాడతాయి.'
+          ],
+          facts: [
+            'భారతీయ గణిత శాస్త్రవేత్త బ్రహ్మగుప్తుడు క్రీ.శ. 628 లో వర్గ సమీకరణాల సాధన సూత్రాన్ని మొదటగా ఇచ్చారు!',
+            'a = 0 అయితే x² పదం పోయి పారాబొలా సరళరేఖగా మారిపోతుంది.'
+          ],
+          lblA: 'వంపు (a)', lblB: 'సరళ మార్పు (b)', lblC: 'నిలువు మార్పు (c)',
+          mVertex: 'శీర్షం (h, k)', mDisc: 'విచక్షణి Δ', mRoots: 'వాస్తవ మూలాలు', mDir: 'దిశ',
+          up: 'పైకి ∪', down: 'కిందికి ∩', line: 'సరళరేఖ', noReal: 'లేవు (సంకీర్ణం)',
+          insight: (a, b, c, disc, roots) => {
+            if (Math.abs(a) < 1e-6) return `<strong>మార్పు ఫలితం:</strong> a = 0 కావడంతో ఇది సరళరేఖగా మారింది!`;
+            const dir = a > 0 ? 'పైకి తెరుచుకుంటుంది (కనిష్ట బిందువు)' : 'కిందికి తెరుచుకుంటుంది (గరిష్ట బిందువు)';
+            const rtxt = disc > 0.001 ? `2 వాస్తవ మూలాలు (${roots[0].toFixed(2)}, ${roots[1].toFixed(2)})` : (Math.abs(disc) <= 0.001 ? `1 తాకే మూలం (${roots[0].toFixed(2)})` : '0 వాస్తవ మూలాలు');
+            return `<strong>మార్పు ఫలితం:</strong> వక్రరేఖ ${dir}. Δ = ${disc.toFixed(1)} కాబట్టి <strong>${rtxt}</strong> ఉన్నాయి.`;
+          }
+        },
+        seq: {
+          hint: 'స్థిరంగా కూడటం (అంకశ్రేఢి) మరియు గుణించడం (గుణశ్రేఢి) మధ్య తేడాను N పదాల వరకు పోల్చండి.',
+          explain: 'అంకశ్రేఢిలో ప్రతి అడుగులో ఒకే సంఖ్య d కలుస్తుంది (సరళ పెరుగుదల). గుణశ్రేఢిలో ప్రతి అడుగులో ఒకే నిష్పత్తి r తో గుణించబడుతుంది (r > 1 అయితే ఘాతీయ పెరుగుదల, 0 < r < 1 అయితే తగ్గుదల).',
+          formula: 'అంకశ్రేఢి: aₙ = a₁ + (n−1)d   |   గుణశ్రేఢి: gₙ = a₁ · rⁿ⁻¹',
+          realWorld: [
+            'చక్రవడ్డీ, బ్యాక్టీరియా కణ విభజన గుణశ్రేఢి పెరుగుదలను అనుసరిస్తాయి.',
+            'ప్రతి నెలా ఒకే మొత్తం పొదుపు చేయడం అంకశ్రేఢికి ఉదాహరణ.'
+          ],
+          facts: [
+            'చదరంగం కథలో ప్రతి గడిలో బియ్యం గింజలను రెట్టింపు చేస్తే 64 గడులకు మొత్తం 18.4 క్వింటిలియన్ గింజలు అవుతాయి!',
+            'గౌస్ చిన్నతనంలోనే 1 నుండి 100 వరకు మొత్తాన్ని (5,050) జతలు చేసి సెకన్లలో లెక్కించారు.'
+          ],
+          lblA1: 'మొదటి పదం (a₁)', lblD: 'సామాన్య భేదం (d)', lblR: 'సామాన్య నిష్పత్తి (r)', lblN: 'పదాల సంఖ్య (N)',
+          mArithLast: 'అంకశ్రేఢి aₙ', mArithSum: 'అంకశ్రేఢి మొత్తం', mGeoLast: 'గుణశ్రేఢి gₙ', mGeoSum: 'గుణశ్రేఢి మొత్తం',
+          legArith: 'అంకశ్రేఢి (+d)', legGeo: 'గుణశ్రేఢి (×r)',
+          insight: (a1, d, r, n, aLast, gLast) =>
+            `<strong>మార్పు ఫలితం:</strong> n = ${n} వద్ద అంకశ్రేఢి ${aLast.toFixed(1)} కాగా, గుణశ్రేఢి ${gLast > 9999 ? gLast.toExponential(2) : gLast.toFixed(1)} చేరుతుంది. ` +
+            (r > 1 ? 'గుణకారం కూడిక కంటే చాలా వేగంగా పెరుగుతుంది!' : (r < 1 ? 'r < 1 ఉన్నప్పుడు గుణశ్రేఢి క్రమంగా సున్నా వైపు తగ్గుతుంది.' : 'r = 1 వద్ద గుణశ్రేఢి మారకుండా స్థిరంగా ఉంటుంది.'))
+        }
+      }
+    }
+  };
+  function tr() { return I18N[LANG]; }
+
+  const state = {
+    mode: 'linear',
+    linear: { m: 1.5, b: -1, c: 2 },
+    quad: { a: 1, b: -2, c: -3 },
+    seq: { a1: 2, d: 3, r: 1.5, n: 8 }
+  };
+
+  const canvas = document.getElementById('scene');
+  const ctx = canvas.getContext('2d');
+  let W = 800, H = 500, dpr = 1;
+
+  function resizeCanvas() {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = Math.max(300, Math.round(rect.width));
+    H = Math.max(220, Math.round(rect.height));
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    draw();
+  }
+
+  function drawAxes(xMin, xMax, yMin, yMax) {
+    const toX = x => ((x - xMin) / (xMax - xMin)) * W;
+    const toY = y => H - ((y - yMin) / (yMax - yMin)) * H;
+
+    ctx.strokeStyle = 'rgba(255,255,255,.07)'; ctx.lineWidth = 1;
+    for (let x = Math.ceil(xMin); x <= xMax; x++) {
+      const px = toX(x); ctx.beginPath(); ctx.moveTo(px, 0); ctx.lineTo(px, H); ctx.stroke();
+    }
+    for (let y = Math.ceil(yMin); y <= yMax; y++) {
+      const py = toY(y); ctx.beginPath(); ctx.moveTo(0, py); ctx.lineTo(W, py); ctx.stroke();
+    }
+
+    // Main axes
+    ctx.strokeStyle = 'rgba(255,255,255,.45)'; ctx.lineWidth = 2;
+    const zx = toX(0), zy = toY(0);
+    ctx.beginPath(); ctx.moveTo(0, zy); ctx.lineTo(W, zy); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(zx, 0); ctx.lineTo(zx, H); ctx.stroke();
+
+    // Axis ticks
+    ctx.fillStyle = '#94A3B8'; ctx.font = '600 11px Inter, sans-serif';
+    ctx.textAlign = 'center';
+    for (let x = Math.ceil(xMin); x <= xMax; x += 2) {
+      if (x !== 0) ctx.fillText(String(x), toX(x), Math.min(H - 6, Math.max(14, zy + 15)));
+    }
+    ctx.textAlign = 'right';
+    for (let y = Math.ceil(yMin); y <= yMax; y += 2) {
+      if (y !== 0) ctx.fillText(String(y), Math.max(22, Math.min(W - 6, zx - 6)), toY(y) + 4);
+    }
+    return { toX, toY };
+  }
+
+  function drawLinear() {
+    const { m, b, c } = state.linear;
+    const t = tr().modes.linear;
+    ctx.clearRect(0, 0, W, H);
+    const { toX, toY } = drawAxes(-8, 8, -6, 6);
+
+    // Target horizontal line y = c
+    ctx.strokeStyle = 'rgba(251, 191, 36, .75)'; ctx.setLineDash([6, 5]); ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(0, toY(c)); ctx.lineTo(W, toY(c)); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#FBBF24'; ctx.font = '700 12px "Space Grotesk", sans-serif'; ctx.textAlign = 'left';
+    ctx.fillText(`y = ${c.toFixed(1)}`, 10, toY(c) - 8);
+
+    // Line y = mx + b
+    ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(toX(-8), toY(m * -8 + b));
+    ctx.lineTo(toX(8), toY(m * 8 + b));
+    ctx.stroke();
+
+    // Rise/Run triangle from x=0 to x=1
+    ctx.strokeStyle = '#34D399'; ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(toX(0), toY(b));
+    ctx.lineTo(toX(1), toY(b));
+    ctx.lineTo(toX(1), toY(m + b));
+    ctx.stroke();
+    ctx.fillStyle = '#6EE7B7'; ctx.font = '600 11px Inter, sans-serif'; ctx.textAlign = 'left';
+    ctx.fillText(`${t.rise}=${m.toFixed(1)}`, toX(1) + 6, toY(b + m / 2));
+
+    // y-intercept point
+    ctx.fillStyle = '#F472B6'; ctx.beginPath(); ctx.arc(toX(0), toY(b), 6, 0, Math.PI * 2); ctx.fill();
+
+    // Solution intersection point
+    if (Math.abs(m) > 1e-6) {
+      const sx = (c - b) / m;
+      if (sx >= -8 && sx <= 8) {
+        ctx.fillStyle = '#FBBF24';
+        ctx.beginPath(); ctx.arc(toX(sx), toY(c), 7, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#111827'; ctx.lineWidth = 2; ctx.stroke();
+        ctx.fillStyle = '#FEF08A'; ctx.font = '700 12px "Space Grotesk", sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(`(${sx.toFixed(2)}, ${c.toFixed(1)})`, toX(sx), toY(c) - 14);
+      }
+    }
+  }
+
+  function drawQuad() {
+    const { a, b, c } = state.quad;
+    ctx.clearRect(0, 0, W, H);
+    const { toX, toY } = drawAxes(-8, 8, -8, 8);
+
+    // Axis of symmetry
+    if (Math.abs(a) > 1e-6) {
+      const h = -b / (2 * a);
+      const k = a * h * h + b * h + c;
+      ctx.strokeStyle = 'rgba(167, 139, 250, .55)'; ctx.setLineDash([5, 5]); ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.moveTo(toX(h), 0); ctx.lineTo(toX(h), H); ctx.stroke(); ctx.setLineDash([]);
+
+      // Parabola curve
+      ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 3;
+      ctx.beginPath();
+      for (let i = 0; i <= 200; i++) {
+        const x = -8 + (16 * i) / 200;
+        const y = a * x * x + b * x + c;
+        const px = toX(x), py = toY(y);
+        i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      // Vertex dot
+      if (h >= -8 && h <= 8 && k >= -8 && k <= 8) {
+        ctx.fillStyle = '#A78BFA'; ctx.beginPath(); ctx.arc(toX(h), toY(k), 7, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#DDD6FE'; ctx.font = '700 12px "Space Grotesk", sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(`V(${h.toFixed(1)}, ${k.toFixed(1)})`, toX(h), toY(k) + (a > 0 ? 18 : -14));
+      }
+
+      // Real roots
+      const disc = b * b - 4 * a * c;
+      if (disc >= -1e-4) {
+        const s = Math.sqrt(Math.max(0, disc));
+        const r1 = (-b - s) / (2 * a), r2 = (-b + s) / (2 * a);
+        [r1, r2].forEach(rx => {
+          if (rx >= -8 && rx <= 8) {
+            ctx.fillStyle = '#34D399';
+            ctx.beginPath(); ctx.arc(toX(rx), toY(0), 7, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = '#111827'; ctx.lineWidth = 2; ctx.stroke();
+          }
+        });
+      }
+    } else {
+      ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(toX(-8), toY(b * -8 + c)); ctx.lineTo(toX(8), toY(b * 8 + c)); ctx.stroke();
+    }
+  }
+
+  function drawSeq() {
+    const { a1, d, r, n } = state.seq;
+    const t = tr().modes.seq;
+    ctx.clearRect(0, 0, W, H);
+    const padL = 56, padR = 24, padT = 38, padB = 42;
+    const cw = W - padL - padR, ch = H - padT - padB;
+
+    const arith = [], geo = [];
+    let maxV = 1;
+    for (let i = 0; i < n; i++) {
+      const av = a1 + i * d;
+      const gv = a1 * Math.pow(r, i);
+      arith.push(av); geo.push(gv);
+      maxV = Math.max(maxV, Math.abs(av), Math.abs(gv));
+    }
+
+    // Gridlines
+    ctx.strokeStyle = 'rgba(255,255,255,.08)'; ctx.lineWidth = 1;
+    for (let g = 0; g <= 4; g++) {
+      const gy = padT + (ch * g) / 4;
+      ctx.beginPath(); ctx.moveTo(padL, gy); ctx.lineTo(W - padR, gy); ctx.stroke();
+      const val = maxV * (1 - g / 4);
+      ctx.fillStyle = '#94A3B8'; ctx.font = '600 11px Inter, sans-serif'; ctx.textAlign = 'right';
+      ctx.fillText(val >= 1000 ? val.toExponential(1) : val.toFixed(0), padL - 8, gy + 4);
+    }
+
+    const slotW = cw / n;
+    const barW = Math.min(24, slotW * 0.34);
+    for (let i = 0; i < n; i++) {
+      const cx = padL + i * slotW + slotW / 2;
+      const ah = (Math.max(0, arith[i]) / maxV) * ch;
+      const gh = (Math.max(0, geo[i]) / maxV) * ch;
+
+      ctx.fillStyle = '#38BDF8';
+      ctx.fillRect(cx - barW - 2, padT + ch - ah, barW, ah);
+      ctx.fillStyle = '#F59E0B';
+      ctx.fillRect(cx + 2, padT + ch - gh, barW, gh);
+
+      ctx.fillStyle = '#CBD5E1'; ctx.font = '600 11px Inter, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(`n=${i + 1}`, cx, H - 16);
+    }
+
+    // Legend
+    ctx.fillStyle = '#38BDF8'; ctx.fillRect(padL, 12, 12, 12);
+    ctx.fillStyle = '#E2E8F0'; ctx.font = '700 12px Inter, sans-serif'; ctx.textAlign = 'left';
+    ctx.fillText(t.legArith, padL + 18, 22);
+    ctx.fillStyle = '#F59E0B'; ctx.fillRect(padL + 165, 12, 12, 12);
+    ctx.fillStyle = '#E2E8F0';
+    ctx.fillText(t.legGeo, padL + 183, 22);
+  }
+
+  function fmtSign(v) { return v >= 0 ? `+ ${v.toFixed(1)}` : `− ${Math.abs(v).toFixed(1)}`; }
+
+  function updateReadoutsAndInsight() {
+    const readouts = document.getElementById('readouts');
+    const insight = document.getElementById('insightBox');
+    const banner = document.getElementById('eqBanner');
+    const m = tr().modes[state.mode];
+
+    if (state.mode === 'linear') {
+      const { m: sl, b, c } = state.linear;
+      banner.textContent = `y = ${sl.toFixed(1)}x ${fmtSign(b)}   |   ${sl.toFixed(1)}x ${fmtSign(b)} = ${c.toFixed(1)}`;
+      const xInt = Math.abs(sl) < 1e-6 ? m.none : (-b / sl).toFixed(2);
+      const sol = Math.abs(sl) < 1e-6 ? (Math.abs(b - c) < 1e-6 ? m.infinite : m.none) : ((c - b) / sl).toFixed(2);
+      readouts.innerHTML = `
+        <div class="metric"><div class="k">${m.mSlope}</div><div class="v">${sl.toFixed(1)}</div></div>
+        <div class="metric"><div class="k">${m.mYInt}</div><div class="v">(0, ${b.toFixed(1)})</div></div>
+        <div class="metric"><div class="k">${m.mXInt}</div><div class="v">${xInt}</div></div>
+        <div class="metric"><div class="k">${m.mSol}</div><div class="v">${sol}</div></div>`;
+      const solverEl = document.getElementById('solverSteps');
+      if (solverEl) {
+        const rhs = (c - b).toFixed(1);
+        solverEl.innerHTML = `
+          <div class="srow"><span>1. ${m.step1}</span><span>${sl.toFixed(1)}x ${fmtSign(b)} = ${c.toFixed(1)}</span></div>
+          <div class="srow"><span>2. ${m.step2}</span><span>${sl.toFixed(1)}x = ${rhs}</span></div>
+          <div class="srow"><span>3. ${m.step3}</span><span>x = ${sol}</span></div>`;
+      }
+      insight.innerHTML = m.insight(sl, b, c);
+    } else if (state.mode === 'quad') {
+      const { a, b, c } = state.quad;
+      banner.textContent = `y = ${a.toFixed(1)}x² ${fmtSign(b)}x ${fmtSign(c)}`;
+      const disc = b * b - 4 * a * c;
+      let vTxt = '—', roots = [], rTxt = m.noReal, dirTxt = m.line;
+      if (Math.abs(a) > 1e-6) {
+        const h = -b / (2 * a), k = a * h * h + b * h + c;
+        vTxt = `(${h.toFixed(1)}, ${k.toFixed(1)})`;
+        dirTxt = a > 0 ? m.up : m.down;
+        if (disc > 0.001) {
+          const s = Math.sqrt(disc);
+          roots = [(-b - s) / (2 * a), (-b + s) / (2 * a)];
+          rTxt = `${roots[0].toFixed(2)}, ${roots[1].toFixed(2)}`;
+        } else if (Math.abs(disc) <= 0.001) {
+          roots = [-b / (2 * a)];
+          rTxt = `${roots[0].toFixed(2)}`;
+        }
+      }
+      readouts.innerHTML = `
+        <div class="metric"><div class="k">${m.mVertex}</div><div class="v">${vTxt}</div></div>
+        <div class="metric"><div class="k">${m.mDisc}</div><div class="v">${disc.toFixed(1)}</div></div>
+        <div class="metric"><div class="k">${m.mRoots}</div><div class="v">${rTxt}</div></div>
+        <div class="metric"><div class="k">${m.mDir}</div><div class="v">${dirTxt}</div></div>`;
+      insight.innerHTML = m.insight(a, b, c, disc, roots);
+    } else {
+      const { a1, d, r, n } = state.seq;
+      const aLast = a1 + (n - 1) * d;
+      const aSum = (n / 2) * (a1 + aLast);
+      const gLast = a1 * Math.pow(r, n - 1);
+      const gSum = Math.abs(r - 1) < 1e-6 ? a1 * n : a1 * (Math.pow(r, n) - 1) / (r - 1);
+      banner.textContent = `a₁=${a1}, d=${d}  vs  r=${r.toFixed(2)}  (n=${n})`;
+      const fmt = v => Math.abs(v) >= 10000 ? v.toExponential(2) : v.toFixed(1);
+      readouts.innerHTML = `
+        <div class="metric"><div class="k">${m.mArithLast}</div><div class="v">${fmt(aLast)}</div></div>
+        <div class="metric"><div class="k">${m.mArithSum}</div><div class="v">${fmt(aSum)}</div></div>
+        <div class="metric"><div class="k">${m.mGeoLast}</div><div class="v">${fmt(gLast)}</div></div>
+        <div class="metric"><div class="k">${m.mGeoSum}</div><div class="v">${fmt(gSum)}</div></div>`;
+      insight.innerHTML = m.insight(a1, d, r, n, aLast, gLast);
+    }
+  }
+
+  function renderControls() {
+    const host = document.getElementById('controlsHost');
+    const m = tr().modes[state.mode];
+    if (state.mode === 'linear') {
+      const { m: sl, b, c } = state.linear;
+      host.innerHTML = `
+        <div class="ctrl-group"><div class="ctrl-label"><label for="slM">${m.lblM}</label><span class="ctrl-val" id="vM">${sl.toFixed(1)}</span></div>
+          <input type="range" id="slM" min="-4" max="4" step="0.5" value="${sl}"></div>
+        <div class="ctrl-group"><div class="ctrl-label"><label for="slB">${m.lblB}</label><span class="ctrl-val" id="vB">${b.toFixed(1)}</span></div>
+          <input type="range" id="slB" min="-5" max="5" step="0.5" value="${b}"></div>
+        <div class="ctrl-group"><div class="ctrl-label"><label for="slC">${m.lblC}</label><span class="ctrl-val" id="vC">${c.toFixed(1)}</span></div>
+          <input type="range" id="slC" min="-5" max="5" step="0.5" value="${c}"></div>
+        <div class="steps-solver" id="solverSteps"></div>`;
+      host.querySelector('#slM').addEventListener('input', e => { state.linear.m = +e.target.value; host.querySelector('#vM').textContent = state.linear.m.toFixed(1); draw(); });
+      host.querySelector('#slB').addEventListener('input', e => { state.linear.b = +e.target.value; host.querySelector('#vB').textContent = state.linear.b.toFixed(1); draw(); });
+      host.querySelector('#slC').addEventListener('input', e => { state.linear.c = +e.target.value; host.querySelector('#vC').textContent = state.linear.c.toFixed(1); draw(); });
+    } else if (state.mode === 'quad') {
+      const { a, b, c } = state.quad;
+      host.innerHTML = `
+        <div class="ctrl-group"><div class="ctrl-label"><label for="slA">${m.lblA}</label><span class="ctrl-val" id="vA">${a.toFixed(1)}</span></div>
+          <input type="range" id="slA" min="-3" max="3" step="0.5" value="${a}"></div>
+        <div class="ctrl-group"><div class="ctrl-label"><label for="slB">${m.lblB}</label><span class="ctrl-val" id="vB">${b.toFixed(1)}</span></div>
+          <input type="range" id="slB" min="-6" max="6" step="0.5" value="${b}"></div>
+        <div class="ctrl-group"><div class="ctrl-label"><label for="slC">${m.lblC}</label><span class="ctrl-val" id="vC">${c.toFixed(1)}</span></div>
+          <input type="range" id="slC" min="-6" max="6" step="0.5" value="${c}"></div>`;
+      host.querySelector('#slA').addEventListener('input', e => { state.quad.a = +e.target.value; host.querySelector('#vA').textContent = state.quad.a.toFixed(1); draw(); });
+      host.querySelector('#slB').addEventListener('input', e => { state.quad.b = +e.target.value; host.querySelector('#vB').textContent = state.quad.b.toFixed(1); draw(); });
+      host.querySelector('#slC').addEventListener('input', e => { state.quad.c = +e.target.value; host.querySelector('#vC').textContent = state.quad.c.toFixed(1); draw(); });
+    } else {
+      const { a1, d, r, n } = state.seq;
+      host.innerHTML = `
+        <div class="ctrl-group"><div class="ctrl-label"><label for="slA1">${m.lblA1}</label><span class="ctrl-val" id="vA1">${a1}</span></div>
+          <input type="range" id="slA1" min="1" max="10" step="1" value="${a1}"></div>
+        <div class="ctrl-group"><div class="ctrl-label"><label for="slD">${m.lblD}</label><span class="ctrl-val" id="vD">${d}</span></div>
+          <input type="range" id="slD" min="1" max="10" step="1" value="${d}"></div>
+        <div class="ctrl-group"><div class="ctrl-label"><label for="slR">${m.lblR}</label><span class="ctrl-val" id="vR">${r.toFixed(2)}</span></div>
+          <input type="range" id="slR" min="0.5" max="2.5" step="0.1" value="${r}"></div>
+        <div class="ctrl-group"><div class="ctrl-label"><label for="slN">${m.lblN}</label><span class="ctrl-val" id="vN">${n}</span></div>
+          <input type="range" id="slN" min="4" max="12" step="1" value="${n}"></div>`;
+      host.querySelector('#slA1').addEventListener('input', e => { state.seq.a1 = +e.target.value; host.querySelector('#vA1').textContent = state.seq.a1; draw(); });
+      host.querySelector('#slD').addEventListener('input', e => { state.seq.d = +e.target.value; host.querySelector('#vD').textContent = state.seq.d; draw(); });
+      host.querySelector('#slR').addEventListener('input', e => { state.seq.r = +e.target.value; host.querySelector('#vR').textContent = state.seq.r.toFixed(2); draw(); });
+      host.querySelector('#slN').addEventListener('input', e => { state.seq.n = +e.target.value; host.querySelector('#vN').textContent = state.seq.n; draw(); });
+    }
+  }
+
+  function draw() {
+    if (state.mode === 'linear') drawLinear();
+    else if (state.mode === 'quad') drawQuad();
+    else drawSeq();
+    updateReadoutsAndInsight();
+  }
+
+  function applyLanguage() {
+    const t = tr();
+    document.documentElement.lang = LANG;
+    document.getElementById('langToggle').textContent = t.langBtn;
+    document.getElementById('backLink').textContent = t.backLink;
+    document.getElementById('topicPill').textContent = t.topicPill;
+    document.getElementById('levelPill').textContent = t.levelPill;
+    document.getElementById('pageTitle').textContent = t.pageTitle;
+    document.getElementById('pageSubtitle').textContent = t.pageSubtitle;
+    document.getElementById('learnHeading').textContent = t.learnHeading;
+    document.getElementById('learnList').innerHTML = t.learnItems.map(li => `<li>${li}</li>`).join('');
+    document.getElementById('tab-linear').textContent = t.tabs.linear;
+    document.getElementById('tab-quad').textContent = t.tabs.quad;
+    document.getElementById('tab-seq').textContent = t.tabs.seq;
+    document.getElementById('resetBtn').textContent = t.resetBtn;
+    document.getElementById('ctrlHeading').textContent = t.ctrlHeading;
+    document.getElementById('ctrlTip').textContent = t.tipText;
+    document.getElementById('explainTitle').textContent = t.explainTitle;
+    document.getElementById('realWorldTitle').textContent = t.realWorldTitle;
+    document.getElementById('factsTitle').textContent = t.factsTitle;
+    document.getElementById('footerText').textContent = t.footerText;
+    document.getElementById('footerBack').textContent = t.footerBack;
+
+    const m = t.modes[state.mode];
+    document.getElementById('stageHint').textContent = m.hint;
+    document.getElementById('explainBody').textContent = m.explain;
+    document.getElementById('formulaBox').textContent = m.formula;
+    document.getElementById('realWorldList').innerHTML = m.realWorld.map(x => `<li>${x}</li>`).join('');
+    document.getElementById('factsList').innerHTML = m.facts.map(x => `<li>${x}</li>`).join('');
+
+    renderControls();
+    draw();
+  }
+
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.mode = btn.dataset.mode;
+      document.querySelectorAll('.tab-btn').forEach(b => b.setAttribute('aria-selected', String(b === btn)));
+      applyLanguage();
+    });
+  });
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    if (state.mode === 'linear') state.linear = { m: 1.5, b: -1, c: 2 };
+    else if (state.mode === 'quad') state.quad = { a: 1, b: -2, c: -3 };
+    else state.seq = { a1: 2, d: 3, r: 1.5, n: 8 };
+    renderControls(); draw();
+  });
+  document.getElementById('langToggle').addEventListener('click', () => {
+    LANG = LANG === 'en' ? 'te' : 'en';
+    try { localStorage.setItem(STORAGE_KEY, LANG); } catch (_) {}
+    applyLanguage();
+  });
+
+  window.addEventListener('resize', resizeCanvas);
+  applyLanguage();
+  resizeCanvas();
+})();
+</script>
+</body>
+</html>
